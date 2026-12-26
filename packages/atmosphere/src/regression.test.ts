@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {blendAtmosphere} from "./index";it("interpolates atmosphere without changing endpoints",()=>{const a={darkness:0,fog:0,tension:0,ambientVolume:1},b={darkness:1,fog:1,tension:1,ambientVolume:0};expect(blendAtmosphere(a,b,.5)).toEqual({darkness:.5,fog:.5,tension:.5,ambientVolume:.5});expect(()=>blendAtmosphere(a,b,2)).toThrow();});
