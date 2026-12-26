@@ -1,0 +1,2 @@
+import {it,expect} from "vitest";import {paint,parseScene} from "./scene";
+it("replaces a tile without mutating the original scene",()=>{const original={version:1 as const,tiles:[{x:0,y:0,z:0,color:1}]};const next=paint(original,{x:0,y:0,z:2,color:2});expect(next.tiles).toHaveLength(1);expect(original.tiles[0]?.z).toBe(0);expect(parseScene(JSON.stringify(next))).toEqual(next);});it("rejects unsupported versions",()=>expect(()=>parseScene('{"version":2,"tiles":[]}')).toThrow());
