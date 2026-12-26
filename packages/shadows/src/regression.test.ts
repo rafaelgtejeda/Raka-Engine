@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {occluded} from "./index";it("detects a wall crossing a light ray",()=>{expect(occluded({x:0,y:0},{x:10,y:0},[{a:{x:5,y:-2},b:{x:5,y:2}}])).toBe(true);expect(occluded({x:0,y:0},{x:10,y:0},[])).toBe(false);});
