@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {craft} from "./index";it("does not consume stock on failed recipe",()=>{const s=new Map([["wood",1]]);expect(craft(s,{ingredients:{wood:2},outputs:{table:1}})).toBeNull();expect(s.get("wood")).toBe(1);});
