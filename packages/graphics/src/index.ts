@@ -41,3 +41,4 @@ continue;}const h=tile.height??0;if(!Number.isFinite(h)||h<0)throw new RangeErro
  dispose():void{if(this.disposed)return;this.disposed=true;for(const frame of this.ownedFrames.values())frame.destroy(false);this.ownedFrames.clear();this.textures.clear();this.layer.filters=[];this.glowLayer.filters=[];this.glowFilter.destroy();this.gradeFilter.destroy();this.grainFilter.destroy();this.blurFilter.destroy();this.app.destroy(true,{children:true});}
 }
 export function shadeRGB(color:number,light:{r:number;g:number;b:number},fog:number,fogColor:number):number{shadeColor(color,1,fog,fogColor);const channel=(shift:number,v:number)=>{if(!Number.isFinite(v)||v<0||v>1)throw new RangeError("Invalid light channel");return Math.round(((color>>shift)&255)*v*(1-fog)+((fogColor>>shift)&255)*fog);};return (channel(16,light.r)<<16)|(channel(8,light.g)<<8)|channel(0,light.b);}
+export {SkeletalSpriteView} from "./skeletal-sprite";
