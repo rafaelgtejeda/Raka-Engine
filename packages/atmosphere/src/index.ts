@@ -1,0 +1,2 @@
+export interface Atmosphere {darkness:number;fog:number;tension:number;ambientVolume:number}
+export function blendAtmosphere(a:Atmosphere,b:Atmosphere,t:number):Atmosphere{if(!Number.isFinite(t)||t<0||t>1)throw new RangeError("Invalid blend");const mix=(x:number,y:number)=>{if(![x,y].every(v=>Number.isFinite(v)&&v>=0&&v<=1))throw new RangeError("Invalid atmosphere");return x+(y-x)*t;};return {darkness:mix(a.darkness,b.darkness),fog:mix(a.fog,b.fog),tension:mix(a.tension,b.tension),ambientVolume:mix(a.ambientVolume,b.ambientVolume)};}
