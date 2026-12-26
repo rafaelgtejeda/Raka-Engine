@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {shadeColor} from "./index";it("preserves full light and blends fog",()=>{expect(shadeColor(0xffffff,1,0,0)).toBe(0xffffff);expect(shadeColor(0xffffff,0,0,0)).toBe(0);expect(shadeColor(0xffffff,1,1,0x526477)).toBe(0x526477);});
