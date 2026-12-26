@@ -24,3 +24,5 @@ export class ChunkStore<T>{
 
 export * from "./geoworld";
 export * from "./roads";
+
+export * from "./road-weather";
