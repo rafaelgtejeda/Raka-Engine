@@ -25,3 +25,8 @@ export function sampleAnimationEvents<T>(events:readonly AnimationEvent<T>[],dur
  }
  return result;
 }
+
+export * from "./skeleton";
+export * from "./skeleton-attachments";
+export * from "./inverse-kinematics";
+export * from "./skeleton-ik";
