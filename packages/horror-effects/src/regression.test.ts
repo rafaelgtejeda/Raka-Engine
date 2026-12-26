@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {limitEffect} from "./index";it("honors reduced motion, flashing and volume",()=>{expect(limitEffect({shake:1,flash:1,volume:1},{reduceMotion:true,reduceFlashing:true,volumeLimit:.3})).toEqual({shake:0,flash:0,volume:.3});});
