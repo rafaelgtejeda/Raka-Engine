@@ -21,3 +21,6 @@ export class ChunkStore<T>{
  get size(){return this.chunks.size;}
  clear(){this.chunks.clear();}
 }
+
+export * from "./geoworld";
+export * from "./roads";
