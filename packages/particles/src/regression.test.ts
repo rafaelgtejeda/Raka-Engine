@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {ParticlePool} from "./index";it("bounds capacity and expires particles",()=>{const p=new ParticlePool(1);const item={x:0,y:0,vx:2,vy:0,life:1};expect(p.emit(item)).toBe(true);expect(p.emit(item)).toBe(false);p.step(.5);expect(p.snapshot()[0]?.x).toBe(1);p.step(.5);expect(p.snapshot()).toHaveLength(0);});
