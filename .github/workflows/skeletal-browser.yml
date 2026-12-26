@@ -30,8 +30,8 @@ jobs:
             const errors=[];
             page.on('pageerror',e=>errors.push(String(e)));
             await page.goto('http://127.0.0.1:5173/skeletal-check.html?count='+count);
-            assert.equal(await page.locator('#status').getAttribute('data-characters'),String(count));
             await page.waitForFunction(()=>Number(document.querySelector('#status').textContent.split(': ')[1])>=30,{},{timeout:30000});
+            assert.equal(await page.locator('#status').getAttribute('data-characters'),String(count));
             const cdp=await page.context().newCDPSession(page);
             await cdp.send('Performance.enable');
             const heap=async()=> (await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='JSHeapUsedSize')?.value;
@@ -40,8 +40,9 @@ jobs:
             const before=await page.locator('#status').textContent();
             await page.waitForTimeout(2000);
             const after=await page.locator('#status').textContent();
+            const elapsed=Date.now()-start;
             await page.screenshot({path:`skeletal-browser-${count}.png`});
-            const fps=(Number(after.split(': ')[1])-Number(before.split(': ')[1]))*1000/(Date.now()-start);
+            const fps=(Number(after.split(': ')[1])-Number(before.split(': ')[1]))*1000/elapsed;
             console.log('Observed headless FPS:',fps);
             const heapAfter=await heap();
             writeFileSync(`skeletal-browser-metrics-${count}.json`,JSON.stringify({count,fps,heapBefore,heapAfter,errors},null,2));
