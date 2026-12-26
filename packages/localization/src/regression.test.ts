@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {Translator} from "./index";it("uses fallback for missing translations",()=>{const t=new Translator(new Map([["pt",new Map([["hello","Olá"]])]]),"pt");expect(t.translate("en","hello")).toBe("Olá");});
