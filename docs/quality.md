@@ -1,0 +1,3 @@
+# Quality gates
+
+Every module must have unit and integration tests. Every fixed defect must receive a reproducible regression test. Pull requests must pass type checking and the full test suite before merge. Add browser E2E and screenshot comparisons once Studio and Player exist. Test collision, pathfinding, coordinate transforms, camera resizing, save/load, lifecycle cleanup and deterministic simulation. Establish measured performance baselines before enforcing FPS or memory budgets. Never claim tests pass without execution evidence. Target 90% branch coverage for core logic; measure and enforce once coverage tooling is configured.
