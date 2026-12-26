@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {Dialogue} from "./index";it("preserves node on invalid choice",()=>{const d=new Dialogue(new Map([["a",{text:"A",choices:[]}]]),"a");expect(()=>d.choose(0)).toThrow();expect(d.node.text).toBe("A");});
