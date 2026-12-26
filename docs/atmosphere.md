@@ -1,0 +1,3 @@
+# Atmosphere and horror
+
+Genre-neutral configurable atmosphere: darkness, fog, tension, ambient volume, transitions. Future adapters: dynamic lighting, occlusion, positional audio, weather effects, AI perception, camera effects and event triggers. Provide reduced-flashing, reduced-motion and volume controls. Validate transitions, visual regression, accessibility and performance. Initial module only blends numeric parameters; it does not render effects.
