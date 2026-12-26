@@ -1,0 +1,2 @@
+import {useEffect} from "react";import type {RuntimePort} from "../../sdk/src/index";
+export function useRakaRuntime(port:RuntimePort|null,active=true):void{useEffect(()=>{if(!port||!active)return;port.start();return ()=>port.stop();},[port,active]);}
