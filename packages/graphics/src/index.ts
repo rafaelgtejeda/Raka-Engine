@@ -1,5 +1,5 @@
 import {SkeletalSpriteView,SkeletalPoseCache} from "./skeletal-sprite";
-import type {Bone2D,SpriteAttachment2D} from "../../animation/src/index";
+import type {Bone2D,SpriteAttachment2D} from "@raka/animation";
 import type {SpriteAnimationLayers} from "./animation-layers";
 import type {SpriteCrossfade} from "./animation-blend";
 import type {SpriteAnimator} from "./sprite-animation";
@@ -7,9 +7,9 @@ import {validateFrame,type AtlasFrame} from "./atlas";
 import {diffuse,type Normal} from "./normals";
 import {materialColor,type Material} from "./material";
 import {Application,Graphics,Assets,Texture,Rectangle,ColorMatrixFilter,NoiseFilter,BlurFilter} from "pixi.js";
-import {coloredIllumination,type Light} from "../../lighting/src/index";
-import type {Segment} from "../../shadows/src/index";
-import {visibility} from "../../shadows/src/soft";
+import {coloredIllumination,type Light} from "@raka/lighting";
+import type {Segment} from "@raka/shadows";
+import {visibility} from "@raka/shadows/soft";
 import {qualityProfiles,validateQuality,type GraphicsQuality} from "./quality";
 export interface Tile {skeletal?:{bones:readonly Bone2D[];attachments:readonly SpriteAttachment2D[]};x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
 export interface VisualParticle {x:number;y:number;z:number;radius:number;color:number;alpha:number}
