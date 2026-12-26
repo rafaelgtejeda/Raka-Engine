@@ -1,0 +1,3 @@
+# RAKA Brazilian Play
+
+Requisito aprovado; implementação e homologação pendentes. Extensão modular do Sports Toolkit para brincadeiras populares no Brasil: amarelinha, pega-pega, esconde-esconde, queimada, bolinha de gude, pião, pipa (sem cerol), peteca, pula-corda, elástico, cabo de guerra, bets/taco e cinco-marias. Regras regionais configuráveis, IA, turnos, pontuação, física, controles por toque e teclado/gamepad, templates de ruas, quintais e praças. Permitir minijogos independentes ou integrados à narrativa. Validar regras, acessibilidade, desempenho desktop/mobile e integração 2D/2.5D. Preservar prioridade da homologação de animação.
