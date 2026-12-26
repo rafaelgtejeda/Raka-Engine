@@ -1,0 +1,2 @@
+import {it,expect} from "vitest";import {Player,type FrameDriver} from "./index";import {Runtime} from "../../runtime/src/index";
+it("does not duplicate loops and ignores stale callbacks after stop",()=>{const callbacks:((t:number)=>void)[]=[];const driver:FrameDriver={request:cb=>callbacks.push(cb),cancel:()=>{},now:()=>0};let renders=0;const player=new Player(new Runtime(),driver,()=>renders++);player.start();player.start();expect(callbacks).toHaveLength(1);callbacks[0]!(20);expect(renders).toBe(1);player.stop();callbacks[1]!(40);expect(renders).toBe(1);});
