@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {Quest} from "./index";it("requires every objective",()=>{const q=new Quest([{id:"a",target:2},{id:"b",target:1}]);q.advance("a",3);expect(q.completed).toBe(false);q.advance("b");expect(q.completed).toBe(true);});
