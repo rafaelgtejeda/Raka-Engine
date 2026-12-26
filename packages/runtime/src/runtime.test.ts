@@ -1,0 +1,2 @@
+import {it,expect} from "vitest";import {Runtime} from "./index";
+it("updates systems only while running",()=>{const runtime=new Runtime();let count=0;const remove=runtime.addSystem(()=>count++);runtime.tick(1/60);expect(count).toBe(0);runtime.start();runtime.tick(1/60);expect(count).toBe(1);remove();runtime.tick(1/60);expect(count).toBe(1);runtime.stop();runtime.tick(1/60);expect(count).toBe(1);});
