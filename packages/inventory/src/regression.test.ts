@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {Inventory} from "./index";it("rejects overflow and leaves stock unchanged",()=>{const i=new Inventory(2);expect(i.add("a",2)).toBe(true);expect(i.add("a")).toBe(false);expect(i.count("a")).toBe(2);expect(i.remove("a",3)).toBe(false);});
