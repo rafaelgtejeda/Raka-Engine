@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {grade} from "./index";it("desaturates without changing luminance",()=>{const c=grade({r:1,g:0,b:0},0,1);expect(c.r).toBeCloseTo(.2126);expect(c.g).toBeCloseTo(c.r);expect(c.b).toBeCloseTo(c.r);});
