@@ -1,3 +1,5 @@
+import {shadeColor,shadeRGB} from "./color";
+export {shadeColor,shadeRGB} from "./color";
 import {SkeletalSpriteView,SkeletalPoseCache} from "./skeletal-sprite";
 import type {Bone2D,SpriteAttachment2D} from "@raka/animation";
 import type {SpriteAnimationLayers} from "./animation-layers";
@@ -16,7 +18,6 @@ export interface VisualParticle {x:number;y:number;z:number;radius:number;color:
 export interface ColorGrade {saturation:number;brightness:number}
 export interface Environment {ambient:number;fog:number;fogColor:number;lights:readonly Light[];walls?:readonly Segment[];particles?:readonly VisualParticle[];grade?:ColorGrade;grain?:number;blur?:number;vignette?:number;bloom?:number;shadowSoftness?:number}
 export function project(x:number,y:number,z:number,w=64,h=32){return {x:(x-y)*w/2,y:(x+y)*h/2-z};}
-export function shadeColor(color:number,light:number,fog:number,fogColor:number):number{if(![light,fog].every(v=>Number.isFinite(v)&&v>=0&&v<=1)||![color,fogColor].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=0xffffff))throw new RangeError("Invalid color");const channel=(shift:number)=>Math.round(((color>>shift)&255)*light*(1-fog)+((fogColor>>shift)&255)*fog);return (channel(16)<<16)|(channel(8)<<8)|channel(0);}
 export class PixiTileRenderer {
  private skeletalViews:SkeletalSpriteView[]=[];
  private disposed=false;
@@ -43,5 +44,5 @@ for(const l of tile.animationLayers?.layers??[]){const overlay=this.textures.get
 continue;}const h=tile.height??0;if(!Number.isFinite(h)||h<0)throw new RangeError("Invalid tile height");if(h>0){this.layer.poly([p.x-32,p.y+16,p.x,p.y+32,p.x,p.y+32+h,p.x-32,p.y+16+h]).fill(shadeColor(color,.65,0,0));this.layer.poly([p.x,p.y+32,p.x+32,p.y+16,p.x+32,p.y+16+h,p.x,p.y+32+h]).fill(shadeColor(color,.8,0,0));}this.layer.poly([p.x,p.y,p.x+32,p.y+16,p.x,p.y+32,p.x-32,p.y+16]).fill(textureId&&this.textures.has(textureId)?{texture:this.textures.get(textureId)!,color}:color).stroke({color:0x182334,width:1});}for(let i=skeletalCount;i<this.skeletalViews.length;i++)this.skeletalViews[i]!.visible=false;for(const particle of environment?.particles?.slice(0,this.quality.maxParticles)??[]){if(![particle.x,particle.y,particle.z,particle.radius,particle.alpha].every(Number.isFinite)||particle.radius<=0||particle.alpha<0||particle.alpha>1)continue;const p=project(particle.x,particle.y,particle.z);this.layer.circle(p.x,p.y,particle.radius).fill({color:particle.color,alpha:particle.alpha});}}
  dispose():void{if(this.disposed)return;this.disposed=true;for(const frame of this.ownedFrames.values())frame.destroy(false);this.ownedFrames.clear();this.textures.clear();this.layer.filters=[];this.glowLayer.filters=[];this.glowFilter.destroy();this.gradeFilter.destroy();this.grainFilter.destroy();this.blurFilter.destroy();this.app.destroy(true,{children:true});}
 }
-export function shadeRGB(color:number,light:{r:number;g:number;b:number},fog:number,fogColor:number):number{shadeColor(color,1,fog,fogColor);const channel=(shift:number,v:number)=>{if(!Number.isFinite(v)||v<0||v>1)throw new RangeError("Invalid light channel");return Math.round(((color>>shift)&255)*v*(1-fog)+((fogColor>>shift)&255)*fog);};return (channel(16,light.r)<<16)|(channel(8,light.g)<<8)|channel(0,light.b);}
+
 export {SkeletalSpriteView} from "./skeletal-sprite";
