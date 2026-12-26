@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {WeatherCycle} from "./index";it("wraps at cycle boundary",()=>{const c=new WeatherCycle([{id:"a",duration:2},{id:"b",duration:3}]);expect(c.at(2)).toBe("b");expect(c.at(5)).toBe("a");});
