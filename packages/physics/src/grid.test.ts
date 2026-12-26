@@ -1,0 +1,2 @@
+import {it,expect} from "vitest";import {CollisionGrid} from "./index";
+it("toggles occupancy",()=>{const grid=new CollisionGrid();grid.setBlocked(2,3);expect(grid.isBlocked(2,3)).toBe(true);grid.setBlocked(2,3,false);expect(grid.isBlocked(2,3)).toBe(false);});
