@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {Relationships} from "./index";it("clamps scores and preserves direction",()=>{const r=new Relationships();expect(r.change("a","b",200)).toBe(100);expect(r.get("b","a")).toBe(0);});
