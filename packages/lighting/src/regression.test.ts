@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {illumination} from "./index";it("attenuates light and clamps overlap",()=>{const l={x:0,y:0,radius:10,intensity:1};expect(illumination(5,0,0,[l])).toBe(.5);expect(illumination(10,0,.2,[l])).toBe(.2);expect(illumination(0,0,.2,[l,l])).toBe(1);});
