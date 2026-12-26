@@ -1,3 +1,4 @@
+import type {SpriteAnimationLayers} from "./animation-layers";
 import type {SpriteCrossfade} from "./animation-blend";
 import type {SpriteAnimator} from "./sprite-animation";
 import {validateFrame,type AtlasFrame} from "./atlas";
@@ -8,7 +9,7 @@ import {coloredIllumination,type Light} from "../../lighting/src/index";
 import type {Segment} from "../../shadows/src/index";
 import {visibility} from "../../shadows/src/soft";
 import {qualityProfiles,validateQuality,type GraphicsQuality} from "./quality";
-export interface Tile {x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;billboard?:{width:number;height:number}}
+export interface Tile {x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
 export interface VisualParticle {x:number;y:number;z:number;radius:number;color:number;alpha:number}
 export interface ColorGrade {saturation:number;brightness:number}
 export interface Environment {ambient:number;fog:number;fogColor:number;lights:readonly Light[];walls?:readonly Segment[];particles?:readonly VisualParticle[];grade?:ColorGrade;grain?:number;blur?:number;vignette?:number;bloom?:number;shadowSoftness?:number}
@@ -35,6 +36,7 @@ export class PixiTileRenderer {
 if(layers?.length&&layers.every(l=>this.textures.has(l.frame))){
  for(const l of layers){if(l.alpha>0)this.layer.rect(p.x-width/2,p.y+16-height,width,height).fill({texture:this.textures.get(l.frame)!,color,alpha:l.alpha});}
 }else{this.layer.rect(p.x-width/2,p.y+16-height,width,height).fill(texture?{texture,color}:color);}
+for(const l of tile.animationLayers?.layers??[]){const overlay=this.textures.get(l.frame);if(overlay)this.layer.rect(p.x-width/2,p.y+16-height,width,height).fill({texture:overlay,color,alpha:l.alpha});}
 continue;}const h=tile.height??0;if(!Number.isFinite(h)||h<0)throw new RangeError("Invalid tile height");if(h>0){this.layer.poly([p.x-32,p.y+16,p.x,p.y+32,p.x,p.y+32+h,p.x-32,p.y+16+h]).fill(shadeColor(color,.65,0,0));this.layer.poly([p.x,p.y+32,p.x+32,p.y+16,p.x+32,p.y+16+h,p.x,p.y+32+h]).fill(shadeColor(color,.8,0,0));}this.layer.poly([p.x,p.y,p.x+32,p.y+16,p.x,p.y+32,p.x-32,p.y+16]).fill(textureId&&this.textures.has(textureId)?{texture:this.textures.get(textureId)!,color}:color).stroke({color:0x182334,width:1});}for(const particle of environment?.particles?.slice(0,this.quality.maxParticles)??[]){if(![particle.x,particle.y,particle.z,particle.radius,particle.alpha].every(Number.isFinite)||particle.radius<=0||particle.alpha<0||particle.alpha>1)continue;const p=project(particle.x,particle.y,particle.z);this.layer.circle(p.x,p.y,particle.radius).fill({color:particle.color,alpha:particle.alpha});}}
  dispose():void{if(this.disposed)return;this.disposed=true;for(const frame of this.ownedFrames.values())frame.destroy(false);this.ownedFrames.clear();this.textures.clear();this.layer.filters=[];this.glowLayer.filters=[];this.glowFilter.destroy();this.gradeFilter.destroy();this.grainFilter.destroy();this.blurFilter.destroy();this.app.destroy(true,{children:true});}
 }
