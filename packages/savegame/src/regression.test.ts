@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {decodeSave,encodeSave} from "./index";it("round trips validated data and rejects unknown versions",()=>{const valid=(x:unknown):x is number=>typeof x==="number";expect(decodeSave(encodeSave(3),valid)).toBe(3);expect(()=>decodeSave('{"version":2,"data":3}',valid)).toThrow();});
