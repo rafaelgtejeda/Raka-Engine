@@ -1,6 +1,6 @@
 import {Container,Sprite,type Texture} from "pixi.js";
-import {resolveSkeleton,type Bone2D} from "../../animation/src/skeleton";
-import {resolveSpriteAttachments,type SpriteAttachment2D} from "../../animation/src/skeleton-attachments";
+import {resolveSkeleton,type Bone2D} from "@raka/animation";
+import {resolveSpriteAttachments,type SpriteAttachment2D} from "@raka/animation";
 /** Cache scoped to one synchronous render; never reuse across frames. */
 export class SkeletalPoseCache {
  private poses=new WeakMap<readonly Bone2D[],WeakMap<readonly SpriteAttachment2D[],ReturnType<typeof resolveSpriteAttachments>>>();
