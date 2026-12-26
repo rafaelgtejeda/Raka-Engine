@@ -1,0 +1,1 @@
+export class Translator {constructor(private catalogs:ReadonlyMap<string,ReadonlyMap<string,string>>,private fallback:string){} translate(locale:string,key:string):string{return this.catalogs.get(locale)?.get(key)??this.catalogs.get(this.fallback)?.get(key)??key;}}
