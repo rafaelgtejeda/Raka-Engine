@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>RAKA Skeletal Check</title><style>body{margin:0;background:#182334;color:white}#game{width:640px;height:480px}</style><div id="game"></div><output id="status">loading</output><script type="module">
+import {PixiTileRenderer} from "../graphics/src/index.ts";
+import {applySkeletonIK} from "../animation/src/skeleton-ik.ts";
+const status=document.querySelector("#status");
+try {
+ const renderer=await PixiTileRenderer.mount(document.querySelector("#game"));
+ await renderer.loadTexture("marker","./grass.svg");
+ const bones=[{name:"arm",parent:null,x:0,y:-30,rotation:0},{name:"elbow",parent:"arm",x:20,y:0,rotation:0},{name:"hand",parent:"elbow",x:15,y:0,rotation:0}];
+ const attachments=bones.map((b,order)=>({bone:b.name,textureId:"marker",x:0,y:0,rotation:0,order}));
+ let frames=0;
+ function frame(now){
+ const pose=applySkeletonIK(bones,"arm","elbow","hand",25*Math.cos(now/500),-30+25*Math.sin(now/500));
+ renderer.render([{x:1,y:1,z:0,color:0x777777,height:40},{x:1+Math.sin(now/1000),y:1,z:0,color:0xffffff,skeletal:{bones:pose.bones,attachments}}],{ambient:.5,fog:.1,fogColor:0x222222,lights:[]});
+ status.textContent="frames: "+(++frames);
+ requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}catch(e){status.textContent="error: "+e;throw e;}
+</script></html>
