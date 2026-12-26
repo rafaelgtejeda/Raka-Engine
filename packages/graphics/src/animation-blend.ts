@@ -11,6 +11,11 @@ export class SpriteCrossfade {
   this.elapsed = 0;
   this.duration = duration;
  }
+ /** Update the destination frame without restarting the transition. */
+ follow(frame: string): void {
+  if (!frame) throw new Error("Invalid frame");
+  this.current = frame;
+ }
  step(dt: number): void {
   if (!Number.isFinite(dt) || dt < 0) throw new RangeError("Invalid delta");
   this.elapsed = Math.min(this.duration, this.elapsed + dt);
