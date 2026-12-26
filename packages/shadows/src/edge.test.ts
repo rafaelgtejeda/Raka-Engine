@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {occluded} from "./index";it("handles endpoint and collinear overlap without blocking disjoint rays",()=>{const a={x:0,y:0},b={x:4,y:0};expect(occluded(a,b,[{a:{x:2,y:0},b:{x:2,y:3}}])).toBe(true);expect(occluded(a,b,[{a:{x:2,y:0},b:{x:5,y:0}}])).toBe(true);expect(occluded(a,b,[{a:{x:5,y:0},b:{x:6,y:0}}])).toBe(false);});
