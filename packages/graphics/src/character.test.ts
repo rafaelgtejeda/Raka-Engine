@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {facing} from "./character";it("selects eight directions and preserves idle facing",()=>{expect([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,y])=>facing(x!,y!))).toEqual(["e","se","s","sw","w","nw","n","ne"]);expect(facing(0,0,"nw")).toBe("nw");});
