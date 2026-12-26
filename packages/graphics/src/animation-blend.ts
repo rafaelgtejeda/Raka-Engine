@@ -1,6 +1,6 @@
 /** Crossfade between sprite frames; renderers consume the weighted layers. */
 export class SpriteCrossfade {
- private previous?: string;
+ private previous: string | undefined;
  private current?: string;
  private elapsed = 0;
  private duration = 0;
