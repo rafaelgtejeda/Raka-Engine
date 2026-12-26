@@ -1,0 +1,1 @@
+import {expect,it} from "vitest";import {project} from "./index";it("projects elevation upward without changing horizontal position",()=>{expect(project(2,1,16)).toEqual({x:32,y:32});});
