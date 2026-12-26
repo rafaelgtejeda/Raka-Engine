@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {decodeNormal,diffuse} from "./normals";it("responds to light direction",()=>{expect(diffuse({x:0,y:0,z:1},{x:0,y:0,z:1})).toBe(1);expect(diffuse({x:0,y:0,z:1},{x:0,y:0,z:-1})).toBe(0);expect(decodeNormal(128,128,255).z).toBeGreaterThan(.99);});
