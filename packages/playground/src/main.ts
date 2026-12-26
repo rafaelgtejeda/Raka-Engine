@@ -10,7 +10,7 @@ async function main(){
  const status=document.querySelector<HTMLOutputElement>("#status")!;
  const renderer=await PixiTileRenderer.mount(host);
  const grid=new CollisionGrid();const tiles:Tile[]=[];
- for(let x=0;x<8;x++)for(let y=0;y<8;y++){const blocked=x===3&&y>0&&y<6;grid.setBlocked(x,y,blocked);tiles.push({x,y,z:blocked?24:0,height:blocked?24:0,color:blocked?0x64748b:0x70a66d});}
+ for(let x=0;x<8;x++)for(let y=0;y<8;y++){const blocked=x===3&&y>0&&y<6;grid.setBlocked(x,y,blocked);tiles.push({x,y,z:blocked?24:0,height:blocked?24:0,normal:blocked?{x:-.5,y:0,z:1}:{x:0,y:0,z:1},color:blocked?0x64748b:0x70a66d});}
  let position={x:0,y:0};let route:{x:number;y:number}[]=[];
  const runtime=new Runtime();runtime.addSystem((_,dt)=>{const next=route[0];if(!next)return;position=moveTowards(position,next,3,dt);if(position.x===next.x&&position.y===next.y)route.shift();});
  host.addEventListener("pointerdown",event=>{const canvas=host.querySelector("canvas")!;const rect=canvas.getBoundingClientRect();const sx=event.clientX-rect.left-rect.width/2,sy=event.clientY-rect.top-64-16;const goal={x:Math.round(sx/64+sy/32),y:Math.round(sy/32-sx/64)};const start={x:Math.round(position.x),y:Math.round(position.y)};const path=findPath(start,goal,{width:8,height:8,isBlocked:(x,y)=>grid.isBlocked(x,y)});if(path)route=path;status.value=path?"Rota encontrada":"Destino inacessível";});
