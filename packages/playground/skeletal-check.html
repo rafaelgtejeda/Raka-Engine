@@ -10,11 +10,15 @@ try {
  const count=Number(new URLSearchParams(location.search).get('count')||1);
  if(![1,10,100].includes(count)) throw new Error('Invalid character count');
  status.dataset.characters=String(count);
- let frames=0;
+ let frames=0,ikMs=0,prepareMs=0;
  function frame(now){
+ const start=performance.now();
  const pose=applySkeletonIK(bones,"arm","elbow","hand",25*Math.cos(now/500),-30+25*Math.sin(now/500));
+ const afterIK=performance.now();
  renderer.render([{x:1,y:1,z:0,color:0x777777,height:40},...Array.from({length:count},(_,i)=>({x:1+i%10+Math.sin(now/1000),y:1+Math.floor(i/10),z:0,color:0xffffff,skeletal:{bones:pose.bones,attachments}}))],{ambient:.5,fog:.1,fogColor:0x222222,lights:[]});
+ ikMs+=afterIK-start; prepareMs+=performance.now()-afterIK;
  status.textContent="frames: "+(++frames);
+ if(frames%10===0) console.log("RAKA profile",JSON.stringify({count,frames,ikMsPerFrame:ikMs/frames,sceneAndRenderPrepMsPerFrame:prepareMs/frames}));
  requestAnimationFrame(frame);
  }
  requestAnimationFrame(frame);
