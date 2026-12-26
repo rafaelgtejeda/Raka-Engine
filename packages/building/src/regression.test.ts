@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {BuildingGrid} from "./index";it("rejects overlapping footprints",()=>{const g=new BuildingGrid();expect(g.place(0,0,2,2)).toBe(true);expect(g.place(1,1,2,2)).toBe(false);expect(g.place(2,2,1,1)).toBe(true);});
