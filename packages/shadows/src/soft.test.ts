@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {visibility} from "./soft";it("samples partial visibility at a wall edge",()=>{const a={x:0,y:0},b={x:2,y:0},walls=[{a:{x:1,y:0},b:{x:1,y:4}}];expect(visibility(a,b,walls,0)).toBe(0);const v=visibility(a,b,walls,.5,32);expect(v).toBeGreaterThan(0);expect(v).toBeLessThan(1);expect(visibility(a,b,[],.5)).toBe(1);});
