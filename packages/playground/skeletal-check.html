@@ -7,10 +7,13 @@ try {
  await renderer.loadTexture("marker","./grass.svg");
  const bones=[{name:"arm",parent:null,x:0,y:-30,rotation:0},{name:"elbow",parent:"arm",x:20,y:0,rotation:0},{name:"hand",parent:"elbow",x:15,y:0,rotation:0}];
  const attachments=bones.map((b,order)=>({bone:b.name,textureId:"marker",x:0,y:0,rotation:0,order}));
+ const count=Number(new URLSearchParams(location.search).get('count')||1);
+ if(![1,10,100].includes(count)) throw new Error('Invalid character count');
+ status.dataset.characters=String(count);
  let frames=0;
  function frame(now){
  const pose=applySkeletonIK(bones,"arm","elbow","hand",25*Math.cos(now/500),-30+25*Math.sin(now/500));
- renderer.render([{x:1,y:1,z:0,color:0x777777,height:40},{x:1+Math.sin(now/1000),y:1,z:0,color:0xffffff,skeletal:{bones:pose.bones,attachments}}],{ambient:.5,fog:.1,fogColor:0x222222,lights:[]});
+ renderer.render([{x:1,y:1,z:0,color:0x777777,height:40},...Array.from({length:count},(_,i)=>({x:1+i%10+Math.sin(now/1000),y:1+Math.floor(i/10),z:0,color:0xffffff,skeletal:{bones:pose.bones,attachments}}))],{ambient:.5,fog:.1,fogColor:0x222222,lights:[]});
  status.textContent="frames: "+(++frames);
  requestAnimationFrame(frame);
  }
