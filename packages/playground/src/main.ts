@@ -12,8 +12,9 @@ async function main(){
  let position={x:0,y:0};let route:{x:number;y:number}[]=[];
  const runtime=new Runtime();runtime.addSystem((_,dt)=>{const next=route[0];if(!next)return;position=moveTowards(position,next,3,dt);if(position.x===next.x&&position.y===next.y)route.shift();});
  host.addEventListener("pointerdown",event=>{const canvas=host.querySelector("canvas")!;const rect=canvas.getBoundingClientRect();const sx=event.clientX-rect.left-rect.width/2,sy=event.clientY-rect.top-64-16;const goal={x:Math.round(sx/64+sy/32),y:Math.round(sy/32-sx/64)};const start={x:Math.round(position.x),y:Math.round(position.y)};const path=findPath(start,goal,{width:8,height:8,isBlocked:(x,y)=>grid.isBlocked(x,y)});if(path)route=path;status.value=path?"Rota encontrada":"Destino inacessível";});
+ const controls=document.createElement("div");const label=document.createElement("label");label.textContent="Luz ambiente ";const ambient=document.createElement("input");ambient.type="range";ambient.min="0";ambient.max="1";ambient.step=".01";ambient.value=".25";label.append(ambient);const fogLabel=document.createElement("label");fogLabel.textContent=" Neblina ";const fog=document.createElement("input");fog.type="range";fog.min="0";fog.max="1";fog.step=".01";fog.value=".1";fogLabel.append(fog);controls.append(label,fogLabel);host.before(controls);
  runtime.start();let last=performance.now(),frame=0;
- const loop=(now:number)=>{runtime.tick((now-last)/1000);last=now;renderer.render([...tiles,{...position,z:8,color:0xf4b942}]);frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);
+ const loop=(now:number)=>{runtime.tick((now-last)/1000);last=now;renderer.render([...tiles,{...position,z:8,color:0xf4b942}],{ambient:Number(ambient.value),fog:Number(fog.value),fogColor:0x526477,lights:[{...position,radius:3,intensity:.85},{x:6,y:5,radius:4,intensity:.6}]});frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);
  window.addEventListener("pagehide",()=>{cancelAnimationFrame(frame);runtime.stop();renderer.dispose();},{once:true});
 }
 void main().catch(error=>{document.querySelector("#status")!.textContent=String(error);});
