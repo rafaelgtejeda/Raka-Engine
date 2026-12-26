@@ -28,6 +28,8 @@ jobs:
             for (const count of [1,10,100]) {
             const page = await browser.newPage({viewport:{width:800,height:600}});
             const errors=[];
+            const profiles=[];
+            page.on('console',msg=>{const line=msg.text();if(line.startsWith('RAKA profile ')){const profile=JSON.parse(line.slice('RAKA profile '.length));profiles.push(profile);console.log(line);}});
             page.on('pageerror',e=>errors.push(String(e)));
             await page.goto('http://127.0.0.1:5173/skeletal-check.html?count='+count);
             await page.waitForFunction(()=>Number(document.querySelector('#status').textContent.split(': ')[1])>=30,{},{timeout:30000});
@@ -36,17 +38,20 @@ jobs:
             await cdp.send('Performance.enable');
             const heap=async()=> (await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='JSHeapUsedSize')?.value;
             const heapBefore=await heap();
+            await page.waitForTimeout(3000);
             const start=Date.now();
             const before=await page.locator('#status').textContent();
-            await page.waitForTimeout(2000);
+            await page.waitForTimeout(10000);
             const after=await page.locator('#status').textContent();
             const elapsed=Date.now()-start;
             await page.screenshot({path:`skeletal-browser-${count}.png`});
             const fps=(Number(after.split(': ')[1])-Number(before.split(': ')[1]))*1000/elapsed;
             console.log('Observed headless FPS:',fps);
             const heapAfter=await heap();
-            writeFileSync(`skeletal-browser-metrics-${count}.json`,JSON.stringify({count,fps,heapBefore,heapAfter,errors},null,2));
-            assert.ok(fps>=(count===1?30:1),'Headless FPS below provisional 30 FPS threshold');
+            writeFileSync(`skeletal-browser-metrics-${count}.json`,JSON.stringify({count,fps,heapBefore,heapAfter,errors,profiles},null,2));
+            assert.ok(profiles.length>0,'Missing animation profiling metrics');
+            console.log('Target 30 FPS met:',fps>=30);
+            assert.ok(fps>=(count===1?30:1),'Headless FPS below smoke-test threshold');
             assert.ok(Number.isFinite(heapBefore)&&Number.isFinite(heapAfter),'Missing JS heap metrics');
             assert.equal(await page.locator('canvas').count(),1);
             assert.deepEqual(errors,[]);
