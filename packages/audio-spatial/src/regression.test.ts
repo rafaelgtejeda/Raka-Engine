@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {spatialAudio} from "./index";it("attenuates distant sources and clamps pan",()=>{expect(spatialAudio(5,0,10)).toEqual({gain:.5,pan:.5});expect(spatialAudio(-20,0,10)).toEqual({gain:0,pan:-1});});
