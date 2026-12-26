@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {Wallet} from "./index";it("rejects overdrafts and negative transactions",()=>{const w=new Wallet();w.credit(100);expect(w.debit(101)).toBe(false);expect(()=>w.credit(-1)).toThrow();expect(w.amount).toBe(100);});
