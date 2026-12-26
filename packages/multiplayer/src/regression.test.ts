@@ -1,0 +1,1 @@
+import {it,expect} from "vitest";import {SnapshotBuffer} from "./index";it("rejects stale snapshots",()=>{const b=new SnapshotBuffer<string>();expect(b.accept(2,"new")).toBe(true);expect(b.accept(1,"old")).toBe(false);expect(b.latest).toBe("new");});
