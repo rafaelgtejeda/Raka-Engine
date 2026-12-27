@@ -98,3 +98,14 @@ describe("GeoWorld shared surface simulation",()=>{
    expect(session.waterLedger()).toBeNull();
  });
 });
+
+it("GeoWorld uses one existing hydraulic region for scripted disasters across chunks",()=>{
+ const s=new GeoWorldSession();s.replaceJSON(json);const selected=s.info()!.selected;
+ const config={version:1,preset:"urban",width:32,height:4,cellMeters:10,flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:128},()=>({elevation:0,depth:0,infiltration:0,drain:0,boundary:"none",level:0}))};
+ s.attachWater(config,-16,0);s.enableDisasters();
+ s.scheduleDisaster({kind:"flood",x:0,y:0,radius:5,intensity:1,duration:10});
+ s.advanceClimate({rain:0,sun:1,temperatureC:20},5);const l=s.waterLedger()!;
+ expect(l.surfaceInflow).toBeGreaterThan(0);expect(Math.abs(l.error)).toBeLessThan(1e-6);expect(s.waterAt(0,0)!.depth).toBeGreaterThan(0);
+ expect(s.disasterAt(0,0)!.disaster.hazard).toBeGreaterThan(0);s.selectChunk(0);expect(s.waterLedger()).toEqual(l);s.selectChunk(selected);
+ expect(s.movementFactorAt(0,0)).toBeLessThan(1);s.replaceJSON(json);expect(s.disasterAt(0,0)).toBeUndefined();
+});

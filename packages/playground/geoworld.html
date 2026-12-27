@@ -46,6 +46,13 @@
     <output id="geo-climate">Simulação de pavimento pausada.</output>
     <div id="geo-game" aria-label="Prévia isométrica do chunk"></div>
     <output id="geo-selection" aria-live="polite">Selecione uma célula de via.</output>
+    <details><summary>Desastres na região de água</summary>
+      <p>Selecione um tile da região ou use o centro da grade. Evento demonstrativo: intensidade 85%, raio 4 tiles, duração 20 s.</p>
+      <div class="controls"><label for="geo-disaster-kind">Tipo de desastre</label>
+      <select id="geo-disaster-kind"><option value="flood">Enchente</option><option value="tsunami">Tsunami</option><option value="tornado">Tornado</option><option value="hurricane">Furacão</option><option value="earthquake">Terremoto</option><option value="volcano">Vulcão</option><option value="wildfire">Incêndio florestal</option><option value="landslide">Deslizamento</option><option value="drought">Seca</option><option value="blizzard">Nevasca</option><option value="hail">Granizo</option></select>
+      <button id="geo-disaster-trigger" disabled>Agendar desastre</button><button id="geo-disaster-step" disabled>Avançar desastre (+5 s)</button></div>
+      <output id="geo-disaster-status" aria-live="polite">Importe a região de água antes de ativar desastres.</output>
+    </details>
   </main>
   <script type="module" src="/src/geoworld-main.ts"></script>
 </body>

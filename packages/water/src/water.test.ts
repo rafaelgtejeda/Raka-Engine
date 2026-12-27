@@ -46,3 +46,10 @@ describe("bounded shallow-water hydraulics",()=>{
    console.info("Water 4096 cells, CPU step ms (diagnostic, not a device SLA)",{p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)]});
  });
 });
+
+it("conserves explicit disaster source and sink, including overflow, and rejects invalid fields atomically",()=>{
+ const sim=new WaterSimulation(config([cellConfig(0,19),cellConfig(0,1),cellConfig(0,.1),cellConfig()]));sim.applySurfaceExchange(new Float64Array([2,-3,-.05,.2]));
+ const l=sim.ledger();expect(l.surfaceInflow).toBeCloseTo(2.2,9);expect(l.surfaceOutflow).toBeCloseTo(1.05,9);expect(l.overflow).toBe(1);expect(l.error).toBeCloseTo(0,9);
+ const before=sim.renderField();expect(()=>sim.applySurfaceExchange(new Float64Array([1,0,NaN,0]))).toThrow();expect(sim.renderField()).toEqual(before);
+ const depth=new Float64Array(4);sim.copyDepth(depth);expect([...depth]).toEqual([20,0,.05,.2]);
+});

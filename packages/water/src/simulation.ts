@@ -1,6 +1,6 @@
 import {clamp,inRange,MAX_DEPTH,validateWaterConfig,type WaterClimate,type WaterConfig} from "./config";
 export interface WaterCellState {elevation:number;depth:number;wetness:number;flowX:number;flowY:number;shore:boolean}
-export interface WaterLedger {initial:number;rain:number;inflow:number;outflow:number;infiltrated:number;evaporated:number;drained:number;overflow:number;stored:number;error:number}
+export interface WaterLedger {initial:number;rain:number;inflow:number;outflow:number;infiltrated:number;evaporated:number;drained:number;overflow:number;surfaceInflow:number;surfaceOutflow:number;stored:number;error:number}
 const WET=.001, GRAVITY=9.81;
 export class WaterSimulation {
   private readonly settings:WaterConfig;
@@ -17,7 +17,7 @@ export class WaterSimulation {
   private readonly bed:Float64Array;
   private readonly friction:Float64Array;
   private time=0;
-  private totals={initial:0,rain:0,inflow:0,outflow:0,infiltrated:0,evaporated:0,drained:0,overflow:0};
+  private totals={initial:0,rain:0,inflow:0,outflow:0,infiltrated:0,evaporated:0,drained:0,overflow:0,surfaceInflow:0,surfaceOutflow:0};
   constructor(config:unknown){
     this.settings=validateWaterConfig(config);const n=this.settings.cells.length;
     this.depth=Float64Array.from(this.settings.cells,c=>c.depth);
@@ -36,7 +36,7 @@ export class WaterSimulation {
   private volume(){let sum=0;for(const d of this.depth)sum+=d;return sum*this.area;}
   ledger():WaterLedger{
     const stored=this.volume(), t=this.totals;
-    return {...t,stored,error:stored-(t.initial+t.rain+t.inflow-t.outflow-t.infiltrated-t.evaporated-t.drained-t.overflow)};
+    return {...t,stored,error:stored-(t.initial+t.rain+t.inflow+t.surfaceInflow-t.outflow-t.surfaceOutflow-t.infiltrated-t.evaporated-t.drained-t.overflow)};
   }
   cell(x:number,y:number):WaterCellState|undefined{
     if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||x<0||y<0||x>=this.width||y>=this.height)return;
@@ -113,6 +113,32 @@ export class WaterSimulation {
     this.delta[a]=this.delta[a]!-moved;this.delta[b]=this.delta[b]!+moved;
     const discharge=moved/dt*this.settings.cellMeters;
     velocity[a]=velocity[a]!+discharge;velocity[b]=velocity[b]!+discharge;
+  }
+  /** Reuse a caller buffer for physical integrations without per-cell objects. */
+  copyDepth(target:Float64Array):void {
+    if(!(target instanceof Float64Array)||target.length!==this.depth.length)throw new RangeError("Invalid depth buffer");
+    target.set(this.depth);
+  }
+  /** Explicit external source/sink (metres per cell), e.g. flood overtopping.
+   * Validate the entire field before mutation. Excess is recorded as overflow;
+   * a sink cannot remove more than is present. Same authoritative water grid. */
+  applySurfaceExchange(exchange:Float64Array):void {
+    if(!(exchange instanceof Float64Array)||exchange.length!==this.depth.length)throw new RangeError("Invalid surface exchange field");
+    for(const delta of exchange)if(!inRange(delta,-MAX_DEPTH,MAX_DEPTH))throw new RangeError("Invalid surface exchange depth");
+    for(let i=0;i<exchange.length;i++){
+      const change=exchange[i]!;
+      if(change===0)continue;
+      if(change>0){
+        this.totals.surfaceInflow+=change*this.area;
+        const depth=this.depth[i]!+change;
+        if(depth>MAX_DEPTH)this.totals.overflow+=(depth-MAX_DEPTH)*this.area;
+        this.depth[i]=Math.min(MAX_DEPTH,depth);
+        if(this.depth[i]!>WET)this.wet[i]=1;
+      }else{
+        const removed=Math.min(this.depth[i]!,-change);
+        this.totals.surfaceOutflow+=removed*this.area;this.depth[i]=this.depth[i]!-removed;
+      }
+    }
   }
   /** RGBA float field: depth, elevation, wetness and flow magnitude. For renderers only. */
   renderField(target?:Float32Array):Float32Array{
