@@ -16,3 +16,9 @@ Data: 2026-12-27. Prioridade atual: concluir P0 antes de ampliar escopo.
 
 ## Continuidade
 Atualizar este arquivo ao encerrar cada etapa; registrar último commit funcional, testes, falhas e próximo passo. Preservar 100 personagens como backlog não bloqueante. Rain Screen FX (WEATHER-015) e Disaster permanecem pendentes.
+
+## Atualização — regressões Core
+- Commit funcional de testes: `546d89c714b8c22606ef00081c6d82c9924d35ae`.
+- Adicionado `packages/core/src/fixed-step-clock.test.ts` com seis testes.
+- Consulta de workflows push ainda sem resultados; não executados localmente.
+- Próximo passo: verificar CI deste commit, corrigir falhas se houver e registrar evidências antes de homologar CORE-001/003. Depois revisar ECS.
