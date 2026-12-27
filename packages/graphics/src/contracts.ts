@@ -9,5 +9,6 @@ import type {Segment} from "@raka/shadows";
 export interface Tile {skeletal?:{bones:readonly Bone2D[];attachments:readonly SpriteAttachment2D[]};x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
 export interface VisualParticle {x:number;y:number;z:number;radius:number;color:number;alpha:number}
 export interface ColorGrade {saturation:number;brightness:number}
-export interface Environment {ambient:number;fog:number;fogColor:number;lights:readonly Light[];walls?:readonly Segment[];particles?:readonly VisualParticle[];grade?:ColorGrade;grain?:number;blur?:number;vignette?:number;bloom?:number;shadowSoftness?:number}
+export interface SkyLightning {points:readonly {x:number;y:number}[];alpha:number}
+export interface Environment {lightning?:SkyLightning;ambient:number;fog:number;fogColor:number;lights:readonly Light[];walls?:readonly Segment[];particles?:readonly VisualParticle[];grade?:ColorGrade;grain?:number;blur?:number;vignette?:number;bloom?:number;shadowSoftness?:number}
 export function project(x:number,y:number,z:number,w=64,h=32){return {x:(x-y)*w/2,y:(x+y)*h/2-z};}
