@@ -1,9 +1,10 @@
 import { PixiTileRenderer, type Tile, type TileView } from "../../graphics/src/index";
 import { qualityProfiles } from "../../graphics/src/quality";
-import { Player, GeoWorldSession, browserDriver, type ActiveRoadCell } from "@raka/player";
+import { Player, GeoWorldSession, browserDriver, type ActiveRoadCell, type DisasterWorldSession } from "@raka/player";
 import { MAX_GEO_PROJECT_FILE, type RoadWeather } from "@raka/world";
 import { fitView, pickTile } from "./scene-preview";
-import { tileWaterStyle } from "@raka/water";
+import type {DisasterKind} from "@raka/disaster";
+import { tileWaterStyle,validateWaterConfig } from "@raka/water";
 import { roadColor } from "./road-demo";
 
 const cellKey = (x: number, y: number) => `${x}:${y}`;
@@ -12,6 +13,11 @@ async function main(): Promise<void> {
   const file = document.querySelector<HTMLInputElement>("#geo-project-file")!;
   const waterFile = document.querySelector<HTMLInputElement>("#geo-water-file")!;
   const waterStatus = document.querySelector<HTMLOutputElement>("#geo-water-status")!;
+  const disasterKind=document.querySelector<HTMLSelectElement>("#geo-disaster-kind")!;
+  const disasterTrigger=document.querySelector<HTMLButtonElement>("#geo-disaster-trigger")!;
+  const disasterStep=document.querySelector<HTMLButtonElement>("#geo-disaster-step")!;
+  const disasterStatus=document.querySelector<HTMLOutputElement>("#geo-disaster-status")!;
+  let disasters:DisasterWorldSession|null=null,region:{x:number;y:number;width:number;height:number}|null=null;
   const error = document.querySelector<HTMLOutputElement>("#geo-error")!;
   const status = document.querySelector<HTMLOutputElement>("#geo-status")!;
   const source = document.querySelector<HTMLElement>("#geo-source")!;
@@ -55,8 +61,12 @@ async function main(): Promise<void> {
     prev.disabled = info.selected === 0;
     next.disabled = info.selected === info.chunks - 1;
     rain.disabled = sun.disabled = waterFile.disabled = false;
+    disasterTrigger.disabled=!region;disasterStep.disabled=!disasters;
+    disasterStatus.dataset.elapsed=String(disasters?.director.elapsedSeconds??0);
+    disasterStatus.dataset.active=String(disasters?.director.active().length??0);
+    disasterStatus.textContent=disasters?`${disasters.director.pendingCount} eventos na região · ${disasters.director.elapsedSeconds.toFixed(2)} s simulados. Afeta a mesma água e vias do mapa.`:region?"Região pronta para agendar desastres.":"Importe a região de água antes de ativar desastres.";
     const ledger=session.waterLedger();
-    waterStatus.dataset.stored=String(ledger?.stored??0);waterStatus.dataset.balance=String(ledger?.error??0);waterStatus.dataset.rain=String(ledger?.rain??0);
+    waterStatus.dataset.stored=String(ledger?.stored??0);waterStatus.dataset.balance=String(ledger?.error??0);waterStatus.dataset.rain=String(ledger?.rain??0);waterStatus.dataset.surfaceInflow=String(ledger?.surfaceInflow??0);
     waterStatus.textContent=ledger?`Água na região: ${ledger.stored.toFixed(3)} m³ · chuva acumulada ${ledger.rain.toFixed(3)} m³ · erro de balanço ${ledger.error.toExponential(1)} m³`:"Sem região de água. Importe uma grade com a mesma escala do mapa; elevações são fornecidas pelo arquivo.";
     const average = active.reduce((sum, cell) => sum + cell.condition.wetness, 0) / Math.max(1, active.length);
     climate.dataset.wetness = average.toFixed(4);
@@ -68,8 +78,9 @@ async function main(): Promise<void> {
     tiles = Array.from({ length: info.chunkSize ** 2 }, (_, i) => {
       const x = i % info.chunkSize, y = Math.floor(i / info.chunkSize);
       const cell = roadCells.get(cellKey(x + x0, y + y0));
-      const water=session.waterAt(x+x0,y+y0);
-      return { x, y, z: 0, color: cell ? roadColor(cell, cell.condition) : 0x35455a, ...(water&&water.depth>.0005?{water:tileWaterStyle(water,elapsed,weather.rain,weather.sun,"urban")}: {}) };
+      const water=session.waterAt(x+x0,y+y0),impact=session.disasterAt(x+x0,y+y0);
+      const color=impact&&impact.disaster.fire>.2?0xe88b3f:impact&&impact.disaster.debris>.3?0x756259:impact&&impact.disaster.ice>.3?0xc0deed:cell?roadColor(cell,cell.condition):0x35455a;
+      return { x, y, z: 0, color, ...(water&&water.depth>.0005?{water:tileWaterStyle(water,elapsed,weather.rain,weather.sun,"urban")}: {}) };
     });
     updateSelection();
     dirty = true;
@@ -98,7 +109,7 @@ async function main(): Promise<void> {
       if (id !== generation) return;
       session.replaceJSON(json);
       selected = undefined;
-      elapsed = 0;weather={rain:0,sun:1,temperatureC:20};
+      elapsed = 0;disasters=null;region=null;weather={rain:0,sun:1,temperatureC:20};
       error.textContent = "";
       update();
     } catch (cause) {
@@ -110,11 +121,24 @@ async function main(): Promise<void> {
     if(!f||!info)return;
     try {
       if(f.size>2_097_152)throw new RangeError("Arquivo excede 2 MiB");
-      const config=JSON.parse(await f.text());
+      const config=validateWaterConfig(JSON.parse(await f.text()));
       if(id!==waterGeneration)return;
-      session.attachWater(config,info.coordinate.x*info.chunkSize,info.coordinate.y*info.chunkSize);
+      const x=info.coordinate.x*info.chunkSize,y=info.coordinate.y*info.chunkSize;
+      session.attachWater(config,x,y);region={x,y,width:config.width,height:config.height};disasters=null;
       error.textContent="";update();
     }catch(cause){if(id===waterGeneration)error.textContent=`Água rejeitada: ${String(cause)}. Região anterior preservada.`;}
+  });
+  disasterTrigger.addEventListener("click",()=>{
+    if(!region)return;
+    try{
+      const [sx,sy]=selected?selected.split(":").map(Number):[region.x+Math.floor(region.width/2),region.y+Math.floor(region.height/2)];
+      if(sx===undefined||sy===undefined||sx<region.x||sy<region.y||sx>=region.x+region.width||sy>=region.y+region.height)throw new RangeError("Selecione um tile da região de água");
+      if(!disasters)disasters=session.enableDisasters();
+      session.scheduleDisaster({kind:disasterKind.value as DisasterKind,x:sx,y:sy,radius:4,intensity:.85,duration:20});error.textContent="";update();
+    }catch(cause){error.textContent=String(cause);}
+  });
+  disasterStep.addEventListener("click",()=>{
+    try{session.advanceClimate(weather,5);elapsed+=5;error.textContent="";update();}catch(cause){error.textContent=String(cause);}
   });
   const navigate = (delta: number) => {
     const info = session.info();

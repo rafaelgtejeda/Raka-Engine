@@ -131,25 +131,25 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| DISASTER-001 | Tsunami | Média (P2) | P | — |
-| DISASTER-002 | Enchentes | Média (P2) | P | — |
-| DISASTER-003 | Tornado | Média (P2) | P | — |
-| DISASTER-004 | Furacão | Média (P2) | P | — |
-| DISASTER-005 | Terremoto | Média (P2) | P | — |
-| DISASTER-006 | Vulcão e lava | Média (P2) | P | — |
-| DISASTER-007 | Incêndio florestal | Média (P2) | P | — |
-| DISASTER-008 | Deslizamento | Média (P2) | P | — |
-| DISASTER-009 | Seca | Média (P2) | P | — |
-| DISASTER-010 | Nevasca | Média (P2) | P | — |
-| DISASTER-011 | Granizo | Média (P2) | P | — |
-| DISASTER-012 | Destruição | Média (P2) | P | — |
-| DISASTER-013 | Evacuação | Média (P2) | P | — |
-| DISASTER-014 | Recuperação | Média (P2) | P | — |
-| DISASTER-015 | Reações em cadeia | Média (P2) | P | — |
-| DISASTER-016 | Intensidade e frequência | Média (P2) | P | — |
-| DISASTER-017 | Área e duração | Média (P2) | P | — |
-| DISASTER-018 | Gatilhos por scripts | Média (P2) | P | — |
-| DISASTER-019 | Orçamento de simulação | Média (P2) | P | — |
+| DISASTER-001 | Tsunami | Média (P2) | A | Pulso costeiro no solver raso; onda física 3D pendente |
+| DISASTER-002 | Enchentes | Média (P2) | I | Chuva, entrada localizada, balanço e aderência |
+| DISASTER-003 | Tornado | Média (P2) | A | Campo móvel de vento/dano; aerodinâmica avançada pendente |
+| DISASTER-004 | Furacão | Média (P2) | A | Vento, chuva, surge e cadeia de inundação |
+| DISASTER-005 | Terremoto | Média (P2) | A | Dano, tremor e cadeias; dinâmica estrutural pendente |
+| DISASTER-006 | Vulcão e lava | Média (P2) | A | Lava normalizada, resfriamento e obstrução; reologia pendente |
+| DISASTER-007 | Incêndio florestal | Média (P2) | I | Fogo, combustível, umidade e propagação |
+| DISASTER-008 | Deslizamento | Média (P2) | A | Escombros conforme relevo; dinâmica granular pendente |
+| DISASTER-009 | Seca | Média (P2) | A | Sumidouro contabilizado e calor; aquífero pendente |
+| DISASTER-010 | Nevasca | Média (P2) | A | Gelo, frio e vento; acumulação de neve avançada pendente |
+| DISASTER-011 | Granizo | Média (P2) | A | Gelo, dano e partículas |
+| DISASTER-012 | Destruição | Média (P2) | A | Integridade e ruínas, sem fragmentos físicos |
+| DISASTER-013 | Evacuação | Média (P2) | I | A* limitado e abrigos autorais |
+| DISASTER-014 | Recuperação | Média (P2) | I | Limpeza e reparo explícitos em área segura |
+| DISASTER-015 | Reações em cadeia | Média (P2) | A | Terremoto→tsunami/deslizamento; furacão→enchente |
+| DISASTER-016 | Intensidade e frequência | Média (P2) | A | Intensidade e roteiros; frequência probabilística pendente |
+| DISASTER-017 | Área e duração | Média (P2) | I | Raio, duração e atraso |
+| DISASTER-018 | Gatilhos por scripts | Média (P2) | I | API e plano JSON do Studio |
+| DISASTER-019 | Orçamento de simulação | Média (P2) | I | Orçamentos de ticks/células/eventos/rotas/partículas |
 
 ## GAME
 
@@ -277,9 +277,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 Total inicial: 188 requisitos. Total atualizado: 189 requisitos.
 
-## Disaster System — proposta aprovada para inventário
+## Disaster System — primeira integração implementada
 
-Módulo opcional, integrado a clima, água, terreno, estradas, física, construções e NPCs. Simulação determinística quando aplicável, limites de carga, acessibilidade e testes de propagação, impacto e recuperação. A implementação e o design detalhado permanecem pendentes.
+Módulo opcional, integrado a clima, água, terreno, estradas, física, construções e NPCs. Simulação determinística quando aplicável, limites de carga, acessibilidade e testes de propagação, impacto e recuperação. Veja [design](design/disaster-system.md) e [aceitação](acceptance/disaster-system.md). Modelos iniciais de gameplay; homologação integral e hardware real ainda pendentes.
 
 ## WEATHER-015 — Rain Screen FX
 

@@ -15,7 +15,7 @@ Data: 2026-12-27. Prioridade atual: concluir P0 antes de ampliar escopo.
 4. Registrar commit, ambiente, resultados e limitações por requisito antes de mudar estado para H em [Master Checklist](master-checklist.md).
 
 ## Continuidade
-Atualizar este arquivo ao encerrar cada etapa; registrar último commit funcional, testes, falhas e próximo passo. Preservar 100 personagens como backlog não bloqueante. Rain Screen FX (WEATHER-015) e Disaster permanecem pendentes.
+Atualizar este arquivo ao encerrar cada etapa; registrar último commit funcional, testes, falhas e próximo passo. Preservar 100 personagens como backlog não bloqueante. Rain Screen FX (WEATHER-015) permanece pendente. Disaster tem primeira integração implementada; permanece pendente a homologação integral, incluindo hardware real.
 
 ## Atualização — regressões Core
 - Commit funcional de testes: `546d89c714b8c22606ef00081c6d82c9924d35ae`.

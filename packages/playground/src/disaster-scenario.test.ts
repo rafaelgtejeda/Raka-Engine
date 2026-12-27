@@ -1,0 +1,30 @@
+import {describe,expect,it} from "vitest";
+import {createDisasterScenario} from "./disaster-scenario";
+describe("integrated disaster scenario",()=>{
+ it("flood feeds authoritative water, climate, local roads and evacuation without losing volume",()=>{
+  const {world}=createDisasterScenario(),initial=world.water.ledger().stored;
+  world.schedule({kind:"flood",x:6,y:6,radius:6,intensity:1,duration:24});
+  world.advance(10);
+  const ledger=world.water.ledger(),surface=world.surfaceAt(6,6)!;
+  expect(ledger.surfaceInflow).toBeGreaterThan(0);expect(ledger.stored).toBeGreaterThan(initial);expect(Math.abs(ledger.error)).toBeLessThan(1e-6);
+  expect(world.climate().rain).toBeGreaterThan(.5);expect(surface.water.depth).toBeGreaterThan(.1);
+  expect(surface.road!.grip).toBeLessThan(1);expect(surface.speedFactor).toBeLessThan(1);
+  expect(world.citizens().some(c=>c.state!=="idle")).toBe(true);
+ });
+ it("quake damages buildings, avoids blocked paths and permits safe recovery",()=>{
+  const {world}=createDisasterScenario();
+  world.schedule({kind:"earthquake",x:7,y:6,radius:5,intensity:1,duration:12,cascade:false});
+  world.advance(10);expect(world.buildings().some(b=>b.health<.95)).toBe(true);
+  world.advance(10);const before=world.buildings().map(b=>b.health);world.recover(20);const after=world.buildings().map(b=>b.health);
+  expect(after.some((v,i)=>v>before[i]!)).toBe(true);
+  for(const c of world.citizens())expect(Number.isFinite(c.x)&&Number.isFinite(c.y)).toBe(true);
+  expect(world.citizens().some(c=>c.state==="sheltered"||c.state==="evacuating")).toBe(true);
+ });
+ it("coastal surge and drought use external exchanges with correct ledger",()=>{
+  const {world}=createDisasterScenario();
+  world.schedule({kind:"tsunami",x:1,y:6,radius:5,intensity:1,duration:15});world.advance(10);
+  const surge=world.water.ledger();expect(surge.surfaceInflow).toBeGreaterThan(0);
+  world.schedule({kind:"drought",x:1,y:6,radius:5,intensity:1,duration:10});world.advance(10);
+  const ending=world.water.ledger();expect(ending.surfaceOutflow).toBeGreaterThan(0);expect(Math.abs(ending.error)).toBeLessThan(1e-6);
+ });
+});

@@ -112,6 +112,19 @@ try {
   assert.equal(await climate.getAttribute("data-wetness"), preservedWetness);
   assert.equal(Number(await water.getAttribute("data-stored")),stored);
   evidence.cases.push({ name: "invalid-project-preserves-map-climate" });
+  // GeoWorld disaster director operates over the already attached water region.
+  await page.getByText("Desastres na região de água",{exact:true}).click();
+  await page.getByRole("button",{name:"Agendar desastre",exact:true}).click();
+  await page.getByRole("button",{name:"Avançar desastre (+5 s)",exact:true}).click();
+  const impact=Number(await water.getAttribute("data-surface-inflow"));
+  assert.ok(impact>0);assert.ok(Math.abs(Number(await water.getAttribute("data-balance")))<1e-6);
+  assert.equal(await page.locator("#geo-disaster-status").getAttribute("data-elapsed"),"5");
+  const afterHazard=Number(await water.getAttribute("data-stored"));
+  await (backwards?previous:following).click();
+  assert.equal(Number(await water.getAttribute("data-stored")),afterHazard);
+  await (backwards?following:previous).click();
+  evidence.cases.push({name:"geoworld-disaster-reuses-water-and-chunk",surfaceInflow:impact,stored:afterHazard});
+  await page.screenshot({path:"geoworld-project-disaster.png",fullPage:true});
   await input.setInputFiles(path);
   await page.waitForFunction(() => document.querySelector("#geo-climate")?.dataset.wetness === "0.0000");
   await page.setViewportSize({ width: 390, height: 844 });
