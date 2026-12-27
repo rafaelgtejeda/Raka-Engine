@@ -12,7 +12,7 @@ precision highp float;
 in vec2 vUv;out vec4 frag;
 uniform sampler2D uField;
 uniform vec2 uSize;
-uniform float uTime,uWind,uLight,uRain,uQuality,uTide;
+uniform float uTime,uWind,uLight,uRain,uQuality,uTide,uWaveTime,uWaveAmplitude;
 uniform int uPreset;
 uniform vec3 uRipples[8];
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
@@ -47,7 +47,7 @@ void main(){
  float surface,wetWeight;
  vec4 data=field(uv,surface,wetWeight);float d=data.r,elevation=data.g,wet=data.b,flow=data.a;
  bool beach=uPreset==0,river=uPreset==1,urban=uPreset==3;
- float t=uTime;
+ float t=uWaveTime;
  float coarse=fbm(p*1.65),fine=noise(p*95.0),grit=noise(p*28.0);
  float wind=uWind;
  float signedDepth=wetWeight>.001?surface-elevation:-.12;
@@ -74,15 +74,15 @@ void main(){
  float washEdge=runupHeight*pulse-.022;
  float edgeTexture=(noise(vec2(p.x*2.5,p.y*3.4))-.5)*.031
                   +(noise(vec2(p.x*6.5,p.y*8.7))-.5)*.012;
- float swash=beach?(washEdge+edgeTexture)*exp(-abs(signedDepth)*3.4):0.0;
+ float swash=beach?uWaveAmplitude*(washEdge+edgeTexture)*exp(-abs(signedDepth)*3.4):0.0;
  float visualDepth=urban?d:max(0.0,mix(signedDepth,d,smoothstep(.16,.52,d))+swash);
  float cover=smoothstep(.001,beach?.021:.025,visualDepth);
  float shore=exp(-abs(visualDepth-.055)*13.0);
  if(beach){
    // The darkened strand extends to the recent high-water mark, then fades.
-   float previousReach=runupHeight*(.67+.33*pulse);
+   float previousReach=uWaveAmplitude*runupHeight*(.67+.33*pulse);
    float recentlyWet=1.0-smoothstep(previousReach*.63,previousReach+.065,max(-signedDepth,0.0));
-   wet=max(wet*.28,recentlyWet*(.64+.24*recession));
+   wet=max(wet*.28,recentlyWet*(.64+.24*recession)*min(1.0,uWaveAmplitude));
  }
  vec3 drySand=vec3(.84,.75,.58)+(fine-.5)*.10+(grit-.5)*.055+(coarse-.5)*.035;
  vec3 wetSand=vec3(.57,.46,.32)+(fine-.5)*.045;
@@ -133,11 +133,12 @@ void main(){
    surfaceWave=(breeze*.026+ripple*.018)*(.2+.8*wind);
    slopeX=breeze*.13*wind;slopeY=ripple*.12*wind;
  }else{
-   float ring=rainRing(p*4.5,t)+rainRing(p*3.0+17.1,t*.83);
+   float ring=rainRing(p*4.5,uTime)+rainRing(p*3.0+17.1,uTime*.83);
    surfaceWave=ring*uRain*.016;
-   slopeX=(noise(p*12.0+vec2(t*.27,0.0))-.5)*.045*uRain;
-   slopeY=(noise(p*11.0-vec2(0.0,t*.21))-.5)*.045*uRain;
+   slopeX=(noise(p*12.0+vec2(uTime*.27,0.0))-.5)*.045*uRain;
+   slopeY=(noise(p*11.0-vec2(0.0,uTime*.21))-.5)*.045*uRain;
  }
+ if(!urban){surfaceWave*=uWaveAmplitude;slopeX*=uWaveAmplitude;slopeY*=uWaveAmplitude;foam=clamp(foam*uWaveAmplitude,0.0,.94);}
  float caustic=0.0;
  if(!urban && uQuality>.25){
    vec2 q=p*vec2(12.0,10.0)+vec2(noise(p*3.0+t*.18),noise(p*2.5-t*.13))*3.1;
@@ -151,12 +152,12 @@ void main(){
  water+=vec3(.22,.37,.38)*surfaceWave+vec3(.83,.91,.94)*reflection*extinction;
  if(beach){
    float shade=.69+.39*smoothstep(-.8,.65,swell);
-   water*=mix(1.0,shade,smoothstep(.10,.65,visualDepth));
+   water*=mix(1.0,shade,smoothstep(.10,.65,visualDepth)*min(1.0,uWaveAmplitude));
    // A clear translucent film over wet sand with subtle sky sheen.
    water=mix(water,vec3(.53,.58,.55),.10*exp(-visualDepth*14.0)*cover*uLight);
  }
  water=mix(water,vec3(.35,.48,.52),uRain*.11*extinction);
- if(uRain>.001&&!urban)water+=rainRing(p*5.5,t)*uRain*.027*extinction;
+ if(uRain>.001&&!urban)water+=rainRing(p*5.5,uTime)*uRain*.027*extinction;
  for(int i=0;i<8;i++){
   vec3 r=uRipples[i];if(r.z>=0.0&&r.z<3.0){
    float distance=length(p-r.xy),ring=exp(-pow((distance-r.z*1.6)*8.0,2.0))*(1.0-r.z/3.0);

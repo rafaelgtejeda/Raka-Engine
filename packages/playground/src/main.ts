@@ -1,4 +1,4 @@
-import {createWaterPreset,WaterSimulation,tileWaterStyle,waterMovementFactor} from "@raka/water";
+import {createWaterPreset,WaterSimulation,tileWaterStyle} from "@raka/water";
 import {StormControls} from "./storm-controls";
 import {type WeatherMode,type WeatherSettings} from "../../graphics/src/weather-fx";
 import {WeatherTransition} from "../../graphics/src/weather-transition";
@@ -7,7 +7,7 @@ import {findPath} from "../../pathfinding/src/index";
 import {moveTowards} from "../../movement/src/index";
 import {CollisionGrid} from "../../physics/src/index";
 import {Runtime} from "../../runtime/src/index";
-import {Player,browserDriver} from "@raka/player";
+import {Player,browserDriver,advanceSurfaceClimate,surfaceMovementFactor,surfaceRoadCondition} from "@raka/player";
 import {RoadChunkIndex} from "@raka/world";
 import {createDemoRoadNetwork,roadClimate,blendRoadClimate,roadColor} from "./road-demo";
 async function main(){
@@ -18,7 +18,7 @@ async function main(){
  const roads=createDemoRoadNetwork();const roadChunks=new RoadChunkIndex(roads,4); const roadStatus=document.createElement("output");roadStatus.id="road-status";roadStatus.setAttribute("aria-label","Condições das ruas");host.after(roadStatus);
  for(let x=0;x<8;x++)for(let y=0;y<8;y++){const road=roadChunks.cellAt({x,y});const blocked=!road&&x===3&&y>0&&y<6;grid.setBlocked(x,y,blocked);tiles.push({x,y,z:blocked?24:0,height:blocked?24:0,normal:blocked?{x:-.5,y:0,z:1}:{x:0,y:0,z:1},...(!blocked&&!road?{textureId:"grass"}:{}),color:road?roadColor(road,roads.condition(road.roadId)!):blocked?0x64748b:0x70a66d});}
  let position={x:0,y:0};let route:{x:number;y:number}[]=[];
- const runtime=new Runtime();runtime.addSystem((_,dt)=>{const next=route[0];if(!next)return;position=moveTowards(position,next,3*waterMovementFactor(water.cell(Math.round(position.x),Math.round(position.y))?.depth??0),dt);if(position.x===next.x&&position.y===next.y)route.shift();});
+ const runtime=new Runtime();runtime.addSystem((_,dt)=>{const next=route[0];if(!next)return;const x=Math.round(position.x),y=Math.round(position.y),road=roadChunks.cellAt({x,y});position=moveTowards(position,next,3*surfaceMovementFactor(water.cell(x,y),road?roads.condition(road.roadId):undefined),dt);if(position.x===next.x&&position.y===next.y)route.shift();});
  host.addEventListener("pointerdown",event=>{const canvas=host.querySelector("canvas")!;const rect=canvas.getBoundingClientRect();const sx=event.clientX-rect.left-rect.width/2,sy=event.clientY-rect.top-64-16;const goal={x:Math.round(sx/64+sy/32),y:Math.round(sy/32-sx/64)};const start={x:Math.round(position.x),y:Math.round(position.y)};const path=findPath(start,goal,{width:8,height:8,isBlocked:(x,y)=>grid.isBlocked(x,y)});if(path)route=path;status.value=path?"Rota encontrada":"Destino inacessível";});
  const controls=document.createElement("div");const label=document.createElement("label");label.textContent="Luz ambiente ";const ambient=document.createElement("input");ambient.type="range";ambient.min="0";ambient.max="1";ambient.step=".01";ambient.value=".25";label.append(ambient);const fogLabel=document.createElement("label");fogLabel.textContent=" Neblina ";const fog=document.createElement("input");fog.type="range";fog.min="0";fog.max="1";fog.step=".01";fog.value=".1";fogLabel.append(fog);controls.append(label,fogLabel);const weather=document.createElement("select");weather.setAttribute("aria-label","Clima");for(const mode of ["clear","rain","snow","storm","smoke","fog"]){const option=document.createElement("option");option.value=mode;option.textContent=mode;weather.append(option);}const hour=document.createElement("input");hour.type="range";hour.min="0";hour.max="24";hour.value="12";hour.setAttribute("aria-label","Hora do dia");const intensity=document.createElement("input");intensity.type="range";intensity.min="0";intensity.max="1";intensity.step=".01";intensity.value=".7";intensity.setAttribute("aria-label","Intensidade climática");const saturation=document.createElement("input");saturation.type="range";saturation.min="0";saturation.max="2";saturation.step=".05";saturation.value="1";saturation.setAttribute("aria-label","Saturação");const brightness=document.createElement("input");brightness.type="range";brightness.min="0";brightness.max="2";brightness.step=".05";brightness.value="1";brightness.setAttribute("aria-label","Brilho");const grain=document.createElement("input");grain.type="range";grain.min="0";grain.max="1";grain.step=".05";grain.value="0";grain.setAttribute("aria-label","Granulação");const blur=document.createElement("input");blur.type="range";blur.min="0";blur.max="16";blur.step=".5";blur.value="0";blur.setAttribute("aria-label","Desfoque");const vignette=document.createElement("input");vignette.type="range";vignette.min="0";vignette.max="1";vignette.step=".05";vignette.value="0";vignette.setAttribute("aria-label","Vinheta");const bloom=document.createElement("input");bloom.type="range";bloom.min="0";bloom.max="1";bloom.step=".05";bloom.value=".4";bloom.setAttribute("aria-label","Brilho emissivo");controls.append(weather,hour,intensity,saturation,brightness,grain,blur,vignette,bloom);host.before(controls);const settings=():WeatherSettings=>({mode:weather.value as WeatherMode,intensity:Number(intensity.value),wind:2,hour:Number(hour.value),reduceFlashing:true});const transition=new WeatherTransition(settings());const storm=new StormControls(host);let accepted=JSON.stringify(settings());
  // Both visual and physical conditions use the same fixed-step transition.
@@ -36,13 +36,12 @@ async function main(){
   const weight=progress*progress*(3-2*progress);
   storm.advance(dt,stormFrom+(stormTo-stormFrom)*weight,listener());
   const climate=blendRoadClimate(climateFrom,climateTo,progress);
-  roads.step(climate,dt*ROAD_TIME_SCALE);
-  water.advance(dt*ROAD_TIME_SCALE,{rainMmHour:climate.rain*180,evaporationMmHour:.25+climate.sun*1.5});
+  advanceSurfaceClimate(roads,water,climate,dt*ROAD_TIME_SCALE);
  });
  const player=new Player(runtime,browserDriver,()=>{
   const fx=transition.sample(time,256), stormFx=storm.visual(listener());
   const particles=stormFx.state.gust>0?fx.particles.map(p=>({...p,x:((p.x+stormFx.state.gust*p.z*.017)%8+8)%8})):fx.particles;
-  let deepest=0;for(const tile of tiles){const road=roadChunks.cellAt(tile);if(road)tile.color=roadColor(road,roads.condition(road.roadId)!);const cell=water.cell(tile.x,tile.y)!;deepest=Math.max(deepest,cell.depth);if(cell.depth>.0005&&!tile.height)tile.water=tileWaterStyle(cell,time,stormFx.state.gust,fx.ambient,"urban");else delete tile.water;}
+  let deepest=0;for(const tile of tiles){const road=roadChunks.cellAt(tile);const cell=water.cell(tile.x,tile.y)!;if(road)tile.color=roadColor(road,surfaceRoadCondition(roads.condition(road.roadId)!,cell));deepest=Math.max(deepest,cell.depth);if(cell.depth>.0005&&!tile.height)tile.water=tileWaterStyle(cell,time,stormFx.state.gust,fx.ambient,"urban");else delete tile.water;}
   const ledger=water.ledger();waterStatus.dataset.depth=deepest.toFixed(6);waterStatus.dataset.stored=ledger.stored.toFixed(6);waterStatus.dataset.balance=String(ledger.error);waterStatus.value=`Água acumulada: ${ledger.stored.toFixed(2)} m³ | Poça mais profunda: ${(deepest*100).toFixed(2)} cm (diagnóstico ×30)`;
   const asphalt=roads.condition("asphalt")!,dirt=roads.condition("dirt")!;
   roadStatus.dataset.wetness=asphalt.wetness.toFixed(4);roadStatus.dataset.mud=dirt.mud.toFixed(4);roadStatus.dataset.grip=dirt.grip.toFixed(4);

@@ -123,9 +123,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | WATER-013 | Shader WebGL2 | Média (P1) | I | — |
 | WATER-014 | Toque | Média (P1) | I | — |
 | WATER-015 | Pincel Studio | Média (P1) | I | — |
-| WATER-016 | Fluidos avançados | Média (P1) | P | — |
-| WATER-017 | GeoWorld real | Média (P1) | P | — |
-| WATER-018 | Qualidade gráfica | Média (P1) | A | — |
+| WATER-016 | Fluidos avançados | Média (P1) | A | Hidráulica rasa conservativa; momento/ondas físicas 3D pendentes |
+| WATER-017 | GeoWorld real | Média (P1) | A | Região autoral alinhada, clima compartilhado; DEM real e streaming pendentes |
+| WATER-018 | Qualidade gráfica | Média (P1) | A | Ondas ajustáveis e upload por revisão; GPU/device real pendente |
 
 ## DISASTER
 

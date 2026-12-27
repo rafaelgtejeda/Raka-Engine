@@ -70,3 +70,31 @@ describe("GeoWorld Player ECS session", () => {
     expect(session.info()?.origin.lat).toBe(0);
   });
 });
+
+describe("GeoWorld shared surface simulation",()=>{
+ it("shares climate, authored water depth and movement across ECS chunk changes",()=>{
+   const session=new GeoWorldSession();session.replaceJSON(json);
+   const start=session.info()!.selected;
+   const config={version:1,preset:"urban",width:32,height:4,cellMeters:10,flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:128},(_,i)=>({elevation:0,depth:i===16?.4:0,infiltration:0,drain:0,boundary:"none",level:0}))};
+   session.attachWater(config,-16,0);
+   expect(session.movementFactorAt(0,0)).toBeLessThan(1);
+   const flooded=session.activeCells().find(c=>c.x===0&&c.y===0);
+   if(flooded)expect(flooded.condition.grip).toBeLessThan(1);
+   session.advanceClimate({rain:1,sun:0,temperatureC:20},60);
+   const first=session.waterLedger()!;
+   expect(first.rain).toBeCloseTo(38.4,7); // 180 mm/h * 60 s * 12800 m²
+   expect(Math.abs(first.error)).toBeLessThan(1e-6);
+   expect(session.activeCells().some(c=>c.water&&c.water.depth>0)).toBe(true);
+   session.selectChunk(0);
+   expect(session.waterLedger()).toEqual(first);
+   expect(session.activeCells().some(c=>c.water&&c.water.depth>0)).toBe(true);
+   expect(()=>session.attachWater({...config,cellMeters:1},-16,0)).toThrow();
+   expect(()=>session.advanceClimate({rain:1,sun:0,temperatureC:20},61)).toThrow();
+   expect(session.waterLedger()).toEqual(first);
+   session.selectChunk(start);
+   session.advanceClimate({rain:0,sun:1,temperatureC:20},60);
+   expect(session.waterLedger()!.stored).toBeLessThan(first.stored);
+   session.replaceJSON(json);
+   expect(session.waterLedger()).toBeNull();
+ });
+});

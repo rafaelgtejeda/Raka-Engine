@@ -1,8 +1,7 @@
 import {clamp,inRange,MAX_DEPTH,validateWaterConfig,type WaterClimate,type WaterConfig} from "./config";
 export interface WaterCellState {elevation:number;depth:number;wetness:number;flowX:number;flowY:number;shore:boolean}
 export interface WaterLedger {initial:number;rain:number;inflow:number;outflow:number;infiltrated:number;evaporated:number;drained:number;overflow:number;stored:number;error:number}
-interface Edge {from:number;to:number;rate:number;dx:number;dy:number}
-const WET=.001;
+const WET=.001, GRAVITY=9.81;
 export class WaterSimulation {
   private readonly settings:WaterConfig;
   private readonly depth:Float64Array;
@@ -10,12 +9,23 @@ export class WaterSimulation {
   private readonly vx:Float64Array;
   private readonly vy:Float64Array;
   private readonly area:number;
+  // Reused buffers: one signed flux for each east/south face (metres of water).
+  private readonly fluxX:Float64Array;
+  private readonly fluxY:Float64Array;
+  private readonly outgoing:Float64Array;
+  private readonly delta:Float64Array;
+  private readonly bed:Float64Array;
+  private readonly friction:Float64Array;
   private time=0;
   private totals={initial:0,rain:0,inflow:0,outflow:0,infiltrated:0,evaporated:0,drained:0,overflow:0};
   constructor(config:unknown){
     this.settings=validateWaterConfig(config);const n=this.settings.cells.length;
     this.depth=Float64Array.from(this.settings.cells,c=>c.depth);
     this.wet=Float64Array.from(this.depth,d=>d>WET?1:0);this.vx=new Float64Array(n);this.vy=new Float64Array(n);
+    this.fluxX=new Float64Array(n);this.fluxY=new Float64Array(n);
+    this.outgoing=new Float64Array(n);this.delta=new Float64Array(n);
+    this.bed=Float64Array.from(this.settings.cells,c=>c.elevation);
+    this.friction=Float64Array.from(this.settings.cells,c=>c.roughness??.035);
     this.area=this.settings.cellMeters**2;this.totals.initial=this.volume();
   }
   get elapsedSeconds(){return this.time;}
@@ -31,7 +41,7 @@ export class WaterSimulation {
   cell(x:number,y:number):WaterCellState|undefined{
     if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||x<0||y<0||x>=this.width||y>=this.height)return;
     const i=y*this.width+x,d=this.depth[i]!;
-    const shore=d>WET&&[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].some(([nx,ny])=>nx!>=0&&ny!>=0&&nx!<this.width&&ny!<this.height&&this.depth[ny!*this.width+nx!]!<=WET);
+    const shore=d>WET&&((x>0&&this.depth[i-1]!<=WET)||(x+1<this.width&&this.depth[i+1]!<=WET)||(y>0&&this.depth[i-this.width]!<=WET)||(y+1<this.height&&this.depth[i+this.width]!<=WET));
     return {elevation:this.settings.cells[i]!.elevation,depth:d,wetness:this.wet[i]!,flowX:this.vx[i]!,flowY:this.vy[i]!,shore};
   }
   /** Elapsed simulated seconds, metres, cubic metres. Work bounded by 4096 cells and 40 substeps. */
@@ -44,39 +54,35 @@ export class WaterSimulation {
     const c=this.settings,n=this.depth.length,area=this.area;
     this.time+=dt;
     const rain=climate.rainMmHour/3_600_000*dt,evap=climate.evaporationMmHour/3_600_000*dt;
+    this.totals.rain+=rain*area*n;
     for(let i=0;i<n;i++){
       const cell=c.cells[i]!;
-      let depth=this.depth[i]!+rain;this.totals.rain+=rain*area;
+      let depth=this.depth[i]!+rain;
       const takeIn=Math.min(depth,cell.infiltration/3_600_000*dt);depth-=takeIn;this.totals.infiltrated+=takeIn*area;
       const takeEv=Math.min(depth,evap);depth-=takeEv;this.totals.evaporated+=takeEv*area;
       const takeDrain=Math.min(depth,cell.drain/1000/area*dt);depth-=takeDrain;this.totals.drained+=takeDrain*area;
       this.depth[i]=depth;
     }
-    // Symmetric flux between adjacent cells based on hydraulic head.
-    // All requests reference the same pre-flow state; donor scaling prevents negative depth.
-    const outgoing=new Float64Array(n), delta=new Float64Array(n),edges:Edge[]=[];
-    const request=(a:number,b:number,dx:number,dy:number)=>{
-      const diff=c.cells[a]!.elevation+this.depth[a]!-c.cells[b]!.elevation-this.depth[b]!;
-      if(Math.abs(diff)<1e-10)return;
-      const from=diff>0?a:b,to=diff>0?b:a,sign=diff>0?1:-1;
-      const available=this.depth[from]!;
-      if(available<=0)return;
-      // Depth-dependent conductance: shallow puddles move more slowly.
-      const rate=Math.abs(diff)*c.flowRate*dt*Math.min(1,Math.sqrt(available/.05))/Math.sqrt(c.cellMeters);
-      if(rate>0){edges.push({from,to,rate,dx:dx*sign,dy:dy*sign});outgoing[from]=outgoing[from]!+rate;}
-    };
-    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=y*c.width+x;if(x+1<c.width)request(i,i+1,1,0);if(y+1<c.height)request(i,i+c.width,0,1);}
-    this.vx.fill(0);this.vy.fill(0);
-    for(const e of edges){
-      const moved=e.rate*Math.min(1,this.depth[e.from]!/outgoing[e.from]!);
-      delta[e.from]=delta[e.from]!-moved;delta[e.to]=delta[e.to]!+moved;
-      const speed=moved/dt*c.cellMeters;
-      for(const i of [e.from,e.to]){this.vx[i]=this.vx[i]!+speed*e.dx;this.vy[i]=this.vy[i]!+speed*e.dy;}
-    }
+    // Conservative shallow-water approximation: hydraulic head, wet face
+    // depth, Manning resistance, gravity-based velocity bound and a head
+    // equilibration limiter. No pressure solve or per-face object allocation.
+    this.outgoing.fill(0);this.delta.fill(0);this.fluxX.fill(0);this.fluxY.fill(0);
+    const w=c.width;
     for(let i=0;i<n;i++){
-      const cell=c.cells[i]!;let depth=Math.max(0,this.depth[i]!+delta[i]!);
+      if(i%w+1<w)this.fluxX[i]=this.request(i,i+1,dt);
+      if(i+w<n)this.fluxY[i]=this.request(i,i+w,dt);
+    }
+    // Donor scaling is based on the same pre-flow state for all faces.
+    this.vx.fill(0);this.vy.fill(0);
+    for(let i=0;i<n;i++){
+      if(this.fluxX[i]!==0)this.transfer(i,i+1,this.fluxX[i]!,dt,this.vx);
+      if(this.fluxY[i]!==0)this.transfer(i,i+w,this.fluxY[i]!,dt,this.vy);
+    }
+    const tide=this.tideMeters,decay=Math.exp(-dt*(.014+climate.evaporationMmHour*.003));
+    for(let i=0;i<n;i++){
+      const cell=c.cells[i]!;let depth=Math.max(0,this.depth[i]!+this.delta[i]!);
       if(cell.boundary!=="none"){
-        const target=clamp(cell.level+(cell.boundary==="sea"?this.tideMeters:0)-cell.elevation,0,MAX_DEPTH);
+        const target=clamp(cell.level+(cell.boundary==="sea"?tide:0)-cell.elevation,0,MAX_DEPTH);
         const exchange=target-depth;
         if(exchange>0)this.totals.inflow+=exchange*area;else this.totals.outflow-=exchange*area;
         depth=target;
@@ -84,8 +90,29 @@ export class WaterSimulation {
       if(depth>MAX_DEPTH){this.totals.overflow+=(depth-MAX_DEPTH)*area;depth=MAX_DEPTH;}
       this.depth[i]=depth;
       this.vx[i]=clamp(this.vx[i]!/Math.max(.05,depth),-12,12);this.vy[i]=clamp(this.vy[i]!/Math.max(.05,depth),-12,12);
-      this.wet[i]=depth>WET?1:Math.max(clamp(depth/WET),this.wet[i]!*(Math.exp(-dt*(.014+climate.evaporationMmHour*.003))));
+      this.wet[i]=depth>WET?1:Math.max(clamp(depth/WET),this.wet[i]!*decay);
     }
+  }
+  /** Positive flux goes from a to b. Face depth excludes blocked high ground. */
+  private request(a:number,b:number,dt:number):number{
+    const za=this.bed[a]!,zb=this.bed[b]!,ha=za+this.depth[a]!,hb=zb+this.depth[b]!;
+    const diff=ha-hb,head=Math.abs(diff);
+    if(head<1e-10||this.settings.flowRate===0)return 0;
+    const donor=diff>0?a:b,face=Math.max(0,Math.max(ha,hb)-Math.max(za,zb));
+    if(face<=0||this.depth[donor]!<=0)return 0;
+    const length=this.settings.cellMeters,slope=head/length;
+    const manning=face**(2/3)*Math.sqrt(slope)/((this.friction[a]!+this.friction[b]!)*.5);
+    const velocity=Math.min(manning*this.settings.flowRate,1.5*Math.sqrt(GRAVITY*face),12);
+    const moved=Math.min(face*velocity*dt/length,head*.20,this.depth[donor]!);
+    this.outgoing[donor]=this.outgoing[donor]!+moved;
+    return diff>0?moved:-moved;
+  }
+  private transfer(a:number,b:number,flux:number,dt:number,velocity:Float64Array){
+    const donor=flux>0?a:b;
+    const moved=flux*Math.min(1,this.depth[donor]!/this.outgoing[donor]!);
+    this.delta[a]=this.delta[a]!-moved;this.delta[b]=this.delta[b]!+moved;
+    const discharge=moved/dt*this.settings.cellMeters;
+    velocity[a]=velocity[a]!+discharge;velocity[b]=velocity[b]!+discharge;
   }
   /** RGBA float field: depth, elevation, wetness and flow magnitude. For renderers only. */
   renderField(target?:Float32Array):Float32Array{

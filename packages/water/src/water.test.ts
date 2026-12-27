@@ -16,3 +16,33 @@ describe("conservative water",()=>{
  it("rejects malformed configurations and invalid steps before mutation",()=>{const c=createWaterPreset("lake");for(const invalid of [null,{...c,width:1000},{...c,cells:[]},{...c,cells:c.cells.map(v=>({...v,depth:NaN}))},{...c,tidePeriod:0}])expect(()=>validateWaterConfig(invalid)).toThrow();const sim=new WaterSimulation(c);expect(()=>sim.advance(11,dry)).toThrow();expect(()=>sim.advance(1,{rainMmHour:-1,evaporationMmHour:0})).toThrow();expect(sim.elapsedSeconds).toBe(0);});
  it("bounds wetness movement and effects, ripple lifetime and count",()=>{const s=new WaterSimulation(createWaterPreset("beach"));const style=tileWaterStyle(s.cell(0,0)!,1,.8,1,"beach");expect(style.alpha).toBeLessThanOrEqual(1);expect(style.glint).toBeGreaterThanOrEqual(0);expect(waterMovementFactor(0)).toBe(1);expect(waterMovementFactor(4)).toBe(.15);const r=new WaterRipples();for(let i=0;i<10;i++)r.add(1,1,i*.1);expect(r.active(1).length).toBe(8);expect(r.active(5)).toEqual([]);});
 });
+
+describe("bounded shallow-water hydraulics",()=>{
+ it("uses terrain crest and never leaks through higher dry cells",()=>{
+   const sim=new WaterSimulation(config([cellConfig(0,.4),cellConfig(1),cellConfig(1),cellConfig(2)]));
+   sim.advance(10,dry);expect(sim.cell(0,0)!.depth).toBe(.4);expect(sim.cell(1,0)!.depth).toBe(0);
+ });
+ it("uses surface resistance and maintains backward compatibility",()=>{
+   const scenario=(roughness:number)=>config([cellConfig(.02,.012,{roughness}),cellConfig(0,0,{roughness}),cellConfig(1),cellConfig(1)],{cellMeters:10,flowRate:.5});
+   const smooth=new WaterSimulation(scenario(.015)),rough=new WaterSimulation(scenario(.15));
+   smooth.advance(.25,dry);rough.advance(.25,dry);
+   expect(smooth.cell(1,0)!.depth).toBeGreaterThan(rough.cell(1,0)!.depth*2);
+   expect(smooth.ledger().error).toBeCloseTo(0,8);expect(rough.ledger().error).toBeCloseTo(0,8);
+   const legacy=scenario(.035);legacy.cells=legacy.cells.map(({roughness,...c})=>c);
+   expect(validateWaterConfig(legacy).cells.every(c=>c.roughness===.035)).toBe(true);
+   expect(()=>validateWaterConfig(scenario(0))).toThrow();
+ });
+ it("keeps bounded, finite depths and mass under mixed 64x64 load",()=>{
+   const width=64,height=64,sim=new WaterSimulation(config(Array.from({length:width*height},(_,i)=>cellConfig((i%width)*.05+(i%7)*.025,i%13===0?1:0,{roughness:.025+(i%5)*.025,infiltration:i%11===0?10:0,drain:i%17===0?2:0})),{width,height,cellMeters:2,flowRate:2}));
+   const buffer=sim.renderField();const timings:number[]=[];
+   for(let i=0;i<160;i++){
+     const start=performance.now();sim.advance(.25,{rainMmHour:500,evaporationMmHour:2});timings.push(performance.now()-start);
+   }
+   expect(sim.renderField(buffer)).toBe(buffer);
+   expect(buffer.every(Number.isFinite)).toBe(true);
+   for(let i=0;i<buffer.length;i+=4){expect(buffer[i]).toBeGreaterThanOrEqual(0);expect(buffer[i]).toBeLessThanOrEqual(20);}
+   expect(Math.abs(sim.ledger().error)).toBeLessThan(1e-6);
+   const sorted=timings.slice(20).sort((a,b)=>a-b);
+   console.info("Water 4096 cells, CPU step ms (diagnostic, not a device SLA)",{p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)]});
+ });
+});

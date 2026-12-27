@@ -5,7 +5,10 @@ import {
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
 } from "../../world/src/index";
 
-export interface ActiveRoadCell extends RoadCell { readonly condition: RoadCondition }
+import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
+import { advanceSurfaceClimate, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
+
+export interface ActiveRoadCell extends RoadCell { readonly condition: RoadCondition; readonly water?: WaterCellState }
 export interface GeoWorldInfo {
   format: "geojson" | "overpass";
   origin: GeoPoint;
@@ -30,6 +33,7 @@ export class GeoWorldSession {
   private selected = 0;
   private entities: Entity[] = [];
   private totalCells = 0;
+  private waterRegion: {x:number;y:number;simulation:WaterSimulation}|null=null;
 
   constructor(readonly runtime = new Runtime()) {}
 
@@ -41,6 +45,7 @@ export class GeoWorldSession {
     // All format and geometry validation precedes any change to the ECS.
     this.replaceEntities(chunk.cells);
     this.prepared = next;
+    this.waterRegion = null;
     this.selected = initial;
     this.totalCells = next.network.roadCells().length;
   }
@@ -68,7 +73,29 @@ export class GeoWorldSession {
    * Loaded and unloaded ECS chunks share the same authoritative conditions. */
   advanceClimate(weather: RoadWeather, seconds: number): void {
     if (!this.prepared) throw new Error("No GeoWorld project loaded");
-    this.prepared.network.step(weather, seconds);
+    advanceSurfaceClimate(this.prepared.network,this.waterRegion?.simulation??null,weather,seconds);
+  }
+
+  /** An explicitly authored water grid aligned to geographic tiles. One region
+   * remains authoritative across chunk changes. No elevation inferred from roads. */
+  attachWater(config: unknown, x: number, y: number): void {
+    if(!this.prepared||!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||!Number.isSafeInteger(x+64)||!Number.isSafeInteger(y+64))throw new RangeError("Invalid water region origin");
+    const simulation=new WaterSimulation(config);
+    if(simulation.config().cellMeters!==this.prepared.network.metersPerTile)throw new RangeError("Water cells must match GeoWorld metres per tile");
+    this.waterRegion={x,y,simulation};
+  }
+
+  waterAt(x:number,y:number):WaterCellState|undefined {
+    const region=this.waterRegion;
+    return region?.simulation.cell(x-region.x,y-region.y);
+  }
+
+  waterLedger():WaterLedger|null {return this.waterRegion?.simulation.ledger()??null;}
+
+  /** Movement reads the same water state as rendering; no duplicate simulation. */
+  movementFactorAt(x:number,y:number):number {
+    const road=this.prepared?.network.cellAt(x,y);
+    return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined);
   }
 
   info(): GeoWorldInfo | null {
@@ -90,13 +117,16 @@ export class GeoWorldSession {
     const network = this.prepared.network;
     return this.entities.flatMap(id => {
       const cell = this.runtime.world.get(id, this.road);
-      return cell ? [{ ...cell, defects: [...cell.defects], condition: network.condition(cell.roadId)! }] : [];
+      if(!cell)return [];
+      const water=this.waterAt(cell.x,cell.y);
+      return [{ ...cell, defects: [...cell.defects], condition: surfaceRoadCondition(network.condition(cell.roadId)!,water), ...(water?{water}: {}) }];
     });
   }
 
   clear(): void {
     this.replaceEntities([]);
     this.prepared = null;
+    this.waterRegion = null;
     this.selected = 0;
     this.totalCells = 0;
   }
