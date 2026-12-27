@@ -38,6 +38,11 @@
       <button id="geo-rain" type="button" disabled>Chuva (+60 s)</button>
       <button id="geo-sun" type="button" disabled>Sol (+60 s)</button>
     </div>
+    <div class="controls">
+      <label for="geo-water-file">Configuração de água (origem no chunk selecionado)</label>
+      <input id="geo-water-file" type="file" accept=".json,application/json" disabled>
+    </div>
+    <output id="geo-water-status" aria-live="polite">Sem região de água. Importe uma grade com a mesma escala do mapa; elevações são fornecidas pelo arquivo.</output>
     <output id="geo-climate">Simulação de pavimento pausada.</output>
     <div id="geo-game" aria-label="Prévia isométrica do chunk"></div>
     <output id="geo-selection" aria-live="polite">Selecione uma célula de via.</output>

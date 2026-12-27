@@ -91,11 +91,26 @@ try {
   assert.equal(await climate.getAttribute("data-wetness"), "0.2000");
   evidence.cases.push({ name: "climate-through-chunk-switch", wetnessAfterRain: .5, wetnessAfterSun: .2 });
 
+  // Authored grid aligned to the shared geographic tile coordinate system.
+  const waterConfig={version:1,preset:"urban",width:8,height:8,cellMeters:project.options.metersPerTile,flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:64},(_,i)=>({elevation:.01*(i%8),depth:0,infiltration:0,drain:0,boundary:"none",level:0}))};
+  await page.getByLabel("Configuração de água (origem no chunk selecionado)",{exact:true}).setInputFiles({name:"water.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(waterConfig))});
+  await page.waitForFunction(()=>document.querySelector("#geo-water-status")?.textContent.includes("Água na região"));
+  await page.getByRole("button",{name:"Chuva (+60 s)",exact:true}).click();
+  const water=page.locator("#geo-water-status");
+  const stored=Number(await water.getAttribute("data-stored"));assert.ok(stored>0);
+  assert.ok(Math.abs(Number(await water.getAttribute("data-balance")))<1e-6);
+  await (backwards?previous:following).click();
+  assert.equal(Number(await water.getAttribute("data-stored")),stored);
+  await (backwards?following:previous).click();
+  await page.screenshot({path:"geoworld-project-water.png",fullPage:true});
+  evidence.cases.push({name:"authored-water-shared-weather-and-chunk",stored});
+  const preservedWetness=await climate.getAttribute("data-wetness");
   // Invalid documents cannot overwrite the active map or its climate.
   await input.setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"format":"raka-geoworld","version":2}') });
   await page.waitForFunction(() => document.querySelector("#geo-error")?.textContent.includes("preservado"));
   assert.equal(await status.getAttribute("data-roads"), String(stats.roads));
-  assert.equal(await climate.getAttribute("data-wetness"), "0.2000");
+  assert.equal(await climate.getAttribute("data-wetness"), preservedWetness);
+  assert.equal(Number(await water.getAttribute("data-stored")),stored);
   evidence.cases.push({ name: "invalid-project-preserves-map-climate" });
   await input.setInputFiles(path);
   await page.waitForFunction(() => document.querySelector("#geo-climate")?.dataset.wetness === "0.0000");

@@ -49,4 +49,4 @@ All rights reserved. No public license is granted.
 
 - [RAKA Weather — Tempestades](docs/design/storm-system.md): descargas determinísticas, rajadas, trovões espaciais, acessibilidade e Studio/Playground. [Critérios de aceitação](docs/acceptance/storm-system.md).
 
-- [RAKA Water](docs/design/water-system.md): praia/oceano, rio, lago e água urbana; laboratório Playground `agua.html`, material Pixi, pincel Studio. [Aceitação](docs/acceptance/water-system.md).
+- [RAKA Water](docs/design/water-system.md): praia/oceano, rio, lago e água urbana; hidráulica conservativa leve com rugosidade, laboratório Playground `agua.html`, controles de ondas, material Pixi, pincel Studio e região autoral integrada ao clima GeoWorld. [Aceitação](docs/acceptance/water-system.md).

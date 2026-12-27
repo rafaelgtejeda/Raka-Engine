@@ -10,3 +10,5 @@ export const browserDriver:FrameDriver={request:callback=>requestAnimationFrame(
 export { SceneSession } from "./scene";
 
 export { GeoWorldSession, type GeoWorldInfo, type ActiveRoadCell } from "./geoworld";
+
+export { advanceSurfaceClimate, waterClimateFromWeather, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";

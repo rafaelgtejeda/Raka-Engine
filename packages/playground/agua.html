@@ -19,13 +19,15 @@
   <label>Luz solar <output id="light-value">95%</output><input id="light" type="range" min="0" max="1" step=".05" value=".95"></label>
   <label>Chuva <output id="rain-value">0 mm/h</output><input id="rain" type="range" min="0" max="300" step="10" value="0"></label>
   <label>Amplitude da maré <output id="tide-value">0,42 m</output><input id="tide-amplitude" type="range" min="0" max="1.5" step=".01" value=".42"></label>
+  <label>Intensidade das ondas <output id="wave-amplitude-value">100%</output><input id="wave-amplitude" type="range" min="0" max="2" step=".05" value="1"></label>
+  <label>Velocidade das ondas <output id="wave-speed-value">1,00×</output><input id="wave-speed" type="range" min="0" max="3" step=".05" value="1"></label>
   <label>Velocidade da simulação<select id="speed"><option value="1" selected>Tempo real</option><option value="10">10×</option><option value="30">30× (demonstração)</option><option value="60">60×</option></select></label>
   <label>Qualidade visual<select id="quality"><option value="low">Leve</option><option value="medium">Equilibrada</option><option value="high" selected>Cinematográfica</option></select></label>
   <label class="check"><input id="fallback" type="checkbox"> Forçar modo Canvas2D</label>
   <div class="actions"><button id="pause">Pausar</button><button id="reset">Reiniciar</button></div>
   <label>Importar configuração do Studio<input id="water-import" type="file" accept=".json,application/json"></label>
   <output id="feedback" aria-live="polite"></output>
-  <p class="hint">A maré do preset praia tem período demonstrativo de 120 s simulados. As ondas são procedurais, com profundidade e escoamento calculados na grade.</p>
+  <p class="hint">A maré do preset praia tem período demonstrativo de 120 s simulados. Ondas visuais independentes da física de escoamento. A aceleração da simulação é limitada em grades grandes para evitar travamentos.</p>
  </aside>
 </div>
 </main><script type="module" src="/src/water-demo.ts"></script></body>

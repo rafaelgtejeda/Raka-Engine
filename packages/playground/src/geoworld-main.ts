@@ -3,12 +3,15 @@ import { qualityProfiles } from "../../graphics/src/quality";
 import { Player, GeoWorldSession, browserDriver, type ActiveRoadCell } from "@raka/player";
 import { MAX_GEO_PROJECT_FILE, type RoadWeather } from "@raka/world";
 import { fitView, pickTile } from "./scene-preview";
+import { tileWaterStyle } from "@raka/water";
 import { roadColor } from "./road-demo";
 
 const cellKey = (x: number, y: number) => `${x}:${y}`;
 async function main(): Promise<void> {
   const host = document.querySelector<HTMLElement>("#geo-game")!;
   const file = document.querySelector<HTMLInputElement>("#geo-project-file")!;
+  const waterFile = document.querySelector<HTMLInputElement>("#geo-water-file")!;
+  const waterStatus = document.querySelector<HTMLOutputElement>("#geo-water-status")!;
   const error = document.querySelector<HTMLOutputElement>("#geo-error")!;
   const status = document.querySelector<HTMLOutputElement>("#geo-status")!;
   const source = document.querySelector<HTMLElement>("#geo-source")!;
@@ -22,14 +25,16 @@ async function main(): Promise<void> {
   const sun = document.querySelector<HTMLButtonElement>("#geo-sun")!;
   const renderer = await PixiTileRenderer.mount(host, qualityProfiles.medium);
   const session = new GeoWorldSession();
-  let dirty = true, generation = 0, elapsed = 0;
+  let dirty = true, generation = 0, waterGeneration=0, elapsed = 0;
+  let weather:RoadWeather={rain:0,sun:1,temperatureC:20};
   let tiles: Tile[] = [], roadCells = new Map<string, ActiveRoadCell>();
   let view: TileView = { x: 0, y: 0, scale: 1 };
   let selected: string | undefined;
 
   function updateSelection(): void {
     const cell = selected && roadCells.get(selected);
-    selection.textContent = cell ? `Via ${cell.roadId} · célula (${cell.x}, ${cell.y}) · material ${cell.surface} · molhamento ${Math.round(cell.condition.wetness * 100)}% · aderência ${Math.round(cell.condition.grip * 100)}%` : "Selecione uma célula de via.";
+    const water=cell&&cell.water;
+    selection.textContent = cell ? `Via ${cell.roadId} · célula (${cell.x}, ${cell.y}) · material ${cell.surface} · molhamento ${Math.round(cell.condition.wetness * 100)}% · aderência ${Math.round(cell.condition.grip * 100)}%${water?` · água ${(water.depth*100).toFixed(2)} cm · fator de movimento ${session.movementFactorAt(cell.x,cell.y).toFixed(2)}`:""}` : "Selecione uma célula de via.";
   }
 
   function update(): void {
@@ -49,7 +54,10 @@ async function main(): Promise<void> {
     coordinate.dataset.y = String(info.coordinate.y);
     prev.disabled = info.selected === 0;
     next.disabled = info.selected === info.chunks - 1;
-    rain.disabled = sun.disabled = false;
+    rain.disabled = sun.disabled = waterFile.disabled = false;
+    const ledger=session.waterLedger();
+    waterStatus.dataset.stored=String(ledger?.stored??0);waterStatus.dataset.balance=String(ledger?.error??0);waterStatus.dataset.rain=String(ledger?.rain??0);
+    waterStatus.textContent=ledger?`Água na região: ${ledger.stored.toFixed(3)} m³ · chuva acumulada ${ledger.rain.toFixed(3)} m³ · erro de balanço ${ledger.error.toExponential(1)} m³`:"Sem região de água. Importe uma grade com a mesma escala do mapa; elevações são fornecidas pelo arquivo.";
     const average = active.reduce((sum, cell) => sum + cell.condition.wetness, 0) / Math.max(1, active.length);
     climate.dataset.wetness = average.toFixed(4);
     climate.dataset.seconds = String(elapsed);
@@ -60,7 +68,8 @@ async function main(): Promise<void> {
     tiles = Array.from({ length: info.chunkSize ** 2 }, (_, i) => {
       const x = i % info.chunkSize, y = Math.floor(i / info.chunkSize);
       const cell = roadCells.get(cellKey(x + x0, y + y0));
-      return { x, y, z: 0, color: cell ? roadColor(cell, cell.condition) : 0x35455a };
+      const water=session.waterAt(x+x0,y+y0);
+      return { x, y, z: 0, color: cell ? roadColor(cell, cell.condition) : 0x35455a, ...(water&&water.depth>.0005?{water:tileWaterStyle(water,elapsed,weather.rain,weather.sun,"urban")}: {}) };
     });
     updateSelection();
     dirty = true;
@@ -79,7 +88,7 @@ async function main(): Promise<void> {
   player.start();
 
   file.addEventListener("change", async () => {
-    const id = ++generation;
+    const id = ++generation;++waterGeneration;
     const selectedFile = file.files?.[0];
     if (!selectedFile) return;
     file.value = "";
@@ -89,12 +98,23 @@ async function main(): Promise<void> {
       if (id !== generation) return;
       session.replaceJSON(json);
       selected = undefined;
-      elapsed = 0;
+      elapsed = 0;weather={rain:0,sun:1,temperatureC:20};
       error.textContent = "";
       update();
     } catch (cause) {
       if (id === generation) error.textContent = `Falha ao importar: ${String(cause)}. O mapa anterior foi preservado.`;
     }
+  });
+  waterFile.addEventListener("change", async ()=>{
+    const id=++waterGeneration,info=session.info(),f=waterFile.files?.[0];waterFile.value="";
+    if(!f||!info)return;
+    try {
+      if(f.size>2_097_152)throw new RangeError("Arquivo excede 2 MiB");
+      const config=JSON.parse(await f.text());
+      if(id!==waterGeneration)return;
+      session.attachWater(config,info.coordinate.x*info.chunkSize,info.coordinate.y*info.chunkSize);
+      error.textContent="";update();
+    }catch(cause){if(id===waterGeneration)error.textContent=`Água rejeitada: ${String(cause)}. Região anterior preservada.`;}
   });
   const navigate = (delta: number) => {
     const info = session.info();
@@ -105,8 +125,8 @@ async function main(): Promise<void> {
   };
   prev.addEventListener("click", () => navigate(-1));
   next.addEventListener("click", () => navigate(1));
-  const advance = (weather: RoadWeather) => {
-    session.advanceClimate(weather, 60);
+  const advance = (nextWeather: RoadWeather) => {
+    session.advanceClimate(nextWeather, 60);weather=nextWeather;
     elapsed += 60;
     update();
   };
@@ -124,7 +144,7 @@ async function main(): Promise<void> {
   status.textContent = "Nenhum projeto carregado.";
   file.disabled = false;
   window.addEventListener("pagehide", () => {
-    generation++;
+    generation++;waterGeneration++;
     resize.disconnect();
     player.stop();
     session.clear();

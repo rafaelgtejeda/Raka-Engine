@@ -20,6 +20,24 @@ try{
  const image=await view.evaluate(c=>c.toDataURL());await page.waitForTimeout(600);const image2=await view.evaluate(c=>c.toDataURL());assert.notEqual(image,image2);
  await page.screenshot({path:"water-browser-beach.png",fullPage:true});
  await view.screenshot({path:"water-browser-beach-surface.png"});metrics.checks.push("beach-webgl2-animated");
+ // Visual wave controls do not advance physics or upload an unchanged field.
+ await page.locator("#pause").click();
+ await page.waitForTimeout(250);
+ const paused=await read(),beforeWave=await view.evaluate(c=>c.toDataURL());
+ await page.locator("#wave-amplitude").fill("0");
+ await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.waveAmplitude==="0");
+ const quiet=await read(),quietWave=await view.evaluate(c=>c.toDataURL());
+ assert.equal(quiet.elapsed,paused.elapsed);assert.equal(quiet.volume,paused.volume);
+ assert.equal(quiet.textureUploads,paused.textureUploads);assert.notEqual(quietWave,beforeWave);
+ await page.locator("#wave-amplitude").fill("1.5");
+ await page.locator("#wave-speed").fill("0");
+ await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.waveSpeed==="0");
+ const stopped=await read();
+ await page.locator("#pause").click();await page.waitForTimeout(500);
+ const resumed=await read();assert.equal(resumed.waveTime,stopped.waveTime);
+ assert.ok(Number(resumed.elapsed)>Number(stopped.elapsed));
+ await page.locator("#wave-amplitude").fill("1");await page.locator("#wave-speed").fill("1");
+ metrics.checks.push("independent-wave-controls-and-texture-reuse");
  const box=await view.boundingBox();await view.click({position:{x:Math.floor(box.width*.21),y:Math.floor(box.height*.48)}});await page.waitForFunction(()=>Number(document.querySelector("#water-status")?.dataset.ripples)>0);metrics.checks.push("touch-ripple");
  await page.locator("#speed").selectOption("30");await page.waitForFunction(()=>Math.abs(Number(document.querySelector("#water-status")?.dataset.tide))>.15,{}, {timeout:30000});const tide=await read();metrics.samples.push({phase:"beach",...tide});assert.ok(Math.abs(Number(tide.balance))<1e-6);metrics.checks.push("dynamic-tide-water-balance");
  await page.locator("#preset").selectOption("river");await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.preset==="river");await view.screenshot({path:"water-browser-river.png"});metrics.samples.push({phase:"river",...await read()});
