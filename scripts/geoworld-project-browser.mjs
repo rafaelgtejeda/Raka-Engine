@@ -42,7 +42,7 @@ try {
   evidence.cases.push({ name: "studio-project-export-snapshot", ...stats, options: project.options, provenance: project.provenance });
 
   await studio.getByLabel("Importar projeto GeoWorld", { exact: true }).setInputFiles(path);
-  await studio.waitForFunction(() => [...document.querySelectorAll("label")].some(el => el.textContent.trim() === "Seed" && el.querySelector("input")?.value === "317"));
+  await studio.waitForFunction(() => document.querySelector('input[aria-label="Seed"]')?.value === "317");
   assert.equal(await seedInput.inputValue(), "317");
   assert.equal(await studio.getByLabel("Latitude da origem").inputValue(), "0");
   assert.equal(await studio.getByLabel("Tiles por chunk").inputValue(), "8");

@@ -61,13 +61,13 @@ export function GeoWorldPanel() {
   const chunk = preview?.chunks[selected];
   const cells = chunk && preview ? previewCells(chunk, preview.index.chunkSize) : null;
   const numeric = (label:string,value:string,setValue:(value:string)=>void,step:string) =>
-    h("label",{style:fieldStyle},label,h("input",{style:inputStyle,type:"number",value,step,onChange:(e:ChangeEvent<HTMLInputElement>)=>{fileGeneration.current++;setValue(e.currentTarget.value);}}));
+    h("label",{style:fieldStyle},label,h("input",{"aria-label":label,style:inputStyle,type:"number",value,step,onChange:(e:ChangeEvent<HTMLInputElement>)=>{fileGeneration.current++;setValue(e.currentTarget.value);}}));
 
   return h("section",{"aria-labelledby":"geoworld-title",style:{marginTop:32,borderTop:"1px solid #586575",paddingTop:20,maxWidth:850}},
     h("h2",{id:"geoworld-title"},"GeoWorld — importação de vias"),
     h("p",null,"Abra um GeoJSON ou JSON do Overpass com vias highway. Os dados são processados localmente."),
     h("div",{style:{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center"}},
-      h("label",null,"Arquivo geográfico ",h("input",{type:"file",ref:fileInput,style:{maxWidth:"100%"},accept:".json,.geojson,application/json,application/geo+json",onChange:async e=>{
+      h("label",null,"Arquivo geográfico ",h("input",{"aria-label":"Arquivo geográfico",type:"file",ref:fileInput,style:{maxWidth:"100%"},accept:".json,.geojson,application/json,application/geo+json",onChange:async e=>{
         const file=e.currentTarget.files?.[0];if(!file)return;
         const generation=++fileGeneration.current;
         try{
@@ -93,14 +93,14 @@ export function GeoWorldPanel() {
       numeric("Metros por tile",meters,setMeters,"1"),
       numeric("Seed",seed,setSeed,"1"),
       numeric("Desgaste procedural (0–1)",wear,setWear,".05"),
-      h("label",{style:fieldStyle},"Tiles por chunk",h("select",{style:inputStyle,value:chunkSize,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{fileGeneration.current++;setChunkSize(e.currentTarget.value);}},...[4,8,16,32].map(n=>h("option",{key:n,value:String(n)},`${n} × ${n}`)))),
-      h("label",{style:fieldStyle},"Material sem tag reconhecida",h("select",{style:inputStyle,value:surface,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{fileGeneration.current++;setSurface(e.currentTarget.value as RoadSurface);}},...Object.entries(surfaceLabels).map(([key,label])=>h("option",{key,value:key},label))))
+      h("label",{style:fieldStyle},"Tiles por chunk",h("select",{"aria-label":"Tiles por chunk",style:inputStyle,value:chunkSize,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{fileGeneration.current++;setChunkSize(e.currentTarget.value);}},...[4,8,16,32].map(n=>h("option",{key:n,value:String(n)},`${n} × ${n}`)))),
+      h("label",{style:fieldStyle},"Material sem tag reconhecida",h("select",{"aria-label":"Material sem tag reconhecida",style:inputStyle,value:surface,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{fileGeneration.current++;setSurface(e.currentTarget.value as RoadSurface);}},...Object.entries(surfaceLabels).map(([key,label])=>h("option",{key,value:key},label))))
     ),
     h("p",{style:{fontSize:13}},"Origem vazia: primeiro ponto importado. Use uma origem fixa para combinar diferentes arquivos. Desgaste e materiais padrão são decisões de produção, não medições reais. O download representa a última prévia gerada; gere novamente após editar as opções."),
     h("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10}},
       h("button",{type:"button",onClick:()=>{fileGeneration.current++;generate();}},"Gerar prévia geográfica"),
       h("button",{type:"button",disabled:!preview,onClick:downloadProject},"Baixar projeto GeoWorld"),
-      h("label",null,"Importar projeto GeoWorld ",h("input",{type:"file",accept:".json,application/json",style:{maxWidth:"100%"},onChange:async(e:ChangeEvent<HTMLInputElement>)=>{
+      h("label",null,"Importar projeto GeoWorld ",h("input",{"aria-label":"Importar projeto GeoWorld",type:"file",accept:".json,application/json",style:{maxWidth:"100%"},onChange:async(e:ChangeEvent<HTMLInputElement>)=>{
         const input=e.currentTarget;const file=input.files?.[0];if(!file)return;
         const generation=++fileGeneration.current;input.value="";
         try {
