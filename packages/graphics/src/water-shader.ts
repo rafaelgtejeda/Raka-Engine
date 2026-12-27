@@ -51,43 +51,71 @@ void main(){
  float coarse=fbm(p*1.65),fine=noise(p*95.0),grit=noise(p*28.0);
  float wind=uWind;
  float signedDepth=wetWeight>.001?surface-elevation:-.12;
- if(beach && wetWeight<=.001)signedDepth=min(0.0,uTide-elevation);
- // Swash phases are grouped, curved and broken; the near-shore film advances
- // then recedes instead of a permanent colored strip over the sand.
- float coastWarp=(noise(vec2(p.x*.65,p.y*.42))-.5)*.74;
- float group=.50+.50*noise(vec2(p.x*.38-t*.13,p.y*.32));
- float phase=p.x*3.6+coastWarp*2.8+p.y*.16-t*(1.35+wind*.46);
- float secondary=p.x*5.25-p.y*.45+(coarse-.5)*2.1-t*2.04;
- float swell=.73*sin(phase)+.27*sin(secondary);
- float swash=beach?(.032+.105*wind)*swell*group*exp(-abs(signedDepth)*7.0):0.0;
+ // Gradually transition to the tide reference on dry cells; never switch
+ // abruptly at the wet/dry interpolation boundary.
+ if(beach)signedDepth=mix(uTide,surface,smoothstep(.02,.55,wetWeight))-elevation;
+ // A beach wave train follows the local bathymetric contour. Compression of
+ // the phase near shore approximates shoaling/refraction; this is a rendering
+ // model, not a spectral or three-dimensional fluid solver.
+ float coastWarp=(noise(vec2(p.x*.58,p.y*.37))-.5)*.9;
+ float alongshore=noise(vec2(p.y*.29,t*.075));
+ float group=.55+.45*noise(vec2(p.y*.38,t*.11));
+ float seaDepth=max(signedDepth,0.0);
+ float travel=7.8*(sqrt(seaDepth+.12)-sqrt(.12))+.45*seaDepth;
+ float phase=travel+t*(1.34+wind*.34)+coastWarp*.95+p.y*.12;
+ float secondary=travel*1.46+t*2.07-p.y*.29+(coarse-.5)*1.3;
+ float swell=.76*cos(phase)+.24*cos(secondary);
+ // A shore pulse moves inland quickly and drains back more slowly.
+ float swashTick=fract((t*(1.34+wind*.34)+alongshore*1.7)/6.2831853);
+ float uprush=smoothstep(.04,.25,swashTick);
+ float recession=1.0-smoothstep(.26,.94,swashTick);
+ float pulse=uprush*recession;
+ float runupHeight=(.13+.15*wind)*group;
+ float washEdge=runupHeight*pulse-.022;
+ float edgeTexture=(noise(vec2(p.x*2.5,p.y*3.4))-.5)*.031
+                  +(noise(vec2(p.x*6.5,p.y*8.7))-.5)*.012;
+ float swash=beach?(washEdge+edgeTexture)*exp(-abs(signedDepth)*3.4):0.0;
  float visualDepth=urban?d:max(0.0,mix(signedDepth,d,smoothstep(.16,.52,d))+swash);
- float cover=smoothstep(.002,beach?.038:.025,visualDepth);
+ float cover=smoothstep(.001,beach?.021:.025,visualDepth);
  float shore=exp(-abs(visualDepth-.055)*13.0);
  if(beach){
-   float recent=exp(-max(-signedDepth,0.0)*8.5);
-   wet=max(wet*.72,recent*.68*exp(-max(signedDepth,0.0)*.25));
+   // The darkened strand extends to the recent high-water mark, then fades.
+   float previousReach=runupHeight*(.67+.33*pulse);
+   float recentlyWet=1.0-smoothstep(previousReach*.63,previousReach+.065,max(-signedDepth,0.0));
+   wet=max(wet*.28,recentlyWet*(.64+.24*recession));
  }
- vec3 drySand=vec3(.82,.71,.51)+(fine-.5)*.075+(grit-.5)*.055+(coarse-.5)*.035;
- vec3 wetSand=vec3(.57,.46,.31)+(fine-.5)*.042;
+ vec3 drySand=vec3(.84,.75,.58)+(fine-.5)*.10+(grit-.5)*.055+(coarse-.5)*.035;
+ vec3 wetSand=vec3(.57,.46,.32)+(fine-.5)*.045;
  vec3 land=beach?mix(drySand,wetSand,wet*.78):urban?mix(vec3(.22,.246,.265)+(fine-.5)*.07,vec3(.09,.115,.13),wet*.8):mix(vec3(.29,.43,.23)+(coarse-.5)*.13,vec3(.20,.28,.17),wet*.65);
  vec3 bed=beach?mix(drySand,wetSand,.25):urban?land:mix(vec3(.39,.35,.23),vec3(.23,.30,.20),coarse);
  vec3 shallows=beach?vec3(.14,.55,.53):river?vec3(.18,.40,.32):urban?vec3(.31,.40,.43):vec3(.15,.34,.37);
  vec3 deep=beach?vec3(.025,.22,.32):river?vec3(.055,.22,.18):urban?vec3(.10,.21,.26):vec3(.035,.20,.25);
- float extinction=1.0-exp(-visualDepth*(beach?3.0:river?2.4:urban?3.6:2.0));
+ float extinction=1.0-exp(-visualDepth*(beach?2.65:river?2.4:urban?3.6:2.0));
  vec3 water=mix(bed,mix(shallows,deep,1.0-exp(-visualDepth*.75)),extinction);
  float surfaceWave=0.0,slopeX=0.0,slopeY=0.0,foam=0.0;
  if(beach){
+   // Directional swell + fine wind chop. Sharper near-shore crest, long smooth
+   // offshore backs, different wave heights and spacing along the shore.
    float chop=noise(vec2(p.x*8.5-t*.6,p.y*5.8+t*.23))-.5;
-   surfaceWave=swell*(.030+.024*wind)*group+chop*.035*wind;
-   slopeX=cos(phase)*.14*group*(.35+wind)+cos(secondary)*.065+chop*.12;
-   slopeY=(noise(p*7.5+vec2(-t*.17,t*.13))-.5)*(.10+.17*wind);
-   // Breaking foam is restricted to shallow crest zones, not every offshore wave.
-   float breakup=noise(vec2(p.x*17.0-t*.45,p.y*13.0+t*.13));
-   float crest=smoothstep(.38,.87,swell+(coarse-.50)*.55);
-   float breaking=crest*exp(-pow((visualDepth-.18)/.16,2.0))*smoothstep(.22,.69,breakup);
-   float lace=exp(-pow((visualDepth-.025)/.037,2.0))*smoothstep(.43,.73,breakup)
-      *smoothstep(-.12,.62,swell);
-   foam=clamp((breaking*.52+lace*.72)*(.48+.52*wind),0.0,.82);
+   float shoal=1.0-smoothstep(.24,1.10,visualDepth);
+   float crest=pow(max(0.0,cos(phase)),mix(2.0,5.5,shoal));
+   float waveHeight=(.046+.075*wind)*group*(.70+.65*shoal);
+   surfaceWave=(swell*.105+crest*.12)*group+chop*.025*wind;
+   slopeX=sin(phase)*waveHeight*2.5+sin(secondary)*.05+chop*.12;
+   slopeY=(noise(p*7.5+vec2(-t*.17,t*.13))-.5)*(.08+.13*wind);
+   // Ocean white water forms on shoaling crests, breaks in uneven strips and
+   // spreads into an advected foam web. No repeating bright stripes offshore.
+   vec2 foamUV=vec2(p.x*10.5+t*.36,p.y*15.0-t*.10);
+   float pattern=noise(foamUV+vec2(noise(foamUV*.31)*2.7,noise(foamUV*.27+17.0)*2.0));
+   float mesh=1.0-smoothstep(.035,.145,abs(pattern-.52));
+   float flecks=smoothstep(.47,.77,noise(p*32.0+vec2(t*.6,-t*.22)));
+   float breakerDepth=.18+.35*wind;
+   float breakZone=exp(-pow((visualDepth-breakerDepth)/(.17+.16*wind),2.0));
+   float rollingFoam=crest*breakZone*(.50+.50*mesh)*smoothstep(.42,.81,group+.16*coarse);
+   float afterCrest=smoothstep(.12,.65,sin(phase))*breakZone*mesh;
+   float washLace=exp(-pow((visualDepth-.022)/.038,2.0))*smoothstep(.13,.52,pulse)*(.27+.73*mesh);
+   float backwash=mesh*exp(-visualDepth*7.0)*smoothstep(.16,.71,recession)*smoothstep(.04,.23,visualDepth)*.28;
+   foam=clamp((rollingFoam*.88+afterCrest*.29+washLace*.73+backwash+flecks*rollingFoam*.20)*(.56+.44*wind),0.0,.94);
  }else if(river){
    // The authored river runs downstream along Y. Advect anisotropic turbulence
    // along that axis at a speed influenced by simulated flow, never coastal swell.
@@ -119,8 +147,14 @@ void main(){
  water+=vec3(.10,.18,.15)*caustic*.35;
  vec3 normal=normalize(vec3(-slopeX,-slopeY,1.0));
  float highlight=pow(max(0.0,dot(normal,normalize(vec3(-.26,.19,1.0)))),42.0);
- float reflection=(.035+.08*wind)*highlight*uLight*(.42+.58*noise(p*5.0+vec2(t*.12,-t*.14)));
+ float reflection=(.04+.10*wind)*highlight*uLight*(.42+.58*noise(p*5.0+vec2(t*.12,-t*.14)));
  water+=vec3(.22,.37,.38)*surfaceWave+vec3(.83,.91,.94)*reflection*extinction;
+ if(beach){
+   float shade=.69+.39*smoothstep(-.8,.65,swell);
+   water*=mix(1.0,shade,smoothstep(.10,.65,visualDepth));
+   // A clear translucent film over wet sand with subtle sky sheen.
+   water=mix(water,vec3(.53,.58,.55),.10*exp(-visualDepth*14.0)*cover*uLight);
+ }
  water=mix(water,vec3(.35,.48,.52),uRain*.11*extinction);
  if(uRain>.001&&!urban)water+=rainRing(p*5.5,t)*uRain*.027*extinction;
  for(int i=0;i<8;i++){
