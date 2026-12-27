@@ -67,6 +67,17 @@ export class DisasterDirector{
   const event:DisasterEvent={kind:spec.kind,x:spec.x,y:spec.y,radius:spec.radius,intensity:spec.intensity,duration:spec.duration,cascade:spec.cascade??true,id:this.nextId++,start,end:start+Math.ceil(spec.duration/DISASTER_STEP)*DISASTER_STEP,...(parent===undefined?{}:{parent})};
   this.queue.push(event);return event;
  }
+ /** Shared vegetation owns biomass; the director consumes its working fuel
+  * between ecology ticks. The adapter feeds back the remaining amount. */
+ setVegetationFuel(fuel:Float64Array):void{
+  if(!(fuel instanceof Float64Array)||fuel.length!==this.fuel.length||!fuel.every(v=>range(v,0,1)))throw new RangeError("Invalid vegetation fuel");
+  this.fuel.set(fuel);
+ }
+ writeVegetationImpact(target:{fuel:Float64Array;fire:Float64Array;heat:Float64Array;wind:Float64Array}):void{
+  const fields=[target.fuel,target.fire,target.heat,target.wind];
+  if(fields.some(a=>!(a instanceof Float64Array)||a.length!==this.fuel.length))throw new RangeError("Invalid vegetation impact buffers");
+  target.fuel.set(this.fuel);target.fire.set(this.fire);target.heat.set(this.heat);target.wind.set(this.wind);
+ }
  /** A detached exchange field; caller owns the shared hydraulic simulation. */
  writeWaterExchange(target:Float64Array):void{if(target.length!==this.exchange.length)throw new RangeError("Invalid exchange buffer");target.set(this.exchange);}
  /** Physical depth input is the same grid used by RAKA Water; no duplicate water calculation. */

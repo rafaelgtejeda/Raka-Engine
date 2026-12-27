@@ -13,3 +13,5 @@ export { GeoWorldSession, type GeoWorldInfo, type ActiveRoadCell } from "./geowo
 
 export { advanceSurfaceClimate, waterClimateFromWeather, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
 export { DisasterWorldSession, type DisasterWorldOptions, type SurfaceImpact, type BuildingStatus, type CitizenStatus } from "./disaster-world";
+
+export { VegetationSurface } from "./vegetation-surface";

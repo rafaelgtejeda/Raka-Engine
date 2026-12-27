@@ -5,6 +5,8 @@ import {CollisionGrid} from "../../physics/src/index";
 import {BuildingGrid} from "../../building/src/index";
 import {findPath,type Cell} from "../../pathfinding/src/index";
 import {moveTowards} from "../../movement/src/index";
+import {VegetationSurface} from "./vegetation-surface";
+import type {VegetationRegion} from "../../biome/src/index";
 import {advanceSurfaceClimate,surfaceRoadCondition,surfaceMovementFactor} from "./surface-climate";
 const clamp=(n:number,min=0,max=1)=>Math.max(min,Math.min(max,n));
 export interface DisasterBuilding{x:number;y:number;width:number;height:number;id:string}
@@ -13,7 +15,7 @@ export type EvacuationState="idle"|"evacuating"|"sheltered"|"stranded";
 export interface CitizenSpec{id:string;x:number;y:number}
 export interface CitizenStatus extends CitizenSpec{state:EvacuationState}
 interface Citizen extends CitizenStatus{route:Cell[];retry:number;target:number}
-export interface DisasterWorldOptions{origin?:Cell;fuel?:readonly number[];buildings?:readonly DisasterBuilding[];citizens?:readonly CitizenSpec[];shelters?:readonly Cell[]}
+export interface DisasterWorldOptions{origin?:Cell;fuel?:readonly number[];vegetation?:VegetationRegion;buildings?:readonly DisasterBuilding[];citizens?:readonly CitizenSpec[];shelters?:readonly Cell[]}
 export interface SurfaceImpact{water:WaterCellState;disaster:DisasterCell;road?:RoadCondition;blocked:boolean;speedFactor:number}
 
 /** Integrates a region's existing WaterSimulation and RoadNetwork with the
@@ -31,6 +33,7 @@ export class DisasterWorldSession{
  private readonly exchange:Float64Array;
  private weather:RoadWeather={rain:0,sun:1,temperatureC:24};
  private cursor=0;
+ private vegetation:VegetationSurface|null=null;
  constructor(readonly water:WaterSimulation,readonly roads:RoadNetwork,options:DisasterWorldOptions={}){
   this.width=water.width;this.height=water.height;
   const config=water.config(),n=config.cells.length;
@@ -52,7 +55,15 @@ export class DisasterWorldSession{
    if(!c.id||ids.has(c.id)||!this.inside(c.x,c.y)||this.collision.isBlocked(c.x,c.y)||this.depth[c.y*this.width+c.x]!>.3)throw new RangeError("Invalid disaster citizen");
    ids.add(c.id);this.agents.push({...c,state:"idle",route:[],retry:0,target:0});
   }
+  if(options.vegetation)this.attachVegetation(options.vegetation);
  }
+ attachVegetation(region:VegetationRegion):void{
+  if(region.width!==this.width||region.height!==this.height||region.originX!==this.origin.x||region.originY!==this.origin.y)throw new RangeError("Vegetation origin mismatch");
+  for(const b of this.structures)for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)if(region.cell(x,y)?.canopy||region.cell(x,y)?.ground)throw new RangeError("Vegetation on structure");
+  for(const p of [...this.agents,...this.shelters])if(region.isBlocked(Math.round(p.x),Math.round(p.y)))throw new RangeError("Vegetation blocks citizen or shelter");
+  this.vegetation=new VegetationSurface(region,this.water,this.director);
+ }
+ vegetationRegion():VegetationRegion|null{return this.vegetation?.region??null;}
  private inside(x:number,y:number){return Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&x>=0&&y>=0&&x<this.width&&y<this.height;}
  schedule(spec:DisasterSpec){return this.director.schedule(spec);}
  buildings():BuildingStatus[]{return this.structures.map(b=>({...b}));}
@@ -62,7 +73,7 @@ export class DisasterWorldSession{
  effects():DisasterClimate{return this.director.climate();}
  private roadAt(x:number,y:number){const cell=this.roads.cellAt(x+this.origin.x,y+this.origin.y);return cell?this.roads.condition(cell.roadId):undefined;}
  private blocked(x:number,y:number):boolean{
-  if(!this.inside(x,y)||this.collision.isBlocked(x,y))return true;
+  if(!this.inside(x,y)||this.collision.isBlocked(x,y)||this.vegetation?.region.isBlocked(x,y))return true;
   const d=this.director.cell(x,y)!;
   return this.depth[y*this.width+x]!>.30||d.debris>.55||d.fire>.42||d.lava>.3||d.heat>.78||d.hazard>.82;
  }
@@ -71,23 +82,23 @@ export class DisasterWorldSession{
   const base=this.roadAt(x,y);
   const road=base?surfaceRoadCondition(base,water):undefined;
   if(road){road.ice=Math.max(road.ice,disaster.ice);road.grip=Math.min(road.grip,1-road.ice*.65);}
-  const speedFactor=surfaceMovementFactor(water,base)*Math.max(.15,1-disaster.ice*.65-disaster.debris*.5-disaster.wind*.4);
+  const speedFactor=surfaceMovementFactor(water,base)*Math.max(.15,1-disaster.ice*.65-disaster.debris*.5-disaster.wind*.4)*(this.vegetation?.region.movementFactor(x,y)??1);
   return {water,disaster,...(road?{road}:{}),blocked:this.blocked(x,y),speedFactor};
  }
  /** World systems advance in a fixed order: hazards -> water exchange and
   * shared climate -> buildings/collision -> bounded NPC route planning. */
- advance(seconds:number,baseline:RoadWeather={rain:0,sun:1,temperatureC:24}):void{
-  if(!Number.isFinite(seconds)||seconds<0||seconds>10||!Number.isInteger(seconds/DISASTER_STEP)||!baseline||![baseline.rain,baseline.sun,baseline.temperatureC].every(Number.isFinite))throw new RangeError("Invalid disaster world interval");
+ advance(seconds:number,baseline:RoadWeather&{wind?:number}={rain:0,sun:1,temperatureC:24}):void{
+  if(!Number.isFinite(seconds)||seconds<0||seconds>10||!Number.isInteger(seconds/DISASTER_STEP)||!baseline||![baseline.rain,baseline.sun,baseline.temperatureC,baseline.wind??0].every(Number.isFinite)||Math.abs(baseline.temperatureC)>100)throw new RangeError("Invalid disaster world interval");
   for(let steps=seconds/DISASTER_STEP;steps>0;steps--)this.step(baseline);
  }
- private step(base:RoadWeather){
-  this.water.copyDepth(this.depth);this.director.step(this.depth);
+ private step(base:RoadWeather&{wind?:number}){
+  this.vegetation?.prepare();this.water.copyDepth(this.depth);this.director.step(this.depth);
   this.director.writeWaterExchange(this.exchange);this.water.applySurfaceExchange(this.exchange);
   const effect=this.director.climate();
   // Shared weather for both pavements and water. Calibrated game values.
   this.weather={rain:Math.max(clamp(base.rain),effect.rain),sun:Math.min(clamp(base.sun),effect.sun),temperatureC:effect.temperatureC===24?base.temperatureC:effect.temperatureC};
   advanceSurfaceClimate(this.roads,this.water,this.weather,DISASTER_STEP);
-  this.water.copyDepth(this.depth);
+  this.water.copyDepth(this.depth);this.vegetation?.afterStep(DISASTER_STEP,{...this.weather,wind:Math.max(clamp(base.wind??0),effect.wind)});
   for(const b of this.structures){
    let rate=0;
    for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)rate=Math.max(rate,this.director.cell(x,y)!.damageRate+clamp(this.depth[y*this.width+x]!/.8)*.015);

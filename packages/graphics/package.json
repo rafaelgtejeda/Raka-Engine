@@ -8,6 +8,7 @@
     "@raka/animation": "0.1.0-alpha",
     "@raka/lighting": "0.1.0-alpha",
     "@raka/shadows": "0.1.0-alpha",
-    "pixi.js": "^8.0.0"
+    "pixi.js": "^8.0.0",
+    "@raka/biome": "0.1.0-alpha"
   }
 }

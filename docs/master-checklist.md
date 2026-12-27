@@ -63,8 +63,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GEO-011 | Rampas | Média (P1) | P | — |
 | GEO-012 | Escadas | Média (P1) | P | — |
 | GEO-013 | Pontes | Média (P1) | P | — |
-| GEO-014 | Vegetação procedural | Média (P1) | P | — |
-| GEO-015 | Interação com vegetação | Média (P1) | P | — |
+| GEO-014 | Vegetação procedural | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
+| GEO-015 | Interação com vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 
 ## ROAD
 
@@ -97,7 +97,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | WEATHER-008 | Molhamento | Média (P1) | I | — |
 | WEATHER-009 | Acessibilidade de flashes | Média (P1) | I | — |
 | WEATHER-010 | Efeitos elétricos | Média (P1) | P | — |
-| WEATHER-011 | Vegetação | Média (P1) | P | — |
+| WEATHER-011 | Vegetação | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | WEATHER-012 | Neve | Média (P1) | U | — |
 | WEATHER-013 | Granizo | Média (P1) | U | — |
 | WEATHER-014 | Estações | Média (P1) | U | — |
@@ -238,7 +238,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | TOOLS-003 | Playground | Média (P1) | I | — |
 | TOOLS-004 | Editor de mapas | Média (P1) | A | — |
 | TOOLS-005 | Editor de terrenos | Média (P1) | A | — |
-| TOOLS-006 | Editor de vegetação | Média (P1) | P | — |
+| TOOLS-006 | Editor de vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | TOOLS-007 | Editor de personagens | Média (P1) | U | — |
 | TOOLS-008 | Editor de animações | Média (P1) | U | — |
 | TOOLS-009 | Editor de cenas | Média (P1) | P | — |

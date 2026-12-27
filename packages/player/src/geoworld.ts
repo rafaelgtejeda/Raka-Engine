@@ -7,6 +7,8 @@ import {
 
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
 import { DisasterWorldSession, type DisasterWorldOptions, type SurfaceImpact } from "./disaster-world";
+import {VegetationRegion,validateBiomeConfig} from "../../biome/src/index";
+import {VegetationSurface} from "./vegetation-surface";
 import type { DisasterSpec } from "../../disaster/src/index";
 import { advanceSurfaceClimate, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
 
@@ -36,6 +38,8 @@ export class GeoWorldSession {
   private entities: Entity[] = [];
   private totalCells = 0;
   private disasters:DisasterWorldSession|null=null;
+  private vegetation:VegetationRegion|null=null;
+  private vegetationSurface:VegetationSurface|null=null;
   private waterRegion: {x:number;y:number;simulation:WaterSimulation}|null=null;
 
   constructor(readonly runtime = new Runtime()) {}
@@ -48,7 +52,7 @@ export class GeoWorldSession {
     // All format and geometry validation precedes any change to the ECS.
     this.replaceEntities(chunk.cells);
     this.prepared = next;
-    this.waterRegion = null;this.disasters=null;
+    this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = initial;
     this.totalCells = next.network.roadCells().length;
   }
@@ -74,11 +78,15 @@ export class GeoWorldSession {
 
   /** Explicit simulation-time step; no dependency on wall-clock time.
    * Loaded and unloaded ECS chunks share the same authoritative conditions. */
-  advanceClimate(weather: RoadWeather, seconds: number): void {
+  advanceClimate(weather: RoadWeather & {wind?:number}, seconds: number): void {
     if (!this.prepared) throw new Error("No GeoWorld project loaded");
     if(this.disasters){
       if(!Number.isFinite(seconds)||seconds<0||seconds>60||!Number.isInteger(seconds/.25))throw new RangeError("Invalid GeoWorld disaster interval");
       for(let t=seconds;t>0;t-=10)this.disasters.advance(Math.min(10,t),weather);
+    }else if(this.vegetationSurface){
+      if(!Number.isFinite(seconds)||seconds<0||seconds>60||![weather.rain,weather.sun,weather.temperatureC,weather.wind??0].every(Number.isFinite)||Math.abs(weather.temperatureC)>100)throw new RangeError("Invalid vegetation climate");
+      const climate={rain:Math.max(0,Math.min(1,weather.rain)),sun:Math.max(0,Math.min(1,weather.sun)),temperatureC:weather.temperatureC,wind:Math.max(0,Math.min(1,weather.wind??0))};
+      for(let t=seconds;t>0;t-=1){const dt=Math.min(t,1);this.vegetationSurface.prepare();advanceSurfaceClimate(this.prepared.network,this.waterRegion!.simulation,weather,dt);this.vegetationSurface.afterStep(dt,climate);}
     }else advanceSurfaceClimate(this.prepared.network,this.waterRegion?.simulation??null,weather,seconds);
   }
 
@@ -88,18 +96,29 @@ export class GeoWorldSession {
     if(!this.prepared||!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||!Number.isSafeInteger(x+64)||!Number.isSafeInteger(y+64))throw new RangeError("Invalid water region origin");
     const simulation=new WaterSimulation(config);
     if(simulation.config().cellMeters!==this.prepared.network.metersPerTile)throw new RangeError("Water cells must match GeoWorld metres per tile");
-    this.waterRegion={x,y,simulation};this.disasters=null;
+    this.waterRegion={x,y,simulation};this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
   }
 
   /** Opt-in hazard simulation reuses the existing authored water region and
    * map network. Local structures/citizens are optional, never inferred. */
-  enableDisasters(options:Omit<DisasterWorldOptions,"origin">={}):DisasterWorldSession{
+  enableDisasters(options:Omit<DisasterWorldOptions,"origin"|"vegetation">={}):DisasterWorldSession{
     if(!this.prepared||!this.waterRegion)throw new Error("Attach a water region first");
     if(this.disasters)throw new Error("Disaster region already enabled");
     const region=this.waterRegion;
-    const next=new DisasterWorldSession(region.simulation,this.prepared.network,{...options,origin:{x:region.x,y:region.y}});
-    this.disasters=next;return next;
+    const next=new DisasterWorldSession(region.simulation,this.prepared.network,{...options,origin:{x:region.x,y:region.y},...(this.vegetation?{vegetation:this.vegetation}:{})});
+    this.disasters=next;this.vegetationSurface=null;return next;
   }
+  /** Explicit biome authoring over the same persistent hydraulic region. */
+  attachBiome(raw:unknown):VegetationRegion{
+    const r=this.waterRegion;if(!r||!this.prepared)throw new Error("Attach a water region first");
+    const c=validateBiomeConfig(raw);if(c.width!==r.simulation.width||c.height!==r.simulation.height)throw new RangeError("Biome grid mismatch");
+    const structures=this.disasters?.buildings()??[],occupied=[...(this.disasters?.safePoints()??[]),...(this.disasters?.citizens()??[])];
+    const terrain=r.simulation.config().cells.map((cell,i)=>{const x=i%c.width,y=Math.floor(i/c.width);return {elevation:cell.elevation,waterDepth:r.simulation.cell(x,y)!.depth,blocked:!!this.prepared!.network.cellAt(x+r.x,y+r.y)||structures.some(b=>x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height)||occupied.some(b=>Math.round(b.x)===x&&Math.round(b.y)===y)};});
+    const next=new VegetationRegion(c,terrain,r.x,r.y);
+    if(this.disasters)this.disasters.attachVegetation(next);else this.vegetationSurface=new VegetationSurface(next,r.simulation);
+    this.vegetation=next;return next;
+  }
+  vegetationRegion():VegetationRegion|null{return this.vegetation;}
   scheduleDisaster(spec:DisasterSpec):number{
     if(!this.disasters||!this.waterRegion)throw new Error("No disaster region");
     return this.disasters.schedule({...spec,x:spec.x-this.waterRegion.x,y:spec.y-this.waterRegion.y});
@@ -120,7 +139,7 @@ export class GeoWorldSession {
   movementFactorAt(x:number,y:number):number {
     const impact=this.disasterAt(x,y);if(impact)return impact.blocked?0:impact.speedFactor;
     const road=this.prepared?.network.cellAt(x,y);
-    return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined);
+    return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined)*(this.vegetation?.movementFactor(x-this.vegetation.originX,y-this.vegetation.originY)??1);
   }
 
   info(): GeoWorldInfo | null {
@@ -151,7 +170,7 @@ export class GeoWorldSession {
   clear(): void {
     this.replaceEntities([]);
     this.prepared = null;
-    this.waterRegion = null;this.disasters=null;
+    this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = 0;
     this.totalCells = 0;
   }

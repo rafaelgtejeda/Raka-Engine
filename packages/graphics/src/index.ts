@@ -13,6 +13,7 @@ export class PixiTileRenderer {
  private skeletalViews:SkeletalSpriteView[]=[];
  private disposed=false;
  private textures=new TextureManager();
+ registerCanvasTexture(id:string,canvas:HTMLCanvasElement){this.textures.registerCanvas(id,canvas);}
  registerFrame(id:string,atlasId:string,frame:AtlasFrame){this.textures.registerFrame(id,atlasId,frame);}
  loadTexture(id:string,url:string){return this.textures.loadTexture(id,url);}
  removeTexture(id:string){this.textures.removeTexture(id);}

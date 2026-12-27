@@ -50,4 +50,5 @@ All rights reserved. No public license is granted.
 - [RAKA Weather — Tempestades](docs/design/storm-system.md): descargas determinísticas, rajadas, trovões espaciais, acessibilidade e Studio/Playground. [Critérios de aceitação](docs/acceptance/storm-system.md).
 
 - [RAKA Water](docs/design/water-system.md): praia/oceano, rio, lago e água urbana; hidráulica conservativa leve com rugosidade, laboratório Playground `agua.html`, controles de ondas, material Pixi, pincel Studio e região autoral integrada ao clima GeoWorld. [Aceitação](docs/acceptance/water-system.md).
+- [RAKA Biome](docs/design/biome-system.md): 6 biomas brasileiros + 14 habitats mundiais, 37 arquétipos de vegetação, floração, seca, inundação, vento/queda, combustível e água compartilhados, collision/pathfinding, Studio e laboratório `biomas.html`. [Aceitação](docs/acceptance/biome-system.md).
 - [RAKA Disaster](docs/design/disaster-system.md): 11 modelos de eventos, clima/água/vias compartilhados, dano, colisão, evacuação, recuperação, roteiro Studio e laboratório `desastres.html`. [Aceitação](docs/acceptance/disaster-system.md).

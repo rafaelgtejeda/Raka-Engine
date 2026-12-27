@@ -3,6 +3,8 @@ import { qualityProfiles } from "../../graphics/src/quality";
 import { Player, GeoWorldSession, browserDriver, type ActiveRoadCell, type DisasterWorldSession } from "@raka/player";
 import { MAX_GEO_PROJECT_FILE, type RoadWeather } from "@raka/world";
 import { fitView, pickTile } from "./scene-preview";
+import {BIOMES,createBiomeConfig} from "@raka/biome";
+import {registerVegetationAtlas,vegetationTiles} from "../../graphics/src/vegetation-sprites";
 import type {DisasterKind} from "@raka/disaster";
 import { tileWaterStyle,validateWaterConfig } from "@raka/water";
 import { roadColor } from "./road-demo";
@@ -30,6 +32,9 @@ async function main(): Promise<void> {
   const rain = document.querySelector<HTMLButtonElement>("#geo-rain")!;
   const sun = document.querySelector<HTMLButtonElement>("#geo-sun")!;
   const renderer = await PixiTileRenderer.mount(host, qualityProfiles.medium);
+  const biomePreset=document.querySelector<HTMLSelectElement>("#geo-biome-preset")!,biomeGenerate=document.querySelector<HTMLButtonElement>("#geo-biome-generate")!,biomeStatus=document.querySelector<HTMLOutputElement>("#geo-biome-status")!;
+  for(const p of BIOMES)biomePreset.append(new Option(p.label,p.id));
+  let atlas=false;
   const session = new GeoWorldSession();
   let dirty = true, generation = 0, waterGeneration=0, elapsed = 0;
   let weather:RoadWeather={rain:0,sun:1,temperatureC:20};
@@ -65,6 +70,9 @@ async function main(): Promise<void> {
     disasterStatus.dataset.elapsed=String(disasters?.director.elapsedSeconds??0);
     disasterStatus.dataset.active=String(disasters?.director.active().length??0);
     disasterStatus.textContent=disasters?`${disasters.director.pendingCount} eventos na região · ${disasters.director.elapsedSeconds.toFixed(2)} s simulados. Afeta a mesma água e vias do mapa.`:region?"Região pronta para agendar desastres.":"Importe a região de água antes de ativar desastres.";
+    const vegetation=session.vegetationRegion(),metrics=vegetation?.metrics();
+    biomeGenerate.disabled=!region;biomeStatus.dataset.plants=String(metrics?.plants??0);biomeStatus.dataset.fuel=String(metrics?.fuel??0);
+    biomeStatus.textContent=metrics?vegetation!.biome().label+" · "+metrics.plants+" plantas · "+metrics.fallen+" árvores tombadas":region?"Região pronta para vegetação.":"Importe a região de água antes de gerar vegetação.";
     const ledger=session.waterLedger();
     waterStatus.dataset.stored=String(ledger?.stored??0);waterStatus.dataset.balance=String(ledger?.error??0);waterStatus.dataset.rain=String(ledger?.rain??0);waterStatus.dataset.surfaceInflow=String(ledger?.surfaceInflow??0);
     waterStatus.textContent=ledger?`Água na região: ${ledger.stored.toFixed(3)} m³ · chuva acumulada ${ledger.rain.toFixed(3)} m³ · erro de balanço ${ledger.error.toExponential(1)} m³`:"Sem região de água. Importe uma grade com a mesma escala do mapa; elevações são fornecidas pelo arquivo.";
@@ -79,9 +87,12 @@ async function main(): Promise<void> {
       const x = i % info.chunkSize, y = Math.floor(i / info.chunkSize);
       const cell = roadCells.get(cellKey(x + x0, y + y0));
       const water=session.waterAt(x+x0,y+y0),impact=session.disasterAt(x+x0,y+y0);
-      const color=impact&&impact.disaster.fire>.2?0xe88b3f:impact&&impact.disaster.debris>.3?0x756259:impact&&impact.disaster.ice>.3?0xc0deed:cell?roadColor(cell,cell.condition):0x35455a;
+      const color=impact&&impact.disaster.fire>.2?0xe88b3f:impact&&impact.disaster.debris>.3?0x756259:impact&&impact.disaster.ice>.3?0xc0deed:cell?roadColor(cell,cell.condition):vegetation?.cell(x+x0-vegetation.originX,y+y0-vegetation.originY)?vegetation.biome().ground:0x35455a;
       return { x, y, z: 0, color, ...(water&&water.depth>.0005?{water:tileWaterStyle(water,elapsed,weather.rain,weather.sun,"urban")}: {}) };
     });
+    if(vegetation){const plants=vegetation.instances({x:x0-vegetation.originX,y:y0-vegetation.originY,width:info.chunkSize,height:info.chunkSize},384);
+      tiles.push(...vegetationTiles(plants,()=>0,elapsed,weather.rain).map(p=>({...p,x:p.x+vegetation.originX-x0,y:p.y+vegetation.originY-y0})));
+    }
     updateSelection();
     dirty = true;
   }
@@ -98,6 +109,7 @@ async function main(): Promise<void> {
   resize.observe(host);
   player.start();
 
+  biomeGenerate.addEventListener("click",()=>{if(!region)return;try{if(!atlas){registerVegetationAtlas(renderer);atlas=true;}session.attachBiome(createBiomeConfig(biomePreset.value,region.width,region.height));error.textContent="";update();}catch(e){error.textContent=String(e);}});
   file.addEventListener("change", async () => {
     const id = ++generation;++waterGeneration;
     const selectedFile = file.files?.[0];
@@ -161,7 +173,7 @@ async function main(): Promise<void> {
     if (!info) return;
     const rect = host.getBoundingClientRect();
     // The canvas is inside the 1px host border.
-    const tile = pickTile(tiles, view, event.clientX - rect.left - host.clientLeft, event.clientY - rect.top - host.clientTop);
+    const tile = pickTile(tiles.filter(t=>!t.billboard), view, event.clientX - rect.left - host.clientLeft, event.clientY - rect.top - host.clientTop);
     selected = tile ? cellKey(tile.x + info.coordinate.x * info.chunkSize, tile.y + info.coordinate.y * info.chunkSize) : undefined;
     updateSelection();
   });
