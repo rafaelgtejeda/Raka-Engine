@@ -1,0 +1,4 @@
+# Aceitação — RAKA Water
+- `packages/water/src/water.test.ts`: conservação de volume, fluxos, limites, chuva em unidades métricas, dreno, infiltração, evaporação, maré, rio, lago, bacia urbana, overflow, determinismo e entradas inválidas.
+- `scripts/water-browser.mjs`: pincel Studio/export, shader compilado WebGL2 e pixels variando em duas amostras, ondulações por toque, maré e balanço, rio/lago/drenagem urbana, import válida/inválida, Canvas2D, viewport móvel, integração tempestade/pavimento. Capturas e JSON no artifact water-browser-evidence.
+- Regressão: builds Studio/Playground, typecheck, suíte Vitest e workflows anteriores. Chromium headless com SwiftShader não equivale a GPU/dispositivo real. Visualização aérea procedural de demonstração não certifica fotorrealismo, costa real ou 30 FPS em hardware real.

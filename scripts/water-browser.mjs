@@ -1,0 +1,35 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+import {writeFileSync} from "node:fs";
+const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]});
+const metrics={checks:[],samples:[],errors:[]};
+try{
+ const studio=await browser.newPage({viewport:{width:1000,height:800}});studio.on("pageerror",e=>metrics.errors.push(String(e)));
+ await studio.goto("http://127.0.0.1:5174/");
+ const panel=studio.getByRole("region",{name:"Editor de água"});
+ await panel.getByLabel("Valor do pincel",{exact:true}).fill(".75");
+ await panel.getByRole("button",{name:"Célula água 5,5",exact:true}).click();
+ const download=studio.waitForEvent("download");await panel.getByRole("button",{name:"Exportar água",exact:true}).click();assert.equal((await download).suggestedFilename(),"raka-water.json");
+ const config=JSON.parse(await studio.locator("#studio-water-json").inputValue());assert.equal(config.cells[5*config.width+5].depth,.75);
+ await panel.screenshot({path:"water-browser-studio.png"});metrics.checks.push("studio-brush-export");await studio.close();
+ const page=await browser.newPage({viewport:{width:1200,height:860},deviceScaleFactor:1});page.on("pageerror",e=>metrics.errors.push(String(e)));
+ await page.goto("http://127.0.0.1:5173/agua.html");
+ const status=page.locator("#water-status"),read=()=>status.evaluate(el=>({...el.dataset})),view=page.locator("#water-view canvas");
+ await page.waitForFunction(()=>Number(document.querySelector("#water-status")?.dataset.depth)>0);
+ assert.equal((await read()).backend,"WebGL2",await page.locator("#feedback").textContent());
+ const image=await view.evaluate(c=>c.toDataURL());await page.waitForTimeout(600);const image2=await view.evaluate(c=>c.toDataURL());assert.notEqual(image,image2);
+ await page.screenshot({path:"water-browser-beach.png",fullPage:true});
+ await view.screenshot({path:"water-browser-beach-surface.png"});metrics.checks.push("beach-webgl2-animated");
+ const box=await view.boundingBox();await view.click({position:{x:Math.floor(box.width*.21),y:Math.floor(box.height*.48)}});await page.waitForFunction(()=>Number(document.querySelector("#water-status")?.dataset.ripples)>0);metrics.checks.push("touch-ripple");
+ await page.locator("#speed").selectOption("30");await page.waitForFunction(()=>Math.abs(Number(document.querySelector("#water-status")?.dataset.tide))>.15,{}, {timeout:30000});const tide=await read();metrics.samples.push({phase:"beach",...tide});assert.ok(Math.abs(Number(tide.balance))<1e-6);metrics.checks.push("dynamic-tide-water-balance");
+ await page.locator("#preset").selectOption("river");await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.preset==="river");await view.screenshot({path:"water-browser-river.png"});metrics.samples.push({phase:"river",...await read()});
+ await page.locator("#preset").selectOption("lake");await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.preset==="lake");await view.screenshot({path:"water-browser-lake.png"});metrics.samples.push({phase:"lake",...await read()});
+ await page.locator("#preset").selectOption("urban");await page.locator("#speed").selectOption("60");await page.waitForFunction(()=>Number(document.querySelector("#water-status")?.dataset.drained)>.0001&&Number(document.querySelector("#water-status")?.dataset.rain)>.01,{}, {timeout:30000});metrics.samples.push({phase:"urban",...await read()});metrics.checks.push("river-lake-urban-drain");
+ await page.locator("#water-import").setInputFiles({name:"raka-water.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(config))});await page.waitForFunction(()=>document.querySelector("#feedback")?.textContent?.includes("Configuração importada"));
+ await page.locator("#water-import").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...config,width:999}))});await page.waitForFunction(()=>document.querySelector("#feedback")?.textContent?.includes("Importação rejeitada"));assert.equal((await read()).preset,"beach");metrics.checks.push("safe-studio-import");
+ await page.locator("#fallback").check();await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.backend==="Canvas2D");await view.screenshot({path:"water-browser-fallback.png"});metrics.checks.push("canvas2d-fallback");
+ await page.locator("#fallback").uncheck();await page.waitForFunction(()=>document.querySelector("#water-status")?.dataset.backend==="WebGL2");
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:"water-browser-mobile.png",fullPage:true});metrics.checks.push("mobile-viewport");
+ await page.goto("http://127.0.0.1:5173/");await page.getByLabel("Clima",{exact:true}).selectOption("storm");await page.waitForFunction(()=>Number(document.querySelector("#water-urban-status")?.dataset.stored)>.01,{}, {timeout:60000});const urban=await page.locator("#water-urban-status").evaluate(el=>({...el.dataset}));assert.ok(Math.abs(Number(urban.balance))<1e-6);metrics.samples.push({phase:"storm-road",...urban});metrics.checks.push("weather-road-water-integration");
+ assert.deepEqual(metrics.errors,[]);
+}finally{writeFileSync("water-browser-metrics.json",JSON.stringify(metrics,null,2));await browser.close();}

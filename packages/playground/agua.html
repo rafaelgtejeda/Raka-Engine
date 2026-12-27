@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAKA Water — Playground</title></head>
+<body><main>
+<header><a href="./index.html">← Playground</a><span>RAKA Engine</span></header>
+<h1>RAKA Water System</h1>
+<p class="intro">Explore a água em tempo real. Toque na superfície para gerar ondulações.</p>
+<div class="layout">
+ <section class="scene-card" aria-label="Cena de água">
+  <div class="scene-head"><div><h2 id="scene-name">Praia</h2><p id="scene-desc">Ondas, espuma, areia molhada e maré dinâmica</p></div><output id="backend">Inicializando</output></div>
+  <div id="water-view"></div>
+  <div class="meters"><div><span>Maré</span><output id="tide">0,00 m</output></div><div><span>Profundidade máx.</span><output id="depth">0,00 m</output></div><div><span>Água armazenada</span><output id="volume">0 m³</output></div></div>
+  <output id="water-status" aria-label="Métricas da água"></output>
+ </section>
+ <aside class="controls" aria-label="Controles de água">
+  <h2>Ambiente</h2>
+  <label>Cenário<select id="preset"><option value="beach">Praia / oceano</option><option value="river">Rio</option><option value="lake">Lago</option><option value="urban">Chuva urbana</option></select></label>
+  <label>Vento <output id="wind-value">60%</output><input id="wind" type="range" min="0" max="1" step=".05" value=".6"></label>
+  <label>Luz solar <output id="light-value">95%</output><input id="light" type="range" min="0" max="1" step=".05" value=".95"></label>
+  <label>Chuva <output id="rain-value">0 mm/h</output><input id="rain" type="range" min="0" max="300" step="10" value="0"></label>
+  <label>Amplitude da maré <output id="tide-value">0,42 m</output><input id="tide-amplitude" type="range" min="0" max="1.5" step=".01" value=".42"></label>
+  <label>Velocidade da simulação<select id="speed"><option value="1" selected>Tempo real</option><option value="10">10×</option><option value="30">30× (demonstração)</option><option value="60">60×</option></select></label>
+  <label>Qualidade visual<select id="quality"><option value="low">Leve</option><option value="medium">Equilibrada</option><option value="high" selected>Cinematográfica</option></select></label>
+  <label class="check"><input id="fallback" type="checkbox"> Forçar modo Canvas2D</label>
+  <div class="actions"><button id="pause">Pausar</button><button id="reset">Reiniciar</button></div>
+  <label>Importar configuração do Studio<input id="water-import" type="file" accept=".json,application/json"></label>
+  <output id="feedback" aria-live="polite"></output>
+  <p class="hint">A maré do preset praia tem período demonstrativo de 120 s simulados. As ondas são procedurais, com profundidade e escoamento calculados na grade.</p>
+ </aside>
+</div>
+</main><script type="module" src="/src/water-demo.ts"></script></body>
+</html>
