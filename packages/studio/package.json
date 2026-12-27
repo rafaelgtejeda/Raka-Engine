@@ -10,7 +10,8 @@
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@raka/world": "0.1.0-alpha"
+    "@raka/world": "0.1.0-alpha",
+    "@raka/brazilian-play": "0.1.0-alpha"
   },
   "devDependencies": {
     "vite": "^6.0.0",
