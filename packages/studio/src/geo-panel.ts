@@ -8,7 +8,7 @@ const palette: Record<RoadSurface, string> = {
 const surfaceLabels: Record<RoadSurface, string> = {
   asphalt:"Asfalto", cobblestone:"Pedras", gravel:"Cascalho", dirt:"Terra", concrete:"Concreto"
 };
-const fieldStyle = { display:"flex", flexDirection:"column" as const, gap:4, minWidth:0 };
+const fieldStyle = { display:"flex", flexDirection:"column" as const, gap:4, minWidth:0, justifyContent:"space-between" as const };
 const inputStyle = { width:"100%", boxSizing:"border-box" as const, padding:6 };
 export function GeoWorldPanel() {
   const [source, setSource] = useState("");
@@ -24,6 +24,7 @@ export function GeoWorldPanel() {
   const [wear, setWear] = useState(".3");
   const [seed, setSeed] = useState("317");
   const fileGeneration = useRef(0);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const generate = () => {
     try {
@@ -47,28 +48,28 @@ export function GeoWorldPanel() {
     h("h2",{id:"geoworld-title"},"GeoWorld — importação de vias"),
     h("p",null,"Abra um GeoJSON ou JSON do Overpass com vias highway. Os dados são processados localmente."),
     h("div",{style:{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center"}},
-      h("label",null,"Arquivo geográfico ",h("input",{type:"file",style:{maxWidth:"100%"},accept:".json,.geojson,application/json,application/geo+json",onChange:async e=>{
+      h("label",null,"Arquivo geográfico ",h("input",{type:"file",ref:fileInput,style:{maxWidth:"100%"},accept:".json,.geojson,application/json,application/geo+json",onChange:async e=>{
         const file=e.currentTarget.files?.[0];if(!file)return;
         const generation=++fileGeneration.current;
         try{
           if(file.size>MAX_ROAD_DOCUMENT_LENGTH)throw new Error("Arquivo excede o limite de 8 MiB.");
           const value=await file.text();
-          if(generation===fileGeneration.current){setSource(value);setFileName(file.name);setError("");}
+          if(generation===fileGeneration.current){setSource(value);setFileName("");setError("");}
         }catch(cause){if(generation===fileGeneration.current)setError(String(cause));}
       }})),
-      h("button",{type:"button",onClick:()=>{fileGeneration.current++;setSource(sampleGeoJSON);setFileName("Exemplo sintético");setError("");}},"Carregar exemplo sintético"),
+      h("button",{type:"button",onClick:()=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(sampleGeoJSON);setFileName("Exemplo sintético");setError("");}},"Carregar exemplo sintético"),
       h("span",null,fileName)
     ),
     h("label",{style:{...fieldStyle,marginTop:12}},"GeoJSON ou Overpass JSON",
-      h("textarea",{rows:5,value:source,style:{width:"100%",boxSizing:"border-box",fontFamily:"monospace"},onChange:(e:ChangeEvent<HTMLTextAreaElement>)=>{fileGeneration.current++;setSource(e.currentTarget.value);setFileName("");}})),
+      h("textarea",{id:"geoworld-source-json","aria-label":"GeoJSON ou Overpass JSON", rows:5,value:source,style:{width:"100%",boxSizing:"border-box",fontFamily:"monospace"},onChange:(e:ChangeEvent<HTMLTextAreaElement>)=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(e.currentTarget.value);setFileName("");}})),
     h("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:10,margin:"12px 0"}},
       numeric("Latitude da origem",latitude,setLatitude,"any"),
       numeric("Longitude da origem",longitude,setLongitude,"any"),
       numeric("Metros por tile",meters,setMeters,"1"),
       numeric("Seed",seed,setSeed,"1"),
       numeric("Desgaste procedural (0–1)",wear,setWear,".05"),
-      h("label",{style:fieldStyle},"Tiles por chunk",h("select",{value:chunkSize,onChange:(e:ChangeEvent<HTMLSelectElement>)=>setChunkSize(e.currentTarget.value)},...[4,8,16,32].map(n=>h("option",{key:n,value:String(n)},`${n} × ${n}`)))),
-      h("label",{style:fieldStyle},"Material sem tag reconhecida",h("select",{value:surface,onChange:(e:ChangeEvent<HTMLSelectElement>)=>setSurface(e.currentTarget.value as RoadSurface)},...Object.entries(surfaceLabels).map(([key,label])=>h("option",{key,value:key},label))))
+      h("label",{style:fieldStyle},"Tiles por chunk",h("select",{style:inputStyle,value:chunkSize,onChange:(e:ChangeEvent<HTMLSelectElement>)=>setChunkSize(e.currentTarget.value)},...[4,8,16,32].map(n=>h("option",{key:n,value:String(n)},`${n} × ${n}`)))),
+      h("label",{style:fieldStyle},"Material sem tag reconhecida",h("select",{style:inputStyle,value:surface,onChange:(e:ChangeEvent<HTMLSelectElement>)=>setSurface(e.currentTarget.value as RoadSurface)},...Object.entries(surfaceLabels).map(([key,label])=>h("option",{key,value:key},label))))
     ),
     h("p",{style:{fontSize:13}},"Origem vazia: primeiro ponto importado. Use uma origem fixa para combinar diferentes arquivos. Desgaste e materiais padrão são decisões de produção, não medições reais."),
     h("button",{type:"button",onClick:generate},"Gerar prévia geográfica"),
