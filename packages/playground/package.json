@@ -15,6 +15,7 @@
     "@raka/player": "0.1.0-alpha",
     "@raka/brazilian-play": "0.1.0-alpha",
     "@raka/weather": "0.1.0-alpha",
-    "@raka/audio-spatial": "0.1.0-alpha"
+    "@raka/audio-spatial": "0.1.0-alpha",
+    "@raka/water": "0.1.0-alpha"
   }
 }

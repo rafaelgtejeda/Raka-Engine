@@ -48,3 +48,5 @@ RAKA é uma engine proprietária modular para jogos isométricos 2D/2.5D. O núc
 All rights reserved. No public license is granted.
 
 - [RAKA Weather — Tempestades](docs/design/storm-system.md): descargas determinísticas, rajadas, trovões espaciais, acessibilidade e Studio/Playground. [Critérios de aceitação](docs/acceptance/storm-system.md).
+
+- [RAKA Water](docs/design/water-system.md): praia/oceano, rio, lago e água urbana; laboratório Playground `agua.html`, material Pixi, pincel Studio. [Aceitação](docs/acceptance/water-system.md).
