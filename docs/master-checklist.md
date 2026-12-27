@@ -102,6 +102,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | WEATHER-013 | Granizo | P1 | U | — |
 | WEATHER-014 | Estações | P1 | U | — |
 
+| WEATHER-015 | Rain Screen FX: gotas na lente/tela, refração, escoamento, secagem, abrigo, flashes e qualidade configurável | P1 | P | — |
+
 ## WATER
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
@@ -273,8 +275,12 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | QA-010 | 30 FPS em cenários de referência | P0 | P | — |
 | QA-011 | Homologação 1.0 | P0 | P | — |
 
-Total inicial: 188 requisitos.
+Total inicial: 188 requisitos. Total atualizado: 189 requisitos.
 
 ## Disaster System — proposta aprovada para inventário
 
 Módulo opcional, integrado a clima, água, terreno, estradas, física, construções e NPCs. Simulação determinística quando aplicável, limites de carga, acessibilidade e testes de propagação, impacto e recuperação. A implementação e o design detalhado permanecem pendentes.
+
+## WEATHER-015 — Rain Screen FX
+
+Efeito visual opcional de pós-processamento, sem bloquear toque/HUD. Intensidade vinculada à chuva, gotas de tamanhos variados, união, refração, escoamento influenciado pelo vento, secagem, redução sob abrigo e resposta a relâmpagos respeitando acessibilidade. Studio: ativação, densidade, tamanho, velocidade, refração, secagem e qualidade. Aceitação: regressão visual, transições chuva/seco, abrigo, toque, fallback sem shader, desempenho e memória em GPU e celulares reais; meta de 30 FPS no cenário de referência. Implementação pendente.
