@@ -4,7 +4,7 @@ Este índice evita perder os requisitos aprovados ao longo do projeto. Estado si
 
 | Área | Estado / próxima entrega | Referência |
 |---|---|---|
-| Core, ECS, Runtime, câmera, input, colisões e navegação | Fundações em código; integrar cena exportada Studio → Player → Playground, elevação e seleção coerentes | [Arquitetura](architecture-audit.md) |
+| Core, ECS, Runtime, câmera, input, colisões e navegação | Fundações em código; fluxo inicial de cena v1 Studio → Player/ECS → Playground com elevação e seleção de superfícies; integração de entidades jogáveis, física e cenas geográficas pendente | [Arquitetura](architecture-audit.md), [cenas](acceptance/scene-pipeline.md) |
 | Graphics, animação, iluminação, sombras, partículas, pós-processamento e atmosfera | Fundações e smoke tests; validar profundidade, oclusão, poses independentes, GPU, memória e regressão visual | [Graphics](advanced-graphics.md), [animação](skeletal-animation-validation.md) |
 | GeoWorld / World Generator / Road System | Importação offline, grade e prévia de chunks, clima de pavimento em demonstração; cidade real, persistência e streaming físico pendentes | [GeoWorld](acceptance/geoworld-import-chunks.md), [World Generator](design/world-generator.md), [integração](acceptance/world-integration.md) |
 | Elevação e infraestrutura urbana | Terreno, rampas, escadas, pontes, calçadas, bueiros, postes, trânsito, pedestres, buracos e lombadas | [Elevação](design/terrain-elevation.md), [urbano](design/urban-system.md), [buracos](design/road-potholes.md), [lombadas](design/road-speed-bumps.md), [pavimento](design/road-surface-materials.md) |

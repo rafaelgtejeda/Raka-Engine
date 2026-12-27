@@ -12,3 +12,5 @@ export class Tilemap<T> {
     for (const [key,value] of this.tiles) { const [x,y] = key.split(",").map(Number); yield {x:x!,y:y!,value}; }
   }
 }
+
+export * from "./scene";

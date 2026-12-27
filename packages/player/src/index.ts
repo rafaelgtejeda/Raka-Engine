@@ -7,3 +7,4 @@ export class Player {
  stop():void{this.generation++;if(this.frame!==null)this.driver.cancel(this.frame);this.frame=null;this.runtime.stop();}
 }
 export const browserDriver:FrameDriver={request:callback=>requestAnimationFrame(callback),cancel:id=>cancelAnimationFrame(id),now:()=>performance.now()};
+export { SceneSession } from "./scene";

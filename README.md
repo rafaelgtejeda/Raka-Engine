@@ -21,8 +21,8 @@ npm run dev -w @raka/studio
 npm run dev -w @raka/playground
 ```
 
-- Studio: basic tile/height editing and offline GeoWorld road preview.
-- Playground: isometric movement, collision, lighting, weather and a synthetic road scene.
+- Studio: basic tile/height editing, version-1 JSON scene download and offline GeoWorld road preview.
+- Playground: isometric movement, collision, lighting, weather and a synthetic road scene. Open `/scene.html` to import and inspect a Studio tile scene through Player / ECS / Pixi. See [scene pipeline acceptance](docs/acceptance/scene-pipeline.md).
 - Quality and browser workflows validate individual capabilities; their results apply only to the specific commit and test scenario.
 
 ## GeoWorld
