@@ -1,0 +1,30 @@
+name: RAKA World Browser
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  world-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run dev -w @raka/playground -- --host 127.0.0.1 > /tmp/raka-world-vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ && break; sleep 1; done
+          node scripts/world-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-browser-evidence
+          path: |
+            world-browser-*.png
+            world-browser-metrics.json
+            /tmp/raka-world-vite.log

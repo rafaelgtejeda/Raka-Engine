@@ -26,3 +26,5 @@ export * from "./geoworld";
 export * from "./roads";
 
 export * from "./road-weather";
+
+export * from "./road-network";

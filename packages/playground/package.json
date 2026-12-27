@@ -1,1 +1,17 @@
-{"name":"@raka/playground","version":"0.1.0-alpha","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"devDependencies":{"vite":"^6.0.0"}}
+{
+  "name": "@raka/playground",
+  "version": "0.1.0-alpha",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@raka/world": "0.1.0-alpha",
+    "@raka/player": "0.1.0-alpha"
+  }
+}

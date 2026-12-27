@@ -1,0 +1,44 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const metrics = { samples: [], errors: [] };
+try {
+  const page = await browser.newPage({ viewport: { width: 900, height: 760 }, deviceScaleFactor: 1 });
+  page.on("pageerror", error => metrics.errors.push(String(error)));
+  await page.goto("http://127.0.0.1:5173/");
+  const status = page.locator("#road-status");
+  const climate = page.getByLabel("Clima", { exact: true });
+  await page.waitForFunction(() => document.querySelector("#road-status")?.dataset.wetness === "0.0000");
+  const read = async (phase) => {
+    const values = await status.evaluate(el => ({ wetness: Number(el.dataset.wetness), mud: Number(el.dataset.mud), grip: Number(el.dataset.grip) }));
+    const result = { phase, ...values };
+    metrics.samples.push(result);
+    assert.ok(Object.values(values).every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+    await page.screenshot({ path: `world-browser-${phase}.png` });
+    return result;
+  };
+  const clear = await read("dry");
+  assert.equal(clear.wetness, 0);
+  assert.equal(clear.mud, 0);
+  assert.equal(clear.grip, 1);
+  await climate.selectOption("rain");
+  await page.waitForFunction(() => Number(document.querySelector("#road-status")?.dataset.wetness) > .25 && Number(document.querySelector("#road-status")?.dataset.mud) > .02, {}, { timeout: 30000 });
+  const wet = await read("wet");
+  assert.ok(wet.grip < clear.grip);
+  await climate.selectOption("clear");
+  await page.waitForTimeout(3000);
+  const dryingStart = await status.evaluate(el => Number(el.dataset.wetness));
+  await page.waitForFunction(start => Number(document.querySelector("#road-status")?.dataset.wetness) < start - .05, dryingStart, { timeout: 30000 });
+  const drying = await read("drying");
+  assert.ok(drying.wetness < dryingStart);
+  assert.equal(await page.locator("#game canvas").count(), 1);
+  // Existing click-to-move must continue working with geographic road tiles.
+  await page.locator("#game canvas").click({ position: { x: 450, y: 112 } });
+  await page.waitForFunction(() => document.querySelector("#status")?.textContent === "Rota encontrada");
+  assert.deepEqual(metrics.errors, []);
+} finally {
+  writeFileSync("world-browser-metrics.json", JSON.stringify(metrics, null, 2));
+  await browser.close();
+}
