@@ -18,6 +18,7 @@ interface Point { x: number; y: number }
 const key = (x: number, y: number) => `${x}:${y}`;
 const surfaces: readonly RoadSurface[] = ["asphalt", "cobblestone", "gravel", "dirt", "concrete"];
 const MAX_WORK = 100_000;
+const MAX_DEFECTS = 100_000;
 
 function dryCondition(surface: RoadSurface): RoadCondition {
   return { wetness: 0, mud: 0, ice: 0, grip: 1, dust: surface === "dirt" || surface === "gravel" ? 1 : 0 };
@@ -49,6 +50,7 @@ export class RoadNetwork {
       return cell;
     };
     let work = 0;
+    let defectCount = 0;
     for (const road of imported.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
       const definition = byId.get(road.id)!;
       if (!surfaces.includes(definition.surface)) throw new RangeError("Invalid road surface");
@@ -62,6 +64,15 @@ export class RoadNetwork {
           length += segmentLength;
         }
       }
+      if (!Number.isFinite(definition.wear) || definition.wear < 0 || definition.wear > 1) throw new RangeError("Invalid road wear");
+      // Preflight traversal and cumulative procedural output before allocating defects.
+      for (const segment of segments) {
+        const a = cellPoint(segment.a), b = cellPoint(segment.b);
+        work += Math.abs(b.x - a.x) + Math.abs(b.y - a.y) + 1;
+        if (!Number.isSafeInteger(work) || work > MAX_WORK) throw new RangeError("Road network exceeds cell budget");
+      }
+      defectCount += Math.floor(length / 10 * definition.wear);
+      if (!Number.isSafeInteger(defectCount) || defectCount > MAX_DEFECTS) throw new RangeError("Road network exceeds defect budget");
       const profile = generateRoadProfile(road.id, length, definition.surface, definition.wear, seed);
       this.profiles.set(road.id, profile);
       this.conditions.set(road.id, dryCondition(profile.surface));
@@ -89,9 +100,6 @@ export class RoadNetwork {
         let x = start.x, y = start.y;
         const dx = Math.abs(end.x - x), dy = Math.abs(end.y - y);
         const sx = x < end.x ? 1 : -1, sy = y < end.y ? 1 : -1;
-        // Bound traversal before allocating or iterating across large regions.
-        work += dx + dy + 1;
-        if (!Number.isSafeInteger(work) || work > MAX_WORK) throw new RangeError("Road network exceeds cell budget");
         let error = dx - dy;
         add(x, y);
         while (x !== end.x || y !== end.y) {

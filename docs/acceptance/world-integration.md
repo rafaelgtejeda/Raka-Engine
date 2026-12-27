@@ -21,7 +21,8 @@
 | Adaptação climática e cores | `road-demo.test.ts` |
 | Execução integrada de navegador | RAKA World Browser, artefato world-browser-evidence |
 | Renderização real em GPU e mobile | Pendente |
-| Importação de OSM/GeoJSON real, rede de chunks, edição de vias e relevo no Studio | Pendente |
+| Decodificação offline GeoJSON/Overpass e índice de chunks, prévia Studio | Ver [GeoWorld importação e chunks](geoworld-import-chunks.md); evidências específicas no workflow |
+| Dataset real de Taquaritinga, streaming físico, edição persistente e relevo | Pendente |
 | Texturas, reflexos, poças, decalques, aderência aplicada ao movimento | Pendente |
 
 O workflow browser é um smoke test funcional em Chromium headless, não uma certificação visual em GPU real. Nenhuma homologação integral é declarada por este documento.

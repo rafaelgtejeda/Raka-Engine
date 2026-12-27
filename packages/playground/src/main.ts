@@ -6,14 +6,15 @@ import {moveTowards} from "../../movement/src/index";
 import {CollisionGrid} from "../../physics/src/index";
 import {Runtime} from "../../runtime/src/index";
 import {Player,browserDriver} from "@raka/player";
+import {RoadChunkIndex} from "@raka/world";
 import {createDemoRoadNetwork,roadClimate,blendRoadClimate,roadColor} from "./road-demo";
 async function main(){
  const host=document.querySelector<HTMLElement>("#game")!;
  const status=document.querySelector<HTMLOutputElement>("#status")!;
  const renderer=await PixiTileRenderer.mount(host);await renderer.loadTexture("grass",`./grass.svg`);
  const grid=new CollisionGrid();const tiles:Tile[]=[];
- const roads=createDemoRoadNetwork(); const roadStatus=document.createElement("output");roadStatus.id="road-status";roadStatus.setAttribute("aria-label","Condições das ruas");host.after(roadStatus);
- for(let x=0;x<8;x++)for(let y=0;y<8;y++){const road=roads.cellAt(x,y);const blocked=!road&&x===3&&y>0&&y<6;grid.setBlocked(x,y,blocked);tiles.push({x,y,z:blocked?24:0,height:blocked?24:0,normal:blocked?{x:-.5,y:0,z:1}:{x:0,y:0,z:1},...(!blocked&&!road?{textureId:"grass"}:{}),color:road?roadColor(road,roads.condition(road.roadId)!):blocked?0x64748b:0x70a66d});}
+ const roads=createDemoRoadNetwork();const roadChunks=new RoadChunkIndex(roads,4); const roadStatus=document.createElement("output");roadStatus.id="road-status";roadStatus.setAttribute("aria-label","Condições das ruas");host.after(roadStatus);
+ for(let x=0;x<8;x++)for(let y=0;y<8;y++){const road=roadChunks.cellAt({x,y});const blocked=!road&&x===3&&y>0&&y<6;grid.setBlocked(x,y,blocked);tiles.push({x,y,z:blocked?24:0,height:blocked?24:0,normal:blocked?{x:-.5,y:0,z:1}:{x:0,y:0,z:1},...(!blocked&&!road?{textureId:"grass"}:{}),color:road?roadColor(road,roads.condition(road.roadId)!):blocked?0x64748b:0x70a66d});}
  let position={x:0,y:0};let route:{x:number;y:number}[]=[];
  const runtime=new Runtime();runtime.addSystem((_,dt)=>{const next=route[0];if(!next)return;position=moveTowards(position,next,3,dt);if(position.x===next.x&&position.y===next.y)route.shift();});
  host.addEventListener("pointerdown",event=>{const canvas=host.querySelector("canvas")!;const rect=canvas.getBoundingClientRect();const sx=event.clientX-rect.left-rect.width/2,sy=event.clientY-rect.top-64-16;const goal={x:Math.round(sx/64+sy/32),y:Math.round(sy/32-sx/64)};const start={x:Math.round(position.x),y:Math.round(position.y)};const path=findPath(start,goal,{width:8,height:8,isBlocked:(x,y)=>grid.isBlocked(x,y)});if(path)route=path;status.value=path?"Rota encontrada":"Destino inacessível";});
@@ -31,7 +32,7 @@ async function main(){
  });
  const player=new Player(runtime,browserDriver,()=>{
   const fx=transition.sample(time,256);
-  for(const tile of tiles){const road=roads.cellAt(tile.x,tile.y);if(road)tile.color=roadColor(road,roads.condition(road.roadId)!);}
+  for(const tile of tiles){const road=roadChunks.cellAt(tile);if(road)tile.color=roadColor(road,roads.condition(road.roadId)!);}
   const asphalt=roads.condition("asphalt")!,dirt=roads.condition("dirt")!;
   roadStatus.dataset.wetness=asphalt.wetness.toFixed(4);roadStatus.dataset.mud=dirt.mud.toFixed(4);roadStatus.dataset.grip=dirt.grip.toFixed(4);
   roadStatus.value=`Asfalto molhado: ${Math.round(asphalt.wetness*100)}% | Lama: ${Math.round(dirt.mud*100)}% | Aderência simulada: ${Math.round(dirt.grip*100)}% (clima ×30)`;
