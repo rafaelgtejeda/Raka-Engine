@@ -54,6 +54,10 @@ describe("integrated geographic road network", () => {
     condition.wetness = 1;
     expect(network.condition("a")!.wetness).toBe(0);
   });
+  it("bounds procedural defects even at a coarse grid resolution", () => {
+    const longRoads = Array.from({ length: 12 }, (_, i) => road("long-" + i, "asphalt", [point(0, i*1000), point(90000, i*1000)]));
+    expect(() => new RoadNetwork(longRoads, origin, 1000, 42)).toThrow(/defect budget/);
+  });
   it("rejects invalid geometry, duplicate IDs and excessive rasterization", () => {
     expect(() => new RoadNetwork([asphalt], origin, 0, 42)).toThrow(RangeError);
     expect(() => new RoadNetwork([asphalt, asphalt], origin, 10, 42)).toThrow();

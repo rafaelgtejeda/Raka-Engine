@@ -2,29 +2,42 @@
 
 Create worlds. Bring dreams to life.
 
-**Version:** 0.1.0-alpha (Foundation) — planning and initial development.
+**Version:** 0.1.0-alpha — modular foundation and integration in development. This is not a certified 1.0 release.
 
 RAKA is a proprietary, modular game engine focused on 2D and 2.5D isometric games.
 
-## Architecture
+## Workspace
 
-TypeScript monorepo with independent packages for core, ECS, isometric projection, rendering, camera, tilemaps, collision, pathfinding, animation, input, assets and diagnostics. Studio, Player and Playground are separate applications. PixiJS is the proposed rendering backend; React and Vite are proposed for Studio.
+TypeScript monorepo (npm workspaces). Packages include Core/fixed-step runtime, ECS, isometric projection, graphics/PixiJS adapter, camera, collision, movement/pathfinding, animation and skeletal foundations, lighting, weather, inventory, dialogue and additional foundations. Studio, Player and Playground compose engine packages rather than game-specific rules.
 
-## Foundation milestones
+## Run locally
 
-- [ ] Establish workspace, TypeScript configuration and automated tests.
-- [ ] Implement coordinate projection and inverse projection, with unit tests.
-- [ ] Implement entity lifecycle, fixed-step simulation and rendering abstraction.
-- [ ] Implement camera, depth sorting, tilemaps and input.
-- [ ] Implement collision and pathfinding.
-- [ ] Build a playable sample and basic visual editor.
-- [ ] Measure performance and configure CI.
+```sh
+npm install
+npm run typecheck
+npm test
+npm run dev -w @raka/studio
+# or, in a separate terminal:
+npm run dev -w @raka/playground
+```
 
-No game-specific rules belong in engine packages. The existing Kátia: Escola dos Sonhos game remains independent during Foundation development.
+- Studio: basic tile/height editing and offline GeoWorld road preview.
+- Playground: isometric movement, collision, lighting, weather and a synthetic road scene.
+- Quality and browser workflows validate individual capabilities; their results apply only to the specific commit and test scenario.
+
+## GeoWorld
+
+Offline GeoJSON/Overpass JSON import, bounded coordinate projection and centerline rasterization, deterministic road profiles, per-road climate conditions, spatial chunk indexing and viewport selection. The Studio previews occupied chunks, not a fully editable or streamed world.
+
+See [GeoWorld import and chunks](docs/acceptance/geoworld-import-chunks.md), [road/weather integration](docs/acceptance/world-integration.md) and [release qualification](docs/acceptance/raka-1.0-integrated-qualification.md).
+
+## Qualification
+
+The [release criteria](docs/release-1.0-acceptance.md) distinguish foundations, functional/browser evidence and physical GPU/mobile qualification. Real geographic datasets, streaming and terrain, full authoring, graphical fidelity and performance remain development/qualification work. No game-specific rules belong in engine packages.
 
 ## Português
 
-RAKA é uma engine proprietária e modular para jogos isométricos 2D e 2.5D. A primeira etapa estabelece o núcleo, testes, renderização e um editor visual básico. A implementação será incremental; os módulos acima ainda não estão disponíveis.
+RAKA é uma engine proprietária modular para jogos isométricos 2D/2.5D. O núcleo e as integrações evoluem incrementalmente; CI verde não equivale a homologação integral. As aplicações Studio e Playground permitem experimentar os recursos implementados.
 
 ## License
 
