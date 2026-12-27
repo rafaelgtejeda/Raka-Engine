@@ -1,0 +1,49 @@
+:root{color-scheme:dark;--bg:#101d25;--panel:#192b36;--border:#36505d;--muted:#afc2c6;--ink:#eef6f4;--green:#6dd5a5;--gold:#ffd278;--danger:#ff9586;--blue:#8cc8fb}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,#23463d 0,transparent 40%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+.lab{max-width:1200px;margin:0 auto;padding:clamp(14px,4vw,40px)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:18px}
+a{color:var(--green)}h1,h2,p{margin:0}
+.intro{display:flex;gap:20px;justify-content:space-between;align-items:end;flex-wrap:wrap;padding:28px 0 22px}
+.intro h1{font-size:clamp(26px,4vw,42px);line-height:1.12;letter-spacing:-.03em}
+.intro p,.hint,#description{color:var(--muted)}
+.picker{width:min(100%,290px);max-width:100%}
+label{display:block;color:var(--muted);font-size:13px;font-weight:600}
+input,select,button{font:inherit;color:var(--ink);background:#12242c;border:1px solid var(--border);border-radius:8px;min-height:42px;max-width:100%;padding:9px 12px}
+input,select{width:100%;margin-top:4px}
+button{cursor:pointer;font-weight:650;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){background:#285047;border-color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
+.game-card,.config{border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:clamp(14px,2.6vw,26px);min-width:0}
+.game-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.game-header h2{font-size:clamp(24px,3.5vw,34px);line-height:1.2;margin:4px 0 6px}
+.setting{text-transform:capitalize;color:var(--green);font-size:13px;font-weight:600}
+#game-status{white-space:nowrap;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:4px 9px;font-size:12px}
+#game-status[data-status=won]{color:var(--green)}#game-status[data-status=lost]{color:var(--danger)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stats label{display:flex;justify-content:space-between;gap:6px}
+progress{width:100%;accent-color:var(--green);height:11px}
+#turns-bar{accent-color:var(--blue)}
+.prompt{font-weight:650;color:var(--gold);padding:12px;background:#12262d;border-radius:8px;margin-bottom:14px;min-height:44px}
+.board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px;max-width:560px;margin:0 auto}
+.tile{min-height:clamp(38px,8vw,70px);display:flex;justify-content:center;align-items:center;text-align:center;border:1px solid #526974;border-radius:7px;padding:4px;font-weight:650;color:#e6eeeb;background:#2a424b;white-space:pre-line;font-size:clamp(10px,2.2vw,14px);overflow-wrap:anywhere}
+.tile.player{color:#14202a;background:var(--blue)}.tile.target{color:#241b0a;background:var(--gold)}.tile.opponent,.tile.danger{color:#331411;background:var(--danger)}.tile.success{color:#153126;background:var(--green)}.tile.muted{background:#1c3039;color:#78929b}
+.board[data-wide=true] .tile{min-height:38px;padding:2px;font-size:11px}
+.meters{display:grid;gap:8px;margin:12px 0}
+.meter-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(60px,2fr) auto;gap:8px;align-items:center;font-size:13px}
+meter{width:100%;height:16px;accent-color:var(--green)}
+.message{min-height:44px;margin:10px 0;color:var(--ink)}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.action-key{color:var(--muted);font-size:12px;margin-right:6px}
+.hint{font-size:12px;margin-top:14px}
+.config h2{font-size:18px;margin-bottom:14px}
+.config label:not(:first-child){margin-top:10px}
+.primary{width:100%;margin-top:18px;background:#194738;color:#daffec;border-color:#539f7e}
+.save-controls{display:flex;gap:8px;margin-top:10px}.save-controls>button{flex:1;min-width:0}
+#config-status{font-size:13px;display:block;margin-top:10px;color:var(--green);overflow-wrap:anywhere}
+#config-status[data-error=true]{color:var(--danger)}
+@media(max-width:800px){.game-layout{grid-template-columns:minmax(0,1fr)}.config{order:2}}
+@media(max-width:390px){.game-header{flex-direction:column}.stats{gap:9px}.tile{border-radius:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

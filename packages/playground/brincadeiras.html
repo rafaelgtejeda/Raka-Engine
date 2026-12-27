@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAKA Brazilian Play | Playground</title>
+<link rel="stylesheet" href="/src/brazilian-play.css">
+</head>
+<body>
+<main class="lab">
+  <header class="top"><a href="./">← Playground</a><span>RAKA Engine</span></header>
+  <section class="intro">
+    <div><h1>Brincadeiras brasileiras</h1><p>Laboratório de minijogos por turnos</p></div>
+    <label class="picker">Brincadeira<select id="game-select"></select></label>
+  </section>
+  <section class="game-layout">
+    <article class="game-card">
+      <header class="game-header"><div><p id="setting" class="setting"></p><h2 id="game-title"></h2><p id="description"></p></div><output id="game-status" aria-live="polite"></output></header>
+      <div class="stats">
+        <div><label for="score-bar">Pontuação <output id="score"></output></label><progress id="score-bar"></progress></div>
+        <div><label for="turns-bar">Turnos <output id="turns"></output></label><progress id="turns-bar"></progress></div>
+      </div>
+      <p id="prompt" class="prompt"></p>
+      <div id="visual"></div>
+      <div id="meters" class="meters"></div>
+      <p id="message" role="status" class="message"></p>
+      <div id="actions" class="actions" aria-label="Jogadas disponíveis"></div>
+      <p class="hint">Teclado: use 1–9 ou Tab e Enter. No pega-pega, use também as setas.</p>
+    </article>
+    <aside class="config">
+      <h2>Configuração da partida</h2>
+      <label for="seed">Seed</label><input id="seed" type="number" value="317" step="1">
+      <label for="difficulty">Dificuldade</label><select id="difficulty"><option value="1">Leve</option><option value="2" selected>Equilibrada</option><option value="3">Desafiadora</option></select>
+      <label for="goal">Objetivo da partida</label><input id="goal" type="number" min="1" max="30" step="1">
+      <label for="max-turns">Limite de turnos</label><input id="max-turns" type="number" min="1" max="200" step="1">
+      <button id="start" class="primary">Iniciar partida</button>
+      <div class="save-controls"><button id="save">Salvar</button><button id="restore">Restaurar</button></div>
+      <label for="import-play">Importar configuração do Studio</label><input id="import-play" type="file" accept=".json,application/json">
+      <output id="config-status" role="status"></output>
+      <p class="hint">O progresso é salvo neste navegador. As regras são adaptações para a engine e não uma definição única das tradições regionais.</p>
+    </aside>
+  </section>
+</main>
+<script type="module" src="/src/brazilian-play.ts"></script>
+</body>
+</html>

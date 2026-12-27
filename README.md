@@ -31,9 +31,13 @@ Offline GeoJSON/Overpass JSON import, bounded coordinate projection and centerli
 
 See [GeoWorld import and chunks](docs/acceptance/geoworld-import-chunks.md), [road/weather integration](docs/acceptance/world-integration.md) and [release qualification](docs/acceptance/raka-1.0-integrated-qualification.md).
 
+## Brazilian Play
+
+Optional turn-based Brazilian minigame toolkit: 14 models, including pipa and carrinho de rolimã, deterministic saves, Studio configuration export and Playground at `/brincadeiras.html`. See [Brazilian Play acceptance](docs/acceptance/brazilian-play.md).
+
 ## Qualification
 
-The [release criteria](docs/release-1.0-acceptance.md) distinguish foundations, functional/browser evidence and physical GPU/mobile qualification. Real geographic datasets, streaming and terrain, full authoring, graphical fidelity and performance remain development/qualification work. No game-specific rules belong in engine packages.
+The [master roadmap](docs/roadmap.md) tracks requirements beyond the latest integration slice. The [release criteria](docs/release-1.0-acceptance.md) distinguish foundations, functional/browser evidence and physical GPU/mobile qualification. Real geographic datasets, streaming and terrain, full authoring, graphical fidelity and performance remain development/qualification work. No game-specific rules belong in engine packages.
 
 ## Português
 
