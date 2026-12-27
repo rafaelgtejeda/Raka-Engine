@@ -1,0 +1,18 @@
+# RAKA — ponto de continuidade
+
+Data: 2026-12-27. Prioridade atual: concluir P0 antes de ampliar escopo.
+
+## Verificado nesta etapa
+- Core: FixedStepClock possui validação de parâmetros, limite de backlog e reset; revisar precisão de ponto flutuante e testes de regressão.
+- ECS: criação, destruição, componentes e consultas presentes; scheduler não confirmado.
+- Isometric: projeção e inversa no plano presentes; integração de altura e origem ainda requer evidência.
+- Nenhum destes itens foi homologado nesta etapa. Não houve execução de testes nem alteração de runtime.
+
+## Próxima tarefa
+1. Localizar testes existentes de Core/ECS/Isometric e revisar cobertura.
+2. Corrigir falhas comprovadas, adicionar regressões e executar typecheck/testes/builds.
+3. Verificar integração Studio → Player → Playground e cenários de referência com 1/10 personagens.
+4. Registrar commit, ambiente, resultados e limitações por requisito antes de mudar estado para H em [Master Checklist](master-checklist.md).
+
+## Continuidade
+Atualizar este arquivo ao encerrar cada etapa; registrar último commit funcional, testes, falhas e próximo passo. Preservar 100 personagens como backlog não bloqueante. Rain Screen FX (WEATHER-015) e Disaster permanecem pendentes.
