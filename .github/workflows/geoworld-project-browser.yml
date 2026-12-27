@@ -1,0 +1,32 @@
+name: RAKA GeoWorld Project Browser
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  geoworld-project-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run dev -w @raka/studio -- --host 127.0.0.1 --port 5174 --strictPort > /tmp/raka-geoworld-project-studio.log 2>&1 &
+          npm run dev -w @raka/playground -- --host 127.0.0.1 --port 5173 --strictPort > /tmp/raka-geoworld-project-playground.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5174/ && curl -fsS http://127.0.0.1:5173/geoworld.html && break; sleep 1; done
+          node scripts/geoworld-project-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geoworld-project-browser-evidence
+          path: |
+            geoworld-project-*.png
+            geoworld-project-metrics.json
+            /tmp/raka-geoworld-project-studio.log
+            /tmp/raka-geoworld-project-playground.log

@@ -8,3 +8,5 @@ export * from "./road-network";
 
 export * from "./geo-import";
 export * from "./road-chunks";
+
+export * from "./geo-project";

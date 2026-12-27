@@ -50,12 +50,12 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| GEO-001 | GeoWorld | Média (P1) | A | — |
+| GEO-001 | GeoWorld | Média (P1) | A | Projeto v1 exportável e reconstruído; [aceitação](acceptance/geoworld-project.md) |
 | GEO-002 | World Generator | Média (P1) | A | — |
 | GEO-003 | Overpass offline | Média (P1) | I | — |
 | GEO-004 | GeoJSON | Média (P1) | I | — |
 | GEO-005 | Projeção geográfica | Média (P1) | I | — |
-| GEO-006 | Chunks | Média (P1) | I | — |
+| GEO-006 | Chunks | Média (P1) | I | Hidratação ECS de um chunk e navegação; [aceitação](acceptance/geoworld-project.md) |
 | GEO-007 | Streaming | Média (P1) | P | — |
 | GEO-008 | Cidade real | Média (P1) | P | — |
 | GEO-009 | Terreno | Média (P1) | A | — |
@@ -74,7 +74,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-002 | Geração de ruas | Média (P1) | I | — |
 | ROAD-003 | Perfis | Média (P1) | I | — |
 | ROAD-004 | Materiais | Média (P1) | A | — |
-| ROAD-005 | Clima de pavimento | Média (P1) | I | — |
+| ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
 | ROAD-008 | Postes | Média (P1) | P | — |
@@ -234,7 +234,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
 | TOOLS-001 | Studio | Média (P1) | A | — |
-| TOOLS-002 | Player | Média (P1) | A | SceneSession v1; [aceitação](acceptance/scene-pipeline.md) |
+| TOOLS-002 | Player | Média (P1) | A | [SceneSession](acceptance/scene-pipeline.md) e [GeoWorldSession](acceptance/geoworld-project.md) v1 |
 | TOOLS-003 | Playground | Média (P1) | I | — |
 | TOOLS-004 | Editor de mapas | Média (P1) | A | — |
 | TOOLS-005 | Editor de terrenos | Média (P1) | A | — |

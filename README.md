@@ -27,9 +27,9 @@ npm run dev -w @raka/playground
 
 ## GeoWorld
 
-Offline GeoJSON/Overpass JSON import, bounded coordinate projection and centerline rasterization, deterministic road profiles, per-road climate conditions, spatial chunk indexing and viewport selection. The Studio previews occupied chunks, not a fully editable or streamed world.
+Offline GeoJSON/Overpass JSON import, bounded coordinate projection and centerline rasterization, deterministic road profiles, per-road climate conditions, spatial chunk indexing and viewport selection. The Studio previews occupied chunks and exports a portable GeoWorld project with original input, resolved origin, provenance and generation options. Playground `/geoworld.html` reloads that project in Player/ECS, displays one occupied chunk at a time and explicitly advances pavement weather. Not a fully editable or physically streamed world.
 
-See [GeoWorld import and chunks](docs/acceptance/geoworld-import-chunks.md), [road/weather integration](docs/acceptance/world-integration.md) and [release qualification](docs/acceptance/raka-1.0-integrated-qualification.md).
+See [GeoWorld project acceptance](docs/acceptance/geoworld-project.md), [GeoWorld import and chunks](docs/acceptance/geoworld-import-chunks.md), [road/weather integration](docs/acceptance/world-integration.md) and [release qualification](docs/acceptance/raka-1.0-integrated-qualification.md).
 
 ## Brazilian Play
 

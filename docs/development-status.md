@@ -35,3 +35,9 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - Prioridades do checklist: Alta P0; Média P1/P2/P3, preservando a ordem técnica. Multidões continuam não bloqueantes.
 - Validação local: typecheck aprovado, 75 arquivos/185 testes aprovados (17 novos), builds do Studio e Playground aprovados. Navegador local indisponível (binário Chromium ausente); workflow de cena deve produzir evidências independentes.
 - Próximos passos: validar CI e capturas; avançar com entidades jogáveis, colisão e integração de cenário geográfico no mesmo contrato sem misturar dados de teste sintéticos com dados reais. Não declarar requisitos H apenas por CI verde.
+
+## Continuidade — projeto GeoWorld v1 (2026-12-27)
+- Base main `fea1b2272bc5ffd7a1d969f84cdd1bac3e917d91` (PR #6): oito workflows push pós-merge aprovados, Quality confirma 185/185 testes; [evidências da cena](https://github.com/rafaelgtejeda/Raka-Engine/pull/6).
+- Entrega Média/P1: projeto GeoWorld v1 exportado/reaberto no Studio, hidratação Player/ECS de um chunk, navegação isométrica e condições climáticas globais preservadas entre chunks. [Critérios](acceptance/geoworld-project.md).
+- Validação local: typecheck, 77 arquivos/204 testes (19 novos) e builds aprovados. Workflow de navegador produz evidências independentes.
+- Limites: projeto offline de autoria, não save climático; grade diagnóstica, não malha de terreno; nenhum dado real coletado ou distribuído. Próximos passos: terreno/altimetria, personagem/colisão geográfica, persistência de edição e estado climático, streaming físico e dispositivos reais.

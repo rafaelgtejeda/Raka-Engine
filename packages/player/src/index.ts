@@ -8,3 +8,5 @@ export class Player {
 }
 export const browserDriver:FrameDriver={request:callback=>requestAnimationFrame(callback),cancel:id=>cancelAnimationFrame(id),now:()=>performance.now()};
 export { SceneSession } from "./scene";
+
+export { GeoWorldSession, type GeoWorldInfo, type ActiveRoadCell } from "./geoworld";
