@@ -22,3 +22,9 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - Adicionado `packages/core/src/fixed-step-clock.test.ts` com seis testes.
 - Consulta de workflows push ainda sem resultados; não executados localmente.
 - Próximo passo: verificar CI deste commit, corrigir falhas se houver e registrar evidências antes de homologar CORE-001/003. Depois revisar ECS.
+
+## Evidência CI — Core
+- Commit `546d89c714b8c22606ef00081c6d82c9924d35ae`: sete workflows concluídos com sucesso.
+- RAKA Quality #190: https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52064112447/job/160983662301
+- Logs confirmam 6 testes FixedStepClock, 71 arquivos e 165 testes aprovados; typecheck e builds Studio/Playground aprovados.
+- Homologação unitária do relógio confirmada; integração do runtime e desempenho real ainda pendentes. Próxima etapa: ECS.
