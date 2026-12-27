@@ -1,0 +1,113 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const temp = mkdtempSync(join(tmpdir(), "raka-geo-project-"));
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const evidence = { cases: [], errors: [] };
+try {
+  const studio = await browser.newPage({ viewport: { width: 1000, height: 800 }, acceptDownloads: true });
+  studio.on("pageerror", e => evidence.errors.push(String(e)));
+  await studio.goto("http://127.0.0.1:5174/");
+  await studio.getByRole("button", { name: "Carregar exemplo sintético", exact: true }).click();
+  await studio.getByLabel("Tiles por chunk", { exact: true }).selectOption("8");
+  await studio.getByRole("button", { name: "Gerar prévia geográfica" }).click();
+  const studioStatus = studio.locator("#geo-preview-status");
+  await studioStatus.waitFor();
+  const stats = await studioStatus.evaluate(el => ({
+    roads: Number(el.dataset.roads), chunks: Number(el.dataset.chunks), fallbacks: Number(el.dataset.fallbacks),
+  }));
+  assert.equal(stats.roads, 3);
+  assert.equal(stats.fallbacks, 1);
+  assert.ok(stats.chunks > 2);
+  // Unsaved form edits cannot alter the already generated project snapshot.
+  const seedInput = studio.getByLabel("Seed", { exact: true });
+  await seedInput.fill("999");
+  const [download] = await Promise.all([
+    studio.waitForEvent("download"),
+    studio.getByRole("button", { name: "Baixar projeto GeoWorld" }).click(),
+  ]);
+  const path = join(temp, "raka-geoworld.json");
+  await download.saveAs(path);
+  const project = JSON.parse(readFileSync(path, "utf8"));
+  assert.equal(project.format, "raka-geoworld");
+  assert.equal(project.version, 1);
+  assert.equal(project.options.seed, 317);
+  assert.equal(project.options.chunkSize, 8);
+  assert.deepEqual(project.options.origin, { lat: 0, lon: 0 });
+  assert.equal(project.provenance.kind, "synthetic");
+  assert.equal(JSON.parse(project.source).features.length, 3);
+  evidence.cases.push({ name: "studio-project-export-snapshot", ...stats, options: project.options, provenance: project.provenance });
+
+  await studio.getByLabel("Importar projeto GeoWorld", { exact: true }).setInputFiles(path);
+  await studio.waitForFunction(() => document.querySelector('input[aria-label="Seed"]')?.value === "317");
+  assert.equal(await seedInput.inputValue(), "317");
+  assert.equal(await studio.getByLabel("Latitude da origem").inputValue(), "0");
+  assert.equal(await studio.getByLabel("Tiles por chunk").inputValue(), "8");
+  assert.equal(await studioStatus.getAttribute("data-chunks"), String(stats.chunks));
+  evidence.cases.push({ name: "studio-project-reopen", chunks: stats.chunks });
+
+  const page = await browser.newPage({ viewport: { width: 900, height: 760 } });
+  page.on("pageerror", e => evidence.errors.push(String(e)));
+  await page.goto("http://127.0.0.1:5173/geoworld.html");
+  const input = page.getByLabel("Arquivo do projeto GeoWorld", { exact: true });
+  await page.waitForFunction(() => !document.querySelector("#geo-project-file").disabled);
+  await input.setInputFiles(path);
+  await page.waitForFunction(() => document.querySelector("#geo-status")?.dataset.rendered === "64");
+  const status = page.locator("#geo-status");
+  assert.equal(await status.getAttribute("data-roads"), String(stats.roads));
+  assert.equal(await status.getAttribute("data-chunks"), String(stats.chunks));
+  assert.equal(await status.getAttribute("data-fallbacks"), String(stats.fallbacks));
+  assert.match(await page.locator("#geo-source").textContent(), /Exemplo sintético/);
+  assert.equal(await page.locator("#geo-coordinate").getAttribute("data-x"), "0");
+  assert.equal(await page.locator("#geo-coordinate").getAttribute("data-y"), "0");
+  const canvas = page.locator("#geo-game canvas");
+  assert.equal(await canvas.count(), 1);
+  // For an 8x8 chunk at scale 1, local cell (0,0) is centered on x,
+  // 112px above the center of its projected 256px height.
+  const rect = await canvas.boundingBox();
+  await canvas.click({ position: { x: rect.width / 2, y: rect.height / 2 - 112 } });
+  assert.match(await page.locator("#geo-selection").textContent(), /célula \(0, 0\).*asphalt/);
+  await page.screenshot({ path: "geoworld-project-dry.png", fullPage: true });
+  evidence.cases.push({ name: "player-hydrate-and-select", active: Number(await status.getAttribute("data-active")) });
+
+  const climate = page.locator("#geo-climate");
+  await page.getByRole("button", { name: "Chuva (+60 s)", exact: true }).click();
+  assert.equal(await climate.getAttribute("data-wetness"), "0.5000");
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: "geoworld-project-wet.png", fullPage: true });
+  const before = await page.locator("#geo-coordinate").textContent();
+  const previous = page.getByRole("button", { name: "Chunk anterior", exact: true });
+  const following = page.getByRole("button", { name: "Próximo chunk", exact: true });
+  const backwards = await previous.isEnabled();
+  await (backwards ? previous : following).click();
+  assert.notEqual(await page.locator("#geo-coordinate").textContent(), before);
+  assert.equal(await climate.getAttribute("data-wetness"), "0.5000");
+  await page.getByRole("button", { name: "Sol (+60 s)", exact: true }).click();
+  await (backwards ? following : previous).click();
+  assert.equal(await page.locator("#geo-coordinate").textContent(), before);
+  assert.equal(await climate.getAttribute("data-wetness"), "0.2000");
+  evidence.cases.push({ name: "climate-through-chunk-switch", wetnessAfterRain: .5, wetnessAfterSun: .2 });
+
+  // Invalid documents cannot overwrite the active map or its climate.
+  await input.setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"format":"raka-geoworld","version":2}') });
+  await page.waitForFunction(() => document.querySelector("#geo-error")?.textContent.includes("preservado"));
+  assert.equal(await status.getAttribute("data-roads"), String(stats.roads));
+  assert.equal(await climate.getAttribute("data-wetness"), "0.2000");
+  evidence.cases.push({ name: "invalid-project-preserves-map-climate" });
+  await input.setInputFiles(path);
+  await page.waitForFunction(() => document.querySelector("#geo-climate")?.dataset.wetness === "0.0000");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(450);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+  assert.equal(await canvas.count(), 1);
+  await page.screenshot({ path: "geoworld-project-mobile.png", fullPage: true });
+  evidence.cases.push({ name: "mobile-viewport-reload", horizontalOverflow: false });
+  assert.deepEqual(evidence.errors, []);
+} finally {
+  writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));
+  await browser.close();
+  rmSync(temp, { recursive: true, force: true });
+}

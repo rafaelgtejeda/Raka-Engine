@@ -24,5 +24,8 @@ O pacote `@raka/world` expõe `importRoadDocument(json, options)`, `RoadNetwork`
 - Workflow RAKA GeoWorld Studio Browser: importação GeoJSON, arquivo Overpass, navegação, erro controlado, regressão do editor e viewport de celular. A validação em viewport móvel headless não equivale a dispositivo real.
 - Workflow RAKA World Browser: preserva a regressão de ruas e clima com lookup por chunk.
 
+## Continuidade
+O projeto de autoria v1 agora preserva o arquivo de origem e parâmetros, permite reabrir no Studio e hidratar um chunk no Player. Consulte [GeoWorld project](geoworld-project.md). Não é um save do estado climático ou um sistema de streaming físico.
+
 ## Ainda pendente
-Aquisição/importação de mapa real de Taquaritinga, verificação de cobertura e licenças, editor de vias persistente, hidratação de mapas no Player, elevação, conexão com World Generator, carregamento/descarga física de setores, renderização de vias curvas e largura, materiais PBR, tráfego e navegação, otimização em GPU e dispositivos reais. Este recorte é uma base de importação e prévia, não homologação integral da engine.
+Aquisição/importação de mapa real de Taquaritinga, verificação de cobertura e licenças, editor de geometria de vias persistente, integração do mapa com terreno/personagens, elevação, conexão com World Generator, carregamento/descarga física de setores, renderização de vias curvas e largura, materiais PBR, tráfego e navegação, otimização em GPU e dispositivos reais. Este recorte é uma base de importação e prévia, não homologação integral da engine.

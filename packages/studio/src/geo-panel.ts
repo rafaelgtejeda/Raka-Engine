@@ -1,5 +1,5 @@
 import { createElement as h, useRef, useState, type ChangeEvent } from "react";
-import { MAX_ROAD_DOCUMENT_LENGTH, type RoadSurface } from "@raka/world";
+import { MAX_ROAD_DOCUMENT_LENGTH, MAX_GEO_PROJECT_FILE, exportGeoWorldProject, openGeoWorldProject, type GeoProvenance, type RoadSurface } from "@raka/world";
 import { prepareGeoPreview, previewCells, sampleGeoJSON, type GeoPreview } from "./geo-preview";
 
 const palette: Record<RoadSurface, string> = {
@@ -12,6 +12,7 @@ const fieldStyle = { display:"flex", flexDirection:"column" as const, gap:4, min
 const inputStyle = { width:"100%", boxSizing:"border-box" as const, padding:6 };
 export function GeoWorldPanel() {
   const [source, setSource] = useState("");
+  const [provenance,setProvenance] = useState<GeoProvenance>({kind:"external",label:"Fonte não informada",attribution:"",license:""});
   const [preview, setPreview] = useState<GeoPreview | null>(null);
   const [selected, setSelected] = useState(0);
   const [error, setError] = useState("");
@@ -34,49 +35,89 @@ export function GeoWorldPanel() {
       const next = prepareGeoPreview(source, {
         defaultSurface:surface,wear:Number(wear),metersPerTile:Number(meters),chunkSize:Number(chunkSize),seed:Number(seed),
         ...(origin ? {origin} : {})
-      });
+      },provenance);
       const initial = next.chunks.findIndex(chunk => chunk.coordinate.x === 0 && chunk.coordinate.y === 0);
       setPreview(next);setSelected(Math.max(0,initial));setError("");
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
   };
+  const downloadProject = () => {
+    if (!preview) return;
+    try {
+      const json=exportGeoWorldProject(preview);
+      const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));
+      const anchor=document.createElement("a");anchor.href=url;anchor.download="raka-geoworld.json";anchor.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setError("");
+    } catch (cause) { setError(String(cause)); }
+  };
+  const restoreProject = (next: GeoPreview) => {
+    const {options,provenance} = next.project;
+    setSource(next.project.source);setProvenance({...provenance});setFileName(provenance.label);
+    setLatitude(String(options.origin.lat));setLongitude(String(options.origin.lon));
+    setMeters(String(options.metersPerTile));setChunkSize(String(options.chunkSize));
+    setSurface(options.defaultSurface);setWear(String(options.wear));setSeed(String(options.seed));
+    setPreview(next);setSelected(Math.max(0,next.chunks.findIndex(c=>c.coordinate.x===0&&c.coordinate.y===0)));setError("");
+  };
   const chunk = preview?.chunks[selected];
   const cells = chunk && preview ? previewCells(chunk, preview.index.chunkSize) : null;
   const numeric = (label:string,value:string,setValue:(value:string)=>void,step:string) =>
-    h("label",{style:fieldStyle},label,h("input",{style:inputStyle,type:"number",value,step,onChange:(e:ChangeEvent<HTMLInputElement>)=>setValue(e.currentTarget.value)}));
+    h("label",{style:fieldStyle},label,h("input",{"aria-label":label,style:inputStyle,type:"number",value,step,onChange:(e:ChangeEvent<HTMLInputElement>)=>{fileGeneration.current++;setValue(e.currentTarget.value);}}));
 
   return h("section",{"aria-labelledby":"geoworld-title",style:{marginTop:32,borderTop:"1px solid #586575",paddingTop:20,maxWidth:850}},
     h("h2",{id:"geoworld-title"},"GeoWorld — importação de vias"),
     h("p",null,"Abra um GeoJSON ou JSON do Overpass com vias highway. Os dados são processados localmente."),
     h("div",{style:{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center"}},
-      h("label",null,"Arquivo geográfico ",h("input",{type:"file",ref:fileInput,style:{maxWidth:"100%"},accept:".json,.geojson,application/json,application/geo+json",onChange:async e=>{
+      h("label",null,"Arquivo geográfico ",h("input",{"aria-label":"Arquivo geográfico",type:"file",ref:fileInput,style:{maxWidth:"100%"},accept:".json,.geojson,application/json,application/geo+json",onChange:async e=>{
         const file=e.currentTarget.files?.[0];if(!file)return;
         const generation=++fileGeneration.current;
         try{
           if(file.size>MAX_ROAD_DOCUMENT_LENGTH)throw new Error("Arquivo excede o limite de 8 MiB.");
           const value=await file.text();
-          if(generation===fileGeneration.current){setSource(value);setFileName("");setError("");}
+          if(generation===fileGeneration.current){setSource(value);setFileName(file.name);setProvenance({kind:"external",label:file.name.slice(0,256),attribution:"",license:""});setError("");}
         }catch(cause){if(generation===fileGeneration.current)setError(String(cause));}
       }})),
-      h("button",{type:"button",onClick:()=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(sampleGeoJSON);setFileName("Exemplo sintético");setError("");}},"Carregar exemplo sintético"),
-      h("span",null,fileName)
+      h("button",{type:"button",onClick:()=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(sampleGeoJSON);setFileName("Exemplo sintético");setProvenance({kind:"synthetic",label:"Exemplo sintético",attribution:"RAKA (dados demonstrativos)",license:"Dados de teste sintéticos"});setError("");}},"Carregar exemplo sintético"),
+      h("span",{style:{overflowWrap:"anywhere",maxWidth:"100%"}},fileName)
     ),
     h("label",{style:{...fieldStyle,marginTop:12}},"GeoJSON ou Overpass JSON",
-      h("textarea",{id:"geoworld-source-json","aria-label":"GeoJSON ou Overpass JSON", rows:5,value:source,style:{width:"100%",boxSizing:"border-box",fontFamily:"monospace"},onChange:(e:ChangeEvent<HTMLTextAreaElement>)=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(e.currentTarget.value);setFileName("");}})),
+      h("textarea",{id:"geoworld-source-json","aria-label":"GeoJSON ou Overpass JSON", rows:5,value:source,style:{width:"100%",boxSizing:"border-box",fontFamily:"monospace"},onChange:(e:ChangeEvent<HTMLTextAreaElement>)=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(e.currentTarget.value);setFileName("");setProvenance({kind:"external",label:"Fonte não informada",attribution:"",license:""});}})),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10,marginTop:12}},
+      ...(["label","attribution","license"] as const).map((key)=>h("label",{key,style:fieldStyle},
+        {label:"Nome da fonte",attribution:"Atribuição da fonte",license:"Licença da fonte"}[key],
+        h("input",{style:inputStyle,value:provenance[key],maxLength:{label:256,attribution:1024,license:512}[key],
+          onChange:(e:ChangeEvent<HTMLInputElement>)=>{const value=e.currentTarget.value;fileGeneration.current++;setProvenance(p=>({...p,[key]:value}));}})))
+    ),
     h("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:10,margin:"12px 0"}},
       numeric("Latitude da origem",latitude,setLatitude,"any"),
       numeric("Longitude da origem",longitude,setLongitude,"any"),
       numeric("Metros por tile",meters,setMeters,"1"),
       numeric("Seed",seed,setSeed,"1"),
       numeric("Desgaste procedural (0–1)",wear,setWear,".05"),
-      h("label",{style:fieldStyle},"Tiles por chunk",h("select",{style:inputStyle,value:chunkSize,onChange:(e:ChangeEvent<HTMLSelectElement>)=>setChunkSize(e.currentTarget.value)},...[4,8,16,32].map(n=>h("option",{key:n,value:String(n)},`${n} × ${n}`)))),
-      h("label",{style:fieldStyle},"Material sem tag reconhecida",h("select",{style:inputStyle,value:surface,onChange:(e:ChangeEvent<HTMLSelectElement>)=>setSurface(e.currentTarget.value as RoadSurface)},...Object.entries(surfaceLabels).map(([key,label])=>h("option",{key,value:key},label))))
+      h("label",{style:fieldStyle},"Tiles por chunk",h("select",{"aria-label":"Tiles por chunk",style:inputStyle,value:chunkSize,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{fileGeneration.current++;setChunkSize(e.currentTarget.value);}},...[4,8,16,32].map(n=>h("option",{key:n,value:String(n)},`${n} × ${n}`)))),
+      h("label",{style:fieldStyle},"Material sem tag reconhecida",h("select",{"aria-label":"Material sem tag reconhecida",style:inputStyle,value:surface,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{fileGeneration.current++;setSurface(e.currentTarget.value as RoadSurface);}},...Object.entries(surfaceLabels).map(([key,label])=>h("option",{key,value:key},label))))
     ),
-    h("p",{style:{fontSize:13}},"Origem vazia: primeiro ponto importado. Use uma origem fixa para combinar diferentes arquivos. Desgaste e materiais padrão são decisões de produção, não medições reais."),
-    h("button",{type:"button",onClick:generate},"Gerar prévia geográfica"),
+    h("p",{style:{fontSize:13}},"Origem vazia: primeiro ponto importado. Use uma origem fixa para combinar diferentes arquivos. Desgaste e materiais padrão são decisões de produção, não medições reais. O download representa a última prévia gerada; gere novamente após editar as opções."),
+    h("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10}},
+      h("button",{type:"button",onClick:()=>{fileGeneration.current++;generate();}},"Gerar prévia geográfica"),
+      h("button",{type:"button",disabled:!preview,onClick:downloadProject},"Baixar projeto GeoWorld"),
+      h("label",null,"Importar projeto GeoWorld ",h("input",{"aria-label":"Importar projeto GeoWorld",type:"file",accept:".json,application/json",style:{maxWidth:"100%"},onChange:async(e:ChangeEvent<HTMLInputElement>)=>{
+        const input=e.currentTarget;const file=input.files?.[0];if(!file)return;
+        const generation=++fileGeneration.current;input.value="";
+        try {
+          if(file.size>MAX_GEO_PROJECT_FILE)throw new Error("Projeto excede o limite de 32 MiB.");
+          const value=await file.text();if(generation!==fileGeneration.current)return;
+          const next=openGeoWorldProject(value);
+          if(fileInput.current)fileInput.current.value="";
+          restoreProject(next);
+        } catch(cause) {if(generation===fileGeneration.current)setError(String(cause));}
+      }}))
+    ),
     error?h("p",{role:"alert",style:{color:"#ffb4a9"}},error,preview?" A prévia anterior foi preservada.":""):null,
     preview&&chunk&&cells?h("div",{style:{marginTop:16}},
       h("output",{id:"geo-preview-status","data-format":preview.document.format,"data-roads":String(preview.document.roads.length),"data-chunks":String(preview.index.size),"data-fallbacks":String(preview.document.sources.filter(s=>s.surfaceSource==="project-default").length),style:{display:"block"}},
         `${preview.document.roads.length} vias/partes · ${preview.index.size} chunks · ${preview.network.roadCells().length} células · ${preview.document.sources.filter(s=>s.surfaceSource==="project-default").length} materiais padrão`),
+      h("p",{style:{fontSize:13}},`Projeto da prévia: ${preview.project.provenance.label} · ${preview.project.provenance.kind==="synthetic"?"dados sintéticos declarados":"fonte externa"} · Licença: ${preview.project.provenance.license||"não informada"}`),
+      preview.project.provenance.attribution?h("p",{style:{fontSize:13}},`Atribuição declarada: ${preview.project.provenance.attribution}`):null,
       h("p",{style:{fontSize:13}},`Origem: ${preview.origin.lat.toFixed(6)}, ${preview.origin.lon.toFixed(6)} · ${preview.network.metersPerTile} m/tile`),
       preview.document.attribution?h("p",null,h("a",{href:"https://www.openstreetmap.org/copyright",target:"_blank",rel:"noreferrer",style:{color:"#b8d9ff"}},preview.document.attribution)):h("p",{style:{fontSize:13}},"Verifique a licença do GeoJSON; se veio do OpenStreetMap, mantenha sua atribuição."),
       h("div",{style:{display:"flex",gap:12,alignItems:"center",margin:"12px 0",flexWrap:"wrap"}},

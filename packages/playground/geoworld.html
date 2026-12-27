@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAKA Playground — GeoWorld</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#182334;color:#eef4fa;font:16px system-ui}
+    main{max-width:1100px;margin:auto;padding:20px} a{color:#8cc8fb} h1{margin:12px 0}
+    .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+    input,button{font:inherit;max-width:100%} button{padding:9px 13px;border:0;border-radius:5px;background:#bbdef2;color:#182334;cursor:pointer}
+    button:disabled{opacity:.45;cursor:default}
+    #geo-game{height:clamp(300px,57vh,650px);overflow:hidden;border:1px solid #526477;border-radius:6px;touch-action:none}
+    canvas{display:block} output{display:block;overflow-wrap:anywhere}
+    #geo-error{color:#ffb4ab;min-height:1.4em} #geo-source{overflow-wrap:anywhere;font-size:14px;color:#c2d4e8}
+    #geo-selection,#geo-climate{margin:12px 0}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="./">Voltar ao Playground</a>
+    <h1>GeoWorld — mapa importado</h1>
+    <p>Abra um projeto GeoWorld exportado pelo Studio. Navegue por um chunk de vias por vez; o fundo quadriculado é apenas uma referência visual, não terreno levantado.</p>
+    <div class="controls">
+      <label for="geo-project-file">Arquivo do projeto GeoWorld</label>
+      <input id="geo-project-file" type="file" accept=".json,application/json" disabled>
+    </div>
+    <output id="geo-error" role="alert"></output>
+    <output id="geo-status" aria-live="polite">Inicializando renderizador…</output>
+    <p id="geo-source"></p>
+    <a id="geo-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" hidden>© OpenStreetMap contributors</a>
+    <div class="controls">
+      <button id="geo-prev" type="button" disabled>Chunk anterior</button>
+      <output id="geo-coordinate">—</output>
+      <button id="geo-next" type="button" disabled>Próximo chunk</button>
+    </div>
+    <div class="controls">
+      <button id="geo-rain" type="button" disabled>Chuva (+60 s)</button>
+      <button id="geo-sun" type="button" disabled>Sol (+60 s)</button>
+    </div>
+    <output id="geo-climate">Simulação de pavimento pausada.</output>
+    <div id="geo-game" aria-label="Prévia isométrica do chunk"></div>
+    <output id="geo-selection" aria-live="polite">Selecione uma célula de via.</output>
+  </main>
+  <script type="module" src="/src/geoworld-main.ts"></script>
+</body>
+</html>
