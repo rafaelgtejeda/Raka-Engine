@@ -21,7 +21,7 @@ try{
  await page.waitForFunction(()=>Number(document.querySelector("#disaster-status")?.dataset.pending)===1);
  await page.locator("#advance").click();await page.locator("#advance").click();const flood=await read();
  assert.ok(Number(flood.rain)>0&&Number(flood.surfaceInflow)>0&&Math.abs(Number(flood.balance))<1e-6);
- assert.ok(Number(flood.evacuating)+Number(flood.sheltered)+Number(flood.stranded)>0);
+ assert.equal(Number(flood.sheltered),6);assert.equal(Number(flood.stranded),0);
  const flooded=await canvas.screenshot({path:"disaster-browser-flood.png"});assert.notDeepEqual(before,flooded);
  evidence.samples.push({phase:"flood",...flood});evidence.checks.push("flood-water-weather-road-evacuation");
  await page.locator("#disaster-import").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...plan,version:999}))});

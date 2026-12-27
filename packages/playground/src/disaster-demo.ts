@@ -38,19 +38,20 @@ async function main(){
   });
   const tiles=[...terrainTiles];
   for(const b of world.buildings()){if(b.health<.999)damage++;for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++){
-    const terrain=terrainTiles[y*DISASTER_WIDTH+x]!;tiles.push({x,y,z:terrain.z+2,height:Math.max(4,b.health*30),color:mix(0x795c50,0xe6bc93,b.health)});
+    const terrain=terrainTiles[y*DISASTER_WIDTH+x]!,height=Math.max(4,b.health*30);tiles.push({x,y,z:terrain.z+height,height,color:mix(0x795c50,0xe6bc93,b.health)});
   }}
-  for(const p of world.safePoints()){const t=terrainTiles[p.y*DISASTER_WIDTH+p.x]!;tiles.push({x:p.x,y:p.y,z:t.z+2,height:6,color:0x44d1a0});}
+  for(const p of world.safePoints()){const t=terrainTiles[p.y*DISASTER_WIDTH+p.x]!;tiles.push({x:p.x,y:p.y,z:t.z+6,height:6,color:0x44d1a0});}
   const agents=world.citizens(),evacuating=agents.filter(a=>a.state==="evacuating").length,sheltered=agents.filter(a=>a.state==="sheltered").length,stranded=agents.filter(a=>a.state==="stranded").length;
-  for(const a of agents){
+  for(const [index,a] of agents.entries()){
    const t=terrainTiles[Math.round(a.y)*DISASTER_WIDTH+Math.round(a.x)]!;
-   tiles.push({x:a.x,y:a.y,z:t.z+5,color:a.state==="sheltered"?0x44d1a0:a.state==="stranded"?0xe86b62:0xf9de83,billboard:{width:13,height:19}});
+   const shelterOffset=a.state==="sheltered"?.22:0,angle=index*2.39996323;
+   tiles.push({x:a.x+Math.cos(angle)*shelterOffset,y:a.y+Math.sin(angle)*shelterOffset,z:t.z+(a.state==="sheltered"?10:5),color:a.state==="sheltered"?0x44d1a0:a.state==="stranded"?0xe86b62:0xf9de83,billboard:{width:13,height:19}});
   }
   const kind:WeatherMode=wx.smoke>.2?"smoke":wx.snow>.1?"snow":world.climate().rain>.15?(wx.wind>.25?"storm":"rain"):"clear";
   const fx=weatherFrame({mode:kind,intensity:Math.max(wx.smoke,wx.snow,world.climate().rain,wx.wind),wind:wx.wind*6,hour:12,reduceFlashing:true},time,64,DISASTER_WIDTH,DISASTER_HEIGHT);
   const localFx=disasterParticles(world.director.active(),time,32,DISASTER_WIDTH,DISASTER_HEIGHT);
   if(host.clientWidth&&host.clientHeight){
-   view=fitView(terrainTiles,host.clientWidth,host.clientHeight);
+   view=fitView(tiles,host.clientWidth,host.clientHeight);
    renderer.render(tiles,{ambient:fx.ambient,fog:fx.fog,fogColor:0x536573,particles:[...fx.particles,...localFx],lights:[]},view);
   }
   const ledger=world.water.ledger(),active=world.director.active().length;
