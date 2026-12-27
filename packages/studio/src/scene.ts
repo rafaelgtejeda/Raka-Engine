@@ -1,4 +1,2 @@
-export interface Tile {x:number;y:number;z:number;color:number}
-export interface Scene {version:1;tiles:Tile[]}
-export function paint(scene:Scene,tile:Tile):Scene{return {...scene,tiles:[...scene.tiles.filter(t=>t.x!==tile.x||t.y!==tile.y),{...tile}]};}
-export function parseScene(json:string):Scene{const value:unknown=JSON.parse(json);if(!value||typeof value!=="object")throw new Error("Invalid scene");const s=value as Partial<Scene>;if(s.version!==1||!Array.isArray(s.tiles)||s.tiles.length>100000||!s.tiles.every(t=>t&&Number.isSafeInteger(t.x)&&Number.isSafeInteger(t.y)&&Number.isSafeInteger(t.z)&&Number.isSafeInteger(t.color)&&t.color>=0&&t.color<=0xffffff))throw new Error("Invalid scene");return {version:1,tiles:s.tiles.map(t=>({x:t.x,y:t.y,z:t.z,color:t.color}))};}
+// Keep the existing Studio import surface; the format belongs to the engine.
+export { paint, parseScene, type Scene, type SceneTile as Tile } from "../../tilemap/src/scene";

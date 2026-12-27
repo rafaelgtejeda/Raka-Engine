@@ -28,3 +28,10 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - RAKA Quality #190: https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52064112447/job/160983662301
 - Logs confirmam 6 testes FixedStepClock, 71 arquivos e 165 testes aprovados; typecheck e builds Studio/Playground aprovados.
 - Homologação unitária do relógio confirmada; integração do runtime e desempenho real ainda pendentes. Próxima etapa: ECS.
+
+## Continuidade — cena v1 e prioridades (2026-12-27)
+- Base verificada: main `5357cb836ab961631303541a8a9207c3d6efb64d`, sete workflows push com conclusão success; [Quality](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52065531560).
+- Próxima entrega P0: contrato compartilhado de cena, exportação em arquivo no Studio, hidratação Player/ECS, prévia isométrica com seleção e limites em Playground. Critérios: [scene pipeline](acceptance/scene-pipeline.md).
+- Prioridades do checklist: Alta P0; Média P1/P2/P3, preservando a ordem técnica. Multidões continuam não bloqueantes.
+- Validação local: typecheck aprovado, 75 arquivos/185 testes aprovados (17 novos), builds do Studio e Playground aprovados. Navegador local indisponível (binário Chromium ausente); workflow de cena deve produzir evidências independentes.
+- Próximos passos: validar CI e capturas; avançar com entidades jogáveis, colisão e integração de cenário geográfico no mesmo contrato sem misturar dados de teste sintéticos com dados reais. Não declarar requisitos H apenas por CI verde.

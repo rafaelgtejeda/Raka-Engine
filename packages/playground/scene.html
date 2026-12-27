@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAKA Playground — Cena</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#182334;color:#eef4fa;font:16px system-ui}
+    main{max-width:1100px;margin:auto;padding:20px} a{color:#8cc8fb} h1{margin:12px 0}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center} input,button,textarea{font:inherit;max-width:100%}
+    button{padding:10px 16px;border:0;border-radius:5px;background:#bbdef2;color:#182334;cursor:pointer}
+    textarea{display:block;width:100%;resize:vertical;padding:10px;border:1px solid #526477;border-radius:5px;background:#101b2b;color:#fff;margin:10px 0}
+    #scene-game{height:clamp(280px,55vh,600px);overflow:hidden;outline:1px solid #526477;border-radius:6px;touch-action:none}
+    canvas{display:block} output{display:block;margin:10px 0;overflow-wrap:anywhere} #scene-error{color:#ffb4ab;min-height:1.5em}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="./">Voltar ao Playground</a>
+    <h1>Visualizar cena do Studio</h1>
+    <p>Abra o JSON exportado no Studio ou cole seu conteúdo. Selecione uma superfície para inspecionar a posição e a elevação.</p>
+    <div class="controls">
+      <label for="scene-file">Arquivo da cena</label>
+      <input id="scene-file" type="file" accept=".json,application/json">
+      <button id="scene-load" type="button" disabled>Carregar cena</button>
+    </div>
+    <label for="scene-document">JSON da cena</label>
+    <textarea id="scene-document" rows="4" spellcheck="false"></textarea>
+    <output id="scene-error" role="alert"></output>
+    <output id="scene-status" aria-live="polite">Inicializando renderizador…</output>
+    <div id="scene-game" aria-label="Prévia isométrica"></div>
+    <output id="scene-selection" aria-live="polite">Nenhum tile selecionado.</output>
+  </main>
+  <script type="module" src="/src/scene-main.ts"></script>
+</body>
+</html>
