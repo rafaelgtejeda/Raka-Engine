@@ -109,3 +109,19 @@ it("GeoWorld uses one existing hydraulic region for scripted disasters across ch
  expect(s.disasterAt(0,0)!.disaster.hazard).toBeGreaterThan(0);s.selectChunk(0);expect(s.waterLedger()).toEqual(l);s.selectChunk(selected);
  expect(s.movementFactorAt(0,0)).toBeLessThan(1);s.replaceJSON(json);expect(s.disasterAt(0,0)).toBeUndefined();
 });
+
+describe("persistent GeoWorld biomes",()=>{
+ it("uses one water grid through chunk changes and disaster activation",()=>{
+  const session=new GeoWorldSession();session.replaceJSON(json);
+  session.attachWater({version:1,preset:"urban",width:32,height:8,cellMeters:10,flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:256},()=>({elevation:0,depth:0,infiltration:20,drain:0,boundary:"none",level:0}))},-16,0);
+  const region=session.attachBiome({format:"raka-biome",version:1,preset:"cerrado",width:32,height:8,seed:317,density:1,season:"spring",edits:[]});
+  expect(region.metrics().plants).toBeGreaterThan(0);
+  expect(region.cell(16,0)?.canopy).toBeUndefined();
+  session.advanceClimate({rain:.3,sun:.7,temperatureC:24,wind:.3},5);expect(region.elapsedSeconds).toBe(5);
+  const old=region.metrics();session.selectChunk(0);expect(session.vegetationRegion()).toBe(region);expect(region.metrics()).toEqual(old);
+  const disaster=session.enableDisasters();expect(disaster.vegetationRegion()).toBe(region);
+  session.scheduleDisaster({kind:"wildfire",x:0,y:3,radius:15,intensity:1,duration:30});session.advanceClimate({rain:0,sun:1,temperatureC:34},20);
+  expect(region.metrics().charred).toBeGreaterThan(0);expect(region.metrics().fuel).toBeLessThan(old.fuel);expect(Math.abs(session.waterLedger()!.error)).toBeLessThan(1e-6);
+  session.clear();expect(session.vegetationRegion()).toBeNull();
+ });
+});

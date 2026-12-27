@@ -26,9 +26,9 @@ export function fitView(tiles: readonly Tile[], width: number, height: number): 
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
   for (const tile of tiles) {
     const p = project(tile.x, tile.y, tile.z);
-    left = Math.min(left, p.x - 32);
-    right = Math.max(right, p.x + 32);
-    top = Math.min(top, p.y);
+    left = Math.min(left, p.x - Math.max(32,(tile.billboard?.width??0)/2));
+    right = Math.max(right, p.x + Math.max(32,(tile.billboard?.width??0)/2));
+    top = Math.min(top, p.y, p.y+16-(tile.billboard?.height??0));
     bottom = Math.max(bottom, p.y + 32 + (tile.height ?? 0));
   }
   const padding = Math.min(24, width / 4, height / 4);

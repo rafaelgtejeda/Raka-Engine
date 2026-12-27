@@ -16,6 +16,7 @@ export class WaterSimulation {
   private readonly delta:Float64Array;
   private readonly bed:Float64Array;
   private readonly friction:Float64Array;
+  private readonly infiltration:Float64Array;
   private time=0;
   private totals={initial:0,rain:0,inflow:0,outflow:0,infiltrated:0,evaporated:0,drained:0,overflow:0,surfaceInflow:0,surfaceOutflow:0};
   constructor(config:unknown){
@@ -26,6 +27,7 @@ export class WaterSimulation {
     this.outgoing=new Float64Array(n);this.delta=new Float64Array(n);
     this.bed=Float64Array.from(this.settings.cells,c=>c.elevation);
     this.friction=Float64Array.from(this.settings.cells,c=>c.roughness??.035);
+    this.infiltration=Float64Array.from(this.settings.cells,c=>c.infiltration);
     this.area=this.settings.cellMeters**2;this.totals.initial=this.volume();
   }
   get elapsedSeconds(){return this.time;}
@@ -58,7 +60,7 @@ export class WaterSimulation {
     for(let i=0;i<n;i++){
       const cell=c.cells[i]!;
       let depth=this.depth[i]!+rain;
-      const takeIn=Math.min(depth,cell.infiltration/3_600_000*dt);depth-=takeIn;this.totals.infiltrated+=takeIn*area;
+      const takeIn=Math.min(depth,this.infiltration[i]!/3_600_000*dt);depth-=takeIn;this.totals.infiltrated+=takeIn*area;
       const takeEv=Math.min(depth,evap);depth-=takeEv;this.totals.evaporated+=takeEv*area;
       const takeDrain=Math.min(depth,cell.drain/1000/area*dt);depth-=takeDrain;this.totals.drained+=takeDrain*area;
       this.depth[i]=depth;
@@ -113,6 +115,16 @@ export class WaterSimulation {
     this.delta[a]=this.delta[a]!-moved;this.delta[b]=this.delta[b]!+moved;
     const discharge=moved/dt*this.settings.cellMeters;
     velocity[a]=velocity[a]!+discharge;velocity[b]=velocity[b]!+discharge;
+  }
+  /** Vegetated soil modifies local resistance and infiltration without
+   * altering the authored bed, water depth, clock or mass ledger. */
+  setVegetationCover(cover:Float64Array):void {
+    if(!(cover instanceof Float64Array)||cover.length!==this.depth.length||!cover.every(v=>inRange(v,0,1)))throw new RangeError("Invalid vegetation cover");
+    for(let i=0;i<cover.length;i++){
+      const cell=this.settings.cells[i]!,c=cover[i]!;
+      this.friction[i]=Math.min(.2,(cell.roughness??.035)*(1+1.5*c));
+      this.infiltration[i]=Math.min(1000,cell.infiltration*(1+.75*c));
+    }
   }
   /** Reuse a caller buffer for physical integrations without per-cell objects. */
   copyDepth(target:Float64Array):void {
