@@ -19,6 +19,10 @@ try{
  await page.goto("http://127.0.0.1:5173/biomas.html");
  const status=page.locator("#biome-status"),read=()=>status.evaluate(e=>({...e.dataset})),canvas=page.locator("#biome-view canvas");
  await page.waitForFunction(()=>Number(document.querySelector("#biome-status")?.dataset.plants)>0);
+ const probe=await page.evaluate(async()=>{const {createAtlasProbe}=await import("/src/biome-atlas-probe.ts");return createAtlasProbe();});
+ const atlasShot=await page.locator("#atlas-regression canvas").screenshot({path:"biome-browser-atlas.png"});
+ const colors=await page.evaluate(async(base64)=>{const img=new Image();img.src="data:image/png;base64,"+base64;await img.decode();const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let red=0,blue=0;for(let i=0;i<d.length;i+=4){if(d[i]>200&&d[i+1]<60&&d[i+2]<60)red++;if(d[i+2]>200&&d[i+1]<60&&d[i]<60)blue++;}return {red,blue};},atlasShot.toString("base64"));
+ assert.ok(colors.red>100,JSON.stringify(colors));assert.ok(colors.blue<10,JSON.stringify(colors));assert.equal(probe,true);await page.evaluate(()=>window.dispatchEvent(new Event("dispose-atlas-probe")));evidence.checks.push("atlas-frame-pixel-crop");
  const before=await canvas.screenshot({path:"biome-browser-amazonia.png"});evidence.samples.push(await read());
  assert.equal(await page.locator("#biome-preset option").count(),20);
  await page.locator("#biome-import").setInputFiles({name:"biome.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(config))});

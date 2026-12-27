@@ -59,6 +59,7 @@ export class DisasterWorldSession{
  }
  attachVegetation(region:VegetationRegion):void{
   if(region.width!==this.width||region.height!==this.height||region.originX!==this.origin.x||region.originY!==this.origin.y)throw new RangeError("Vegetation origin mismatch");
+  for(let y=0;y<this.height;y++)for(let x=0;x<this.width;x++)if(this.roads.cellAt(x+this.origin.x,y+this.origin.y)){const c=region.cell(x,y);if(c?.canopy||c?.ground)throw new RangeError("Vegetation on road");}
   for(const b of this.structures)for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)if(region.cell(x,y)?.canopy||region.cell(x,y)?.ground)throw new RangeError("Vegetation on structure");
   for(const p of [...this.agents,...this.shelters])if(region.isBlocked(Math.round(p.x),Math.round(p.y)))throw new RangeError("Vegetation blocks citizen or shelter");
   this.vegetation=new VegetationSurface(region,this.water,this.director);
