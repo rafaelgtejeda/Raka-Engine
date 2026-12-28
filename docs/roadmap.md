@@ -19,6 +19,8 @@ Este índice evita perder os requisitos aprovados ao longo do projeto. Estado si
 | Studio, Player, Playground, SDK | Editor completo, 2D/2.5D, lifecycle, APIs públicas e adaptadores; React, React Native e Flutter requerem integração e testes reais | [SDK mobile](mobile-sdk.md) |
 | RAKA Hub, Cloud, Marketplace, Analytics e Ads | Requisitos de produto; arquitetura, consentimento, segurança, CI/CD, distribuição, licenciamento e testes pendentes | [Aceitação geral](acceptance/raka-1.0-integrated-qualification.md) |
 
+| RAKA Vehicles & Traffic System | Prioridade média; escopo completo pendente de auditoria, implementação e homologação: veículos, física, IA de trânsito, sinalização brasileira, pedestres, estacionamento, transporte público, emergência, danos, navegação, áudio, sprites 2D/2.5D, integração com ruas/clima/água/terreno/construções/desastres/iluminação, desempenho e playground dedicado | [Regras obrigatórias](../AGENTS.md), [urbano](design/urban-system.md) |
+
 ## Regras de entrega
 Cada correção precisa de teste de regressão. Avaliar unitário, integração, E2E, visual, desempenho/stress, compatibilidade, segurança, persistência e determinismo por módulo. Não confundir smoke test de navegador com validação em dispositivo móvel real. Preservar a decisão de manter o estresse com 100 personagens fora do bloqueio 1.0, sem declarar multidões homologadas. A meta de 30 FPS permanece para os cenários de referência acordados.
 
