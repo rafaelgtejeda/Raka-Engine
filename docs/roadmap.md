@@ -21,6 +21,9 @@ Este índice evita perder os requisitos aprovados ao longo do projeto. Estado si
 
 | RAKA Vehicles & Traffic System | Prioridade média; escopo completo pendente de auditoria, implementação e homologação: veículos, física, IA de trânsito, sinalização brasileira, pedestres, estacionamento, transporte público, emergência, danos, navegação, áudio, sprites 2D/2.5D, integração com ruas/clima/água/terreno/construções/desastres/iluminação, desempenho e playground dedicado | [Regras obrigatórias](../AGENTS.md), [urbano](design/urban-system.md) |
 
+| RAKA People & Population System | Prioridade média; auditar e implementar identidade, aparência e animação 2D/2.5D, necessidades, emoções, IA, rotinas, família, relações, saúde, profissões, economia, demografia, comunicação, física, multidões e integração universal; playground, testes e homologação pendentes | [Regras obrigatórias](../AGENTS.md) |
+| RAKA Animals & Wildlife System | Prioridade média; auditar e implementar espécies domésticas, rurais, silvestres, aquáticas, aves, insetos e répteis; sprites e animações 2D/2.5D, IA, necessidades, reprodução, saúde, cadeia alimentar, migração, domesticação, criação, áudio, biomas e integração com pessoas, clima, água, vegetação, trânsito, desastres, economia e construções; LOD, playground, testes e homologação pendentes | [Regras obrigatórias](../AGENTS.md) |
+
 ## Regras de entrega
 Cada correção precisa de teste de regressão. Avaliar unitário, integração, E2E, visual, desempenho/stress, compatibilidade, segurança, persistência e determinismo por módulo. Não confundir smoke test de navegador com validação em dispositivo móvel real. Preservar a decisão de manter o estresse com 100 personagens fora do bloqueio 1.0, sem declarar multidões homologadas. A meta de 30 FPS permanece para os cenários de referência acordados.
 
