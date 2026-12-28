@@ -10,3 +10,8 @@ Asfalto com variação procedural determinística por trecho: remendos de difere
 - A visualização Canvas 2D do Road Lab pode usar mapa procedural pré-calculado, reutilizado por quadro, com brilho aproximado; não constitui iluminação PBR GPU, reflexos físicos ou suspensão completa. A integração Pixi inicial usa albedo compartilhado.
 - Ainda pendentes: atlas normal/roughness e shader PBR GPU, desgaste acumulado por tráfego, continuidade com geometria de faixas, homologação em dispositivos reais e orçamento medido de FPS/memória.
 - Pontes, viadutos, túneis: etapa futura com identificação por nível, conectividade por altura, vãos, portais, colisão e integração água/clima. Não inferir essas estruturas de um cruzamento 2D.
+
+## Segunda etapa — geometria e laboratório
+`sampleRoadIrregularity` agora é a função comum do perfil longitudinal e do sombreamento de lombadas (altura assinada em metros); preserva a física cinemática existente. `sampleQuarterTurn` oferece arco circular e saída tangente para manobras demonstrativas.
+O Road Lab v4 usa as duas funções, quatro aproximações com faixas e retenções, sinais por eixo, cantos arredondados, texturas urbanas em cache, inspeção por ponto e conversões selecionáveis. As dimensões e ativos gráficos desse circuito são sintéticos e específicos do laboratório.
+Não equivale a um editor de junções genérico, rede de faixas, simulação multiagente, suspensão física ou homologação de norma de trânsito. Essas etapas e medidas de desempenho continuam pendentes.

@@ -1,3 +1,4 @@
+import { sampleRoadIrregularity } from "./road-geometry";
 /** Optional authored road infrastructure. Coordinates are global GeoWorld cells;
  * dimensions are metres, speed limits km/h, and timings simulation seconds. */
 export type RoadAxis = "x" | "y";
@@ -117,9 +118,9 @@ export class RoadInfrastructure {
       else if(f.kind==="patch"||f.kind==="crack")s.distress=Math.max(s.distress,f.severity);
       else if((f.kind==="pothole"||f.kind==="speed-bump")&&Math.abs(offsetMeters)<f.lengthMeters/2){
         const height=(f.kind==="pothole"?-1:1)*f.heightMeters;
-        const k=2*Math.PI/f.lengthMeters,c=Math.cos(k*offsetMeters);
-        s.elevationOffsetMeters=height*(1+c)/2;
-        s.curvature=-height*k*k*c/2;
+        const profile=sampleRoadIrregularity(offsetMeters,f.lengthMeters,height);
+        s.elevationOffsetMeters=profile.elevationOffsetMeters;
+        s.curvature=profile.curvature;
       }
     }
     return s;
