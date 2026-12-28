@@ -41,3 +41,8 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - Entrega Média/P1: projeto GeoWorld v1 exportado/reaberto no Studio, hidratação Player/ECS de um chunk, navegação isométrica e condições climáticas globais preservadas entre chunks. [Critérios](acceptance/geoworld-project.md).
 - Validação local: typecheck, 77 arquivos/204 testes (19 novos) e builds aprovados. Workflow de navegador produz evidências independentes.
 - Limites: projeto offline de autoria, não save climático; grade diagnóstica, não malha de terreno; nenhum dado real coletado ou distribuído. Próximos passos: terreno/altimetria, personagem/colisão geográfica, persistência de edição e estado climático, streaming físico e dispositivos reais.
+
+## Continuidade — recuperação Road 2D/2.5D e checklist (2026-12-28)
+- Base main: `36b263a7ae8bca29607f7ecba2a528fa2dcacd94`. PR #11 (`d18dc57a6b1b82c46c576f77333157dfdc5d542f`) contém infraestrutura e topologia por nível, mas é conflitante com a política vigente e inclui renderer 3D não autorizado. Seus workflows históricos concluíram success; não são evidência da nova composição.
+- Entrega proposta: transferir apenas arquivos de infraestrutura, materiais e consultas compatíveis com 2D/2.5D, preservando AGENTS.md da main, sem renderer, smoke test ou workflow 3D. Checklist registra novos sistemas URBAN, VEH, PEOPLE e ANIMAL como planejados, e recursos de vias como parciais.
+- [Matriz inicial](acceptance/system-interactions.md). CI da composição e visual/hardware pendentes. Checkout local bloqueado por DNS; nenhum teste local novo executado. Próxima etapa: confirmar CI, validar Playground e corrigir integração visual de pavimento, lombadas e cruzamentos; depois agentes de trânsito/postes e geração urbana.

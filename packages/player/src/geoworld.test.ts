@@ -13,6 +13,16 @@ const project = prepareGeoWorld(source, {
 const json = exportGeoWorldProject(project);
 
 describe("GeoWorld Player ECS session", () => {
+  it("reads pavement conditions for rendering from the same global road state", () => {
+    const session = new GeoWorldSession();
+    session.replaceJSON(json);
+    expect(session.roadConditionAt(0,0)?.wetness).toBe(0);
+    expect(session.roadConditionAt(0,99)).toBeUndefined();
+    session.advanceClimate({rain:1,sun:0,temperatureC:20},60);
+    expect(session.roadConditionAt(0,0)?.wetness).toBe(.5);
+    expect(session.roadConditionAt(-5,0)?.wetness).toBe(.5);
+    expect(session.movementFactorAt(0,0)).toBe(session.roadConditionAt(0,0)?.grip);
+  });
   it("hydrates only one occupied chunk, preserving global road cells and metadata", () => {
     const session = new GeoWorldSession();
     session.replaceJSON(json);
@@ -124,4 +134,20 @@ describe("persistent GeoWorld biomes",()=>{
   expect(region.metrics().charred).toBeGreaterThan(0);expect(region.metrics().fuel).toBeLessThan(old.fuel);expect(Math.abs(session.waterLedger()!.error)).toBeLessThan(1e-6);
   session.clear();expect(session.vegetationRegion()).toBeNull();
  });
+});
+
+it("vehicle road sampling uses authored fixtures, shared water and disaster movement without blocking pedestrians",()=>{
+ const fixtures=[{id:"hole",x:0,y:0,kind:"pothole",axis:"x",lengthMeters:2,heightMeters:.1,provenance:"manual"}] as const;
+ const p=prepareGeoWorld(source,{...project.project.options,fixtures});
+ const s=new GeoWorldSession();s.replaceJSON(exportGeoWorldProject(p));
+ const dry=s.vehicleRoadAt(0,0,"x",0,20)!;
+ expect(dry.elevationOffsetMeters).toBeCloseTo(-.1);
+ expect(s.vehicleRoadAt(0,0,"x",0,40)!.verticalAcceleration).toBeCloseTo(dry.verticalAcceleration*4);
+ expect(s.vehicleRoadAt(0,0,"y")!.elevationOffsetMeters).toBe(0);
+ expect(s.movementFactorAt(0,0)).toBe(1);
+ const config={version:1,preset:"urban",width:4,height:4,cellMeters:10,flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:16},()=>({elevation:0,depth:.5,infiltration:0,drain:0,boundary:"none",level:0}))};
+ s.attachWater(config,0,0);expect(s.vehicleRoadAt(0,0,"x")!.movementFactor).toBeLessThan(dry.movementFactor);
+ s.enableDisasters();expect(s.vehicleRoadAt(0,0,"x")!.blocked).toBe(true);
+ const old=s.info()!.selected;s.selectChunk(0);expect(s.roadFixturesAt(0,0)).toEqual(fixtures);s.selectChunk(old);
+ expect(s.vehicleRoadAt(0,0,"x")!.blocked).toBe(true);
 });

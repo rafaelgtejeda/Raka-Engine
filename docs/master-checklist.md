@@ -8,6 +8,8 @@ Legenda: H homologado; I implementação reportada, homologação pendente; A pa
 
 Cada item exige escopo, código/API, testes aplicáveis, integração, documentação, evidência vinculada ao commit e validação em ambiente de referência quando aplicável. Registrar limitações, FPS, memória, segurança, acessibilidade, persistência e determinismo conforme o módulo. CI verde não basta. Usar 1/10 personagens como cenários iniciais; 100 personagens é backlog não bloqueante. Pacotes opcionais não são dependências obrigatórias do núcleo. Manter IDs estáveis e não apagar requisitos; atualizar status e evidências em cada entrega.
 
+Aplicar a [política obrigatória](../AGENTS.md), o [gate profissional](acceptance/professional-quality.md) e a [matriz de integração](acceptance/system-interactions.md). Manter exclusivamente 2D/2.5D; altura Z e cálculos físicos não exigem renderização 3D.
+
 Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1.0-acceptance.md), [qualificação](acceptance/raka-1.0-integrated-qualification.md), [água](acceptance/water-system.md), [tempestades](acceptance/storm-system.md).
 
 ## CORE
@@ -45,6 +47,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GFX-012 | Atmosfera | Alta (P0) | F | — |
 | GFX-013 | GPU | Alta (P0) | A | — |
 | GFX-014 | Multidões (backlog, não bloqueia 1.0) | Média (P2) | A | — |
+| GFX-016 | Materiais com iluminação fisicamente inspirada em 2D/2.5D | Alta (P0) | A | Parâmetros de pavimento; shader, mapas e validação pendentes |
+| GFX-017 | Regressão visual e orçamento de frame | Alta (P0) | P | [Gate](acceptance/professional-quality.md) |
 
 ## GEO
 
@@ -60,9 +64,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GEO-008 | Cidade real | Média (P1) | P | — |
 | GEO-009 | Terreno | Média (P1) | A | — |
 | GEO-010 | Elevação | Média (P1) | A | — |
-| GEO-011 | Rampas | Média (P1) | P | — |
+| GEO-011 | Rampas | Média (P1) | A | Grafo autorado e interpolação; integração ECS/colisão e visual 2.5D pendentes; [níveis](design/road-multilevel.md) |
 | GEO-012 | Escadas | Média (P1) | P | — |
-| GEO-013 | Pontes | Média (P1) | P | — |
+| GEO-013 | Pontes, viadutos e túneis | Média (P1) | A | Topologia por nível, vão e água/clima; drenagem, estruturas e visual 2.5D pendentes; [níveis](design/road-multilevel.md) |
 | GEO-014 | Vegetação procedural | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | GEO-015 | Interação com vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 
@@ -70,18 +74,64 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| ROAD-001 | Road System | Média (P1) | A | — |
+| ROAD-001 | Road System | Média (P1) | A | Infraestrutura autorada e consultas; faixas e visual final pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-002 | Geração de ruas | Média (P1) | I | — |
 | ROAD-003 | Perfis | Média (P1) | I | — |
-| ROAD-004 | Materiais | Média (P1) | A | — |
+| ROAD-004 | Materiais | Média (P1) | A | Albedo climático, parâmetros de material e recorte de pintura; atlas, shader 2.5D e visual pendentes |
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
-| ROAD-008 | Postes | Média (P1) | P | — |
-| ROAD-009 | Buracos | Média (P1) | P | — |
-| ROAD-010 | Lombadas | Média (P1) | P | — |
-| ROAD-011 | Trânsito | Média (P1) | P | — |
-| ROAD-012 | Pedestres | Média (P1) | P | — |
+| ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | P | [Catálogo e implantação](design/brazilian-street-lighting.md); implementação pendente |
+| ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático parcial; suspensão, retenção hidráulica e visual pendentes |
+| ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático parcial; suspensão, colisão e visual pendentes |
+| ROAD-011 | Trânsito | Média (P1) | A | Semáforos e sinalização autorada; agentes, frenagem e regras pendentes |
+| ROAD-012 | Pedestres | Média (P1) | A | Travessias autoradas; agentes, ocupação e fase pedonal pendentes |
+
+## URBAN
+
+| ID | Requisito | Prioridade | Estado | Evidência de homologação |
+|---|---|---|---|---|
+| URBAN-001 | Geração inteligente de casas, prédios, bairros e comunidades | Média (P1) | P | [Design urbano](design/urban-system.md) |
+| URBAN-002 | Lotes, zoneamento, acessos, relevo e tipologias | Média (P1) | P | — |
+| URBAN-003 | Fachadas, telhados, interiores opcionais e sprites 2D/2.5D | Média (P1) | P | — |
+| URBAN-004 | Calçadas, vielas, escadas, redes de energia/água e serviços | Média (P1) | P | — |
+| URBAN-005 | Ocupação, economia, navegação, danos e recuperação | Média (P1) | P | — |
+| URBAN-006 | Studio, chunks, playground e qualidade visual | Média (P1) | P | — |
+
+## VEH
+
+| ID | Requisito | Prioridade | Estado | Evidência de homologação |
+|---|---|---|---|---|
+| VEH-001 | Classes de veículos: carros, motos, ônibus, caminhões, bicicletas, emergência | Média (P1) | P | [Política](../AGENTS.md) |
+| VEH-002 | Tração, massa, freios, direção, suspensão, colisão e danos | Média (P1) | P | — |
+| VEH-003 | Sprites 2D/2.5D, luzes, animação e áudio | Média (P1) | P | — |
+| VEH-004 | Topologia de faixas, rotas, cruzamentos e rotatórias | Média (P1) | P | — |
+| VEH-005 | Regras brasileiras: sinais, preferência, travessias e limites | Média (P1) | P | — |
+| VEH-006 | Filas, ultrapassagem, estacionamento e transporte público | Média (P1) | P | — |
+| VEH-007 | Clima, água, buracos, lombadas, níveis, desastres | Média (P1) | P | — |
+| VEH-008 | IA, demanda urbana, emergência, LOD, playground e testes | Média (P1) | P | — |
+
+## PEOPLE
+
+| ID | Requisito | Prioridade | Estado | Evidência de homologação |
+|---|---|---|---|---|
+| PEOPLE-001 | Identidade, aparência, idades, sprites e animação 2D/2.5D | Média (P1) | P | [Roadmap](roadmap.md) |
+| PEOPLE-002 | Necessidades, emoções, saúde, comportamento e IA | Média (P1) | P | — |
+| PEOPLE-003 | Rotinas, profissões, família, relações e comunicação | Média (P1) | P | — |
+| PEOPLE-004 | Economia, ocupação, demografia e população | Média (P1) | P | — |
+| PEOPLE-005 | Navegação, colisão, trânsito, clima, água, desastres e animais | Média (P1) | P | — |
+| PEOPLE-006 | LOD, acessibilidade, persistência, playground e testes | Média (P1) | P | — |
+
+## ANIMAL
+
+| ID | Requisito | Prioridade | Estado | Evidência de homologação |
+|---|---|---|---|---|
+| ANIMAL-001 | Catálogo doméstico, rural, silvestre, aquático, aves, insetos e répteis | Média (P1) | P | [Roadmap](roadmap.md) |
+| ANIMAL-002 | Sprites, animações, áudio e física 2D/2.5D | Média (P1) | P | — |
+| ANIMAL-003 | IA, necessidades, saúde, reprodução e ciclo de vida | Média (P1) | P | — |
+| ANIMAL-004 | Cadeia alimentar, migração, domesticação e criação | Média (P1) | P | — |
+| ANIMAL-005 | Integração biomas, pessoas, água, clima, desastres, trânsito e economia | Média (P1) | P | — |
+| ANIMAL-006 | LOD, persistência, playground e testes | Média (P1) | P | — |
 
 ## WEATHER
 
@@ -101,7 +151,6 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | WEATHER-012 | Neve | Média (P1) | U | — |
 | WEATHER-013 | Granizo | Média (P1) | U | — |
 | WEATHER-014 | Estações | Média (P1) | U | — |
-
 | WEATHER-015 | Rain Screen FX: gotas na lente/tela, refração, escoamento, secagem, abrigo, flashes e qualidade configurável | Média (P1) | P | — |
 
 ## WATER
@@ -275,7 +324,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | QA-010 | 30 FPS em cenários de referência | Alta (P0) | P | — |
 | QA-011 | Homologação 1.0 | Alta (P0) | P | — |
 
-Total inicial: 188 requisitos. Total atualizado: 189 requisitos.
+Total inicial: 188 requisitos. Total atualizado: 217 requisitos. Nenhum H. Os estados parciais desta proposta referem-se ao código selecionado do PR #11; dependem da CI desta nova branch e não foram homologados.
 
 ## Disaster System — primeira integração implementada
 
