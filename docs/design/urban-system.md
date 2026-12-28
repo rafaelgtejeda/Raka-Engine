@@ -12,3 +12,5 @@ Requisito solicitado: geração inteligente de casas, prédios, bairros, condom�
 
 ## Critérios de aceitação
 Geração consistente por seed, sem sobreposição ou acessos impossíveis, variação urbana, integração com terreno/vias/água, continuidade de chunks, navegação e colisões, cenários de clima e desastres, testes de regressão/visuais e playground próprio. Planejado, não implementado nesta entrega.
+
+A iluminação pública deve usar o [catálogo brasileiro e regras de implantação](brazilian-street-lighting.md), a base [3D](graphics-3d.md) e o [gate de qualidade](../acceptance/professional-quality.md).

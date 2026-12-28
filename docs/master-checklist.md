@@ -6,7 +6,7 @@ Legenda: H homologado; I implementação reportada, homologação pendente; A pa
 
 ## Critérios de fechamento
 
-Cada item exige escopo, código/API, testes aplicáveis, integração, documentação, evidência vinculada ao commit e validação em ambiente de referência quando aplicável. Registrar limitações, FPS, memória, segurança, acessibilidade, persistência e determinismo conforme o módulo. CI verde não basta. Usar 1/10 personagens como cenários iniciais; 100 personagens é backlog não bloqueante. Pacotes opcionais não são dependências obrigatórias do núcleo. Manter IDs estáveis e não apagar requisitos; atualizar status e evidências em cada entrega.
+Cada item exige escopo, código/API, testes aplicáveis, integração, documentação, evidência vinculada ao commit e validação em ambiente de referência quando aplicável. Registrar limitações, FPS, memória, segurança, acessibilidade, persistência e determinismo conforme o módulo. CI verde não basta. Aplicar também o [gate de qualidade profissional](acceptance/professional-quality.md) e registrar aprovação do responsável. Usar 1/10 personagens como cenários iniciais; 100 personagens é backlog não bloqueante. Pacotes opcionais não são dependências obrigatórias do núcleo. Manter IDs estáveis e não apagar requisitos; atualizar status e evidências em cada entrega.
 
 Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1.0-acceptance.md), [qualificação](acceptance/raka-1.0-integrated-qualification.md), [água](acceptance/water-system.md), [tempestades](acceptance/storm-system.md).
 
@@ -45,6 +45,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GFX-012 | Atmosfera | Alta (P0) | F | — |
 | GFX-013 | GPU | Alta (P0) | A | — |
 | GFX-014 | Multidões (backlog, não bloqueia 1.0) | Média (P2) | A | — |
+| GFX-015 | Renderização 3D real, WebGL2/WebGPU | Alta (P0) | F | Contratos e primeira fatia WebGL2; GPU browser, WebGPU, integração e homologação pendentes; [design](design/graphics-3d.md) |
+| GFX-016 | Materiais PBR e iluminação física | Alta (P0) | F | Fatores lineares e iluminação direta; mapas, IBL e sombras pendentes |
+| GFX-017 | Regressão visual e orçamento de frame | Alta (P0) | P | [Gate](acceptance/professional-quality.md), baselines e dispositivos pendentes |
 
 ## GEO
 
@@ -77,7 +80,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
-| ROAD-008 | Postes | Média (P1) | P | — |
+| ROAD-008 | Postes e iluminação pública brasileira | Alta (P0) | P | [Catálogo, implantação e integração](design/brazilian-street-lighting.md); implementação pendente |
 | ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático parcial; terreno hidráulico, suspensão e visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático parcial; suspensão, colisão e visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-011 | Trânsito | Média (P1) | A | Semáforos, placas PARE, preferência e limite; agentes e frenagem pendentes; [aceitação](acceptance/road-infrastructure.md) |
