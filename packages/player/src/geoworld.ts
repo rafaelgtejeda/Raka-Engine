@@ -149,6 +149,13 @@ export class GeoWorldSession {
     return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined)*(this.vegetation?.movementFactor(x-this.vegetation.originX,y-this.vegetation.originY)??1);
   }
 
+  /** Local material condition includes the same hydraulic depth used by movement. */
+  roadConditionAt(x:number,y:number): RoadCondition|undefined {
+    const network=this.prepared?.network, road=network?.cellAt(x,y);
+    const condition=road&&network?.condition(road.roadId);
+    return condition&&surfaceRoadCondition(condition,this.waterAt(x,y));
+  }
+
   roadFixturesAt(x:number,y:number): readonly RoadFixture[] {
     return this.prepared?.network.infrastructure.at(x,y)??[];
   }

@@ -62,7 +62,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GEO-010 | Elevação | Média (P1) | A | — |
 | GEO-011 | Rampas | Média (P1) | P | — |
 | GEO-012 | Escadas | Média (P1) | P | — |
-| GEO-013 | Pontes | Média (P1) | P | — |
+| GEO-013 | Pontes, viadutos e túneis | Média (P1) | P | Conectividade por nível, colisões e integração hidráulica pendentes; [materiais](design/road-surface-materials.md) |
 | GEO-014 | Vegetação procedural | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | GEO-015 | Interação com vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 
@@ -73,7 +73,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-001 | Road System | Média (P1) | A | Infraestrutura autorada e consulta integrada; geometria de faixas pendente; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-002 | Geração de ruas | Média (P1) | I | — |
 | ROAD-003 | Perfis | Média (P1) | I | — |
-| ROAD-004 | Materiais | Média (P1) | A | Remendos/trincas parametrizados; atlas, decals e textura final pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-004 | Materiais | Média (P1) | A | Parâmetros de material, albedo climático e recorte de pintura; atlas PBR GPU, decals e validação visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |

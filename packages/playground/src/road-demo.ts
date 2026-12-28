@@ -1,4 +1,5 @@
 import { RoadNetwork, type RoadCell, type RoadCondition, type RoadSurface, type RoadWeather } from "@raka/world";
+import { asphaltMaterial } from "../../world/src/asphalt-material";
 import type { WeatherSettings } from "../../graphics/src/weather-fx";
 
 // Synthetic geography, deliberately not a real-world road survey.
@@ -31,8 +32,9 @@ export function blendRoadClimate(from: RoadWeather, to: RoadWeather, progress: n
 const colors: Record<RoadSurface, number> = {
   asphalt: 0x646972, cobblestone: 0x928b80, gravel: 0x988b76, dirt: 0xa98654, concrete: 0xb2afa5
 };
-/** Diagnostic tint only: actual decals, reflections and traction are future work. */
+/** Base color from shared pavement material; renderer lighting remains simplified. */
 export function roadColor(cell: RoadCell, condition: RoadCondition): number {
+  if (cell.surface === "asphalt") return asphaltMaterial(cell.wear, condition).albedo;
   const base = colors[cell.surface];
   const wear = 1 - cell.wear * .08 - Math.min(cell.defects.length, 3) * .04;
   const water = 1 - condition.wetness * .43;

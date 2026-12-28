@@ -13,6 +13,16 @@ const project = prepareGeoWorld(source, {
 const json = exportGeoWorldProject(project);
 
 describe("GeoWorld Player ECS session", () => {
+  it("reads pavement conditions for rendering from the same global road state", () => {
+    const session = new GeoWorldSession();
+    session.replaceJSON(json);
+    expect(session.roadConditionAt(0,0)?.wetness).toBe(0);
+    expect(session.roadConditionAt(0,99)).toBeUndefined();
+    session.advanceClimate({rain:1,sun:0,temperatureC:20},60);
+    expect(session.roadConditionAt(0,0)?.wetness).toBe(.5);
+    expect(session.roadConditionAt(-5,0)?.wetness).toBe(.5);
+    expect(session.movementFactorAt(0,0)).toBe(session.roadConditionAt(0,0)?.grip);
+  });
   it("hydrates only one occupied chunk, preserving global road cells and metadata", () => {
     const session = new GeoWorldSession();
     session.replaceJSON(json);

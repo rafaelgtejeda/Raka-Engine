@@ -12,3 +12,5 @@ export * from "./road-chunks";
 export * from "./geo-project";
 
 export * from "./road-infrastructure";
+
+export * from "./asphalt-material";
