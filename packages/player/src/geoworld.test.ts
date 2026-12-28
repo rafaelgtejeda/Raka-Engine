@@ -151,3 +151,12 @@ it("vehicle road sampling uses authored fixtures, shared water and disaster move
  const old=s.info()!.selected;s.selectChunk(0);expect(s.roadFixturesAt(0,0)).toEqual(fixtures);s.selectChunk(old);
  expect(s.vehicleRoadAt(0,0,"x")!.blocked).toBe(true);
 });
+
+it("queries raster connectivity across active chunk changes without altering topology",()=>{
+ const s=new GeoWorldSession();s.replaceJSON(json);
+ const links=s.roadConnectionsAt(0,0);expect(links).toBeDefined();
+ expect(links!.west||links!.east||links!.north||links!.south).toBe(true);
+ s.selectChunk(0);expect(s.roadConnectionsAt(0,0)).toEqual(links);
+ expect(s.roadConnectionsAt(99999,99999)).toBeUndefined();
+ s.clear();expect(s.roadConnectionsAt(0,0)).toBeUndefined();
+});

@@ -77,15 +77,15 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-001 | Road System | Média (P1) | A | Infraestrutura autorada e consultas; faixas e visual final pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-002 | Geração de ruas | Média (P1) | I | — |
 | ROAD-003 | Perfis | Média (P1) | I | — |
-| ROAD-004 | Materiais | Média (P1) | A | Albedo climático, parâmetros de material e recorte de pintura; atlas, shader 2.5D e visual pendentes |
+| ROAD-004 | Materiais | Média (P1) | A | Albedo climático, detalhes projetados localizados e centro de cruzamento sem pintura; atlas, shader e validação visual pendentes |
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
 | ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | P | [Catálogo e implantação](design/brazilian-street-lighting.md); implementação pendente |
-| ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático parcial; suspensão, retenção hidráulica e visual pendentes |
-| ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático parcial; suspensão, colisão e visual pendentes |
+| ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático e marca de superfície parcial; suspensão, retenção hidráulica e validação visual pendentes |
+| ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático e bandas projetadas de acordo com comprimento; suspensão, colisão e validação visual pendentes |
 | ROAD-011 | Trânsito | Média (P1) | A | Semáforos e sinalização autorada; agentes, frenagem e regras pendentes |
-| ROAD-012 | Pedestres | Média (P1) | A | Travessias autoradas; agentes, ocupação e fase pedonal pendentes |
+| ROAD-012 | Pedestres | Média (P1) | A | Travessias autoradas e marcação de pista reta; agentes, ocupação, fase pedonal e visual pendentes |
 
 ## URBAN
 

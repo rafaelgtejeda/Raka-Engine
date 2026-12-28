@@ -3,7 +3,7 @@ import { Runtime } from "../../runtime/src/index";
 import {
   openGeoWorldProject, type GeoWorldPrepared, type GeoPoint, type RoadCell,
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
-  type RoadAxis, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
+  type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
 } from "../../world/src/index";
 
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
@@ -175,6 +175,9 @@ export class GeoWorldSession {
     const movementFactor=blockedByHeight?0:surfaceMovementFactor(localWater,sample.condition);
     return {...sample,condition:surfaceRoadCondition(sample.condition,localWater),waterDepth:depth,movementFactor,blocked:blockedByHeight||movementFactor===0};
   }
+
+  /** Global raster connections, including neighbours outside the active chunk. */
+  roadConnectionsAt(x:number,y:number):RoadConnections|undefined {return this.prepared?.network.connectionsAt(x,y);}
 
   roadFixturesAt(x:number,y:number): readonly RoadFixture[] {
     return this.prepared?.network.infrastructure.at(x,y)??[];

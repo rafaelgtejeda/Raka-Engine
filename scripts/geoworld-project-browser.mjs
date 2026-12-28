@@ -154,12 +154,14 @@ try {
   }
   const roadStatus=page.locator("#geo-road-status");
   assert.equal(await roadStatus.getAttribute("data-signal-x"),"green");
+  assert.ok(Number(await roadStatus.getAttribute("data-surface-details"))>0);
+  assert.equal(await roadStatus.getAttribute("data-junction-paint"),"0");
   for(let i=0;i<15;i++)await page.getByRole("button",{name:"Avançar sinalização (+1 s)"}).click();
   assert.equal(await roadStatus.getAttribute("data-signal-x"),"amber");
   await previous.click();await following.click();
   assert.equal(await roadStatus.getAttribute("data-signal-x"),"amber");
   await page.screenshot({path:"geoworld-project-roads.png",fullPage:true});
-  evidence.cases.push({name:"road-fixtures-studio-player-chunk-clock",fixtures:9,signal:"amber"});
+  evidence.cases.push({name:"road-fixtures-studio-player-chunk-clock",fixtures:9,signal:"amber",surfaceDetails:Number(await roadStatus.getAttribute("data-surface-details")),junctionCenterlines:0});
   assert.deepEqual(evidence.errors, []);
 } finally {
   writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));

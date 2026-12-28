@@ -7,7 +7,9 @@ import {type Material} from "./material";
 import {type Light} from "@raka/lighting";
 import type {Segment} from "@raka/shadows";
 export interface TileWaterStyle {color:number;alpha:number;glint:number;foam:number;wave:number;lift:number}
-export interface Tile {water?:TileWaterStyle;skeletal?:{bones:readonly Bone2D[];attachments:readonly SpriteAttachment2D[]};x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
+/** Bounded artwork in normalized tile coordinates (u/v in 0..1); projected on the ground before water. */
+export interface SurfaceDecal { readonly points:readonly {readonly u:number;readonly v:number}[]; readonly color:number; readonly alpha:number }
+export interface Tile {surfaceDetails?:readonly SurfaceDecal[];water?:TileWaterStyle;skeletal?:{bones:readonly Bone2D[];attachments:readonly SpriteAttachment2D[]};x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
 export interface VisualParticle {x:number;y:number;z:number;radius:number;color:number;alpha:number}
 export interface ColorGrade {saturation:number;brightness:number}
 export interface SkyLightning {points:readonly {x:number;y:number}[];alpha:number}

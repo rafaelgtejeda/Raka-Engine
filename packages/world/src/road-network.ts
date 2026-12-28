@@ -8,6 +8,8 @@ export interface RoadDefinition extends GeoRoad {
   surface: RoadSurface;
   wear: number;
 }
+/** Visual connectivity of the raster only; does not establish lane right-of-way. */
+export interface RoadConnections { readonly west:boolean; readonly east:boolean; readonly north:boolean; readonly south:boolean }
 export interface RoadCell {
   readonly x: number;
   readonly y: number;
@@ -118,6 +120,10 @@ export class RoadNetwork {
   }
 
   cellAt(x: number, y: number): RoadCell | undefined { return this.cells.get(key(x, y)); }
+  connectionsAt(x:number,y:number):RoadConnections|undefined {
+    if(!this.cellAt(x,y))return;
+    return {west:!!this.cellAt(x-1,y),east:!!this.cellAt(x+1,y),north:!!this.cellAt(x,y-1),south:!!this.cellAt(x,y+1)};
+  }
   roadCells(): readonly RoadCell[] { return [...this.cells.values()]; }
   roadProfile(id: string): RoadProfile | undefined {
     const profile = this.profiles.get(id);
