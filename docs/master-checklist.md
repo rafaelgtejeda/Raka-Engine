@@ -6,7 +6,7 @@ Legenda: H homologado; I implementação reportada, homologação pendente; A pa
 
 ## Critérios de fechamento
 
-Cada item exige escopo, código/API, testes aplicáveis, integração, documentação, evidência vinculada ao commit e validação em ambiente de referência quando aplicável. Registrar limitações, FPS, memória, segurança, acessibilidade, persistência e determinismo conforme o módulo. CI verde não basta. Usar 1/10 personagens como cenários iniciais; 100 personagens é backlog não bloqueante. Pacotes opcionais não são dependências obrigatórias do núcleo. Manter IDs estáveis e não apagar requisitos; atualizar status e evidências em cada entrega.
+Cada item exige escopo, código/API, testes aplicáveis, integração, documentação, evidência vinculada ao commit e validação em ambiente de referência quando aplicável. Registrar limitações, FPS, memória, segurança, acessibilidade, persistência e determinismo conforme o módulo. CI verde não basta. Aplicar também o [gate de qualidade profissional](acceptance/professional-quality.md) e registrar aprovação do responsável. Usar 1/10 personagens como cenários iniciais; 100 personagens é backlog não bloqueante. Pacotes opcionais não são dependências obrigatórias do núcleo. Manter IDs estáveis e não apagar requisitos; atualizar status e evidências em cada entrega.
 
 Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1.0-acceptance.md), [qualificação](acceptance/raka-1.0-integrated-qualification.md), [água](acceptance/water-system.md), [tempestades](acceptance/storm-system.md).
 
@@ -45,6 +45,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GFX-012 | Atmosfera | Alta (P0) | F | — |
 | GFX-013 | GPU | Alta (P0) | A | — |
 | GFX-014 | Multidões (backlog, não bloqueia 1.0) | Média (P2) | A | — |
+| GFX-015 | Renderização 3D real, WebGL2/WebGPU | Alta (P0) | F | Contratos e primeira fatia WebGL2; GPU browser, WebGPU, integração e homologação pendentes; [design](design/graphics-3d.md) |
+| GFX-016 | Materiais PBR e iluminação física | Alta (P0) | F | Fatores lineares e iluminação direta; mapas, IBL e sombras pendentes |
+| GFX-017 | Regressão visual e orçamento de frame | Alta (P0) | P | [Gate](acceptance/professional-quality.md), baselines e dispositivos pendentes |
 
 ## GEO
 
@@ -60,9 +63,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GEO-008 | Cidade real | Média (P1) | P | — |
 | GEO-009 | Terreno | Média (P1) | A | — |
 | GEO-010 | Elevação | Média (P1) | A | — |
-| GEO-011 | Rampas | Média (P1) | P | — |
+| GEO-011 | Rampas | Alta (P0) | A | Interpolação e grade em grafo autorado; malha, colisores e homologação pendentes; [níveis](design/road-multilevel.md) |
 | GEO-012 | Escadas | Média (P1) | P | — |
-| GEO-013 | Pontes | Média (P1) | P | — |
+| GEO-013 | Pontes, viadutos e túneis | Alta (P0) | A | Grafo XYZ, vão e clima/água na consulta; ECS, malhas, drenagem e homologação pendentes; [níveis](design/road-multilevel.md) |
 | GEO-014 | Vegetação procedural | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | GEO-015 | Interação com vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 
@@ -70,18 +73,18 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| ROAD-001 | Road System | Média (P1) | A | — |
+| ROAD-001 | Road System | Média (P1) | A | Infraestrutura autorada e consulta integrada; geometria de faixas pendente; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-002 | Geração de ruas | Média (P1) | I | — |
 | ROAD-003 | Perfis | Média (P1) | I | — |
-| ROAD-004 | Materiais | Média (P1) | A | — |
+| ROAD-004 | Materiais | Média (P1) | A | Parâmetros de material, albedo climático e recorte de pintura; atlas PBR GPU, decals e validação visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
-| ROAD-008 | Postes | Média (P1) | P | — |
-| ROAD-009 | Buracos | Média (P1) | P | — |
-| ROAD-010 | Lombadas | Média (P1) | P | — |
-| ROAD-011 | Trânsito | Média (P1) | P | — |
-| ROAD-012 | Pedestres | Média (P1) | P | — |
+| ROAD-008 | Postes e iluminação pública brasileira | Alta (P0) | P | [Catálogo, implantação e integração](design/brazilian-street-lighting.md); implementação pendente |
+| ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático parcial; terreno hidráulico, suspensão e visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático parcial; suspensão, colisão e visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-011 | Trânsito | Média (P1) | A | Semáforos, placas PARE, preferência e limite; agentes e frenagem pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-012 | Pedestres | Média (P1) | A | Faixa autorada; ocupação, fase pedonal e navegação urbana pendentes; [aceitação](acceptance/road-infrastructure.md) |
 
 ## WEATHER
 
@@ -159,6 +162,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GAME-002 | Crafting | Média (P1) | F | — |
 | GAME-003 | Economia | Média (P1) | F | — |
 | GAME-004 | Construção | Média (P1) | F | — |
+| URBAN-001 | Geração inteligente de casas, prédios, bairros e comunidades | Alta (P0) | P | [Especificação inicial](design/urban-system.md); integração viária, terrenos, utilidades, clima e desastres pendente |
 | GAME-005 | Quests | Média (P1) | F | — |
 | GAME-006 | Diálogo | Média (P1) | F | — |
 | GAME-007 | Relacionamentos | Média (P1) | F | — |

@@ -1,3 +1,5 @@
+import { LevelRoadNetwork } from "./road-levels";
+import { RoadInfrastructure } from "./road-infrastructure";
 import { importGeoRoads, type GeoPoint, type GeoRoad } from "./geoworld";
 import { generateRoadProfile, type RoadDefectKind, type RoadProfile, type RoadSurface } from "./roads";
 import { updateRoadCondition, type RoadCondition, type RoadWeather } from "./road-weather";
@@ -31,17 +33,20 @@ function dryCondition(surface: RoadSurface): RoadCondition {
  * This is a grid foundation, not a lane-level traffic or terrain model.
  */
 export class RoadNetwork {
+  readonly infrastructure: RoadInfrastructure;
+  readonly levels: LevelRoadNetwork;
   private readonly cells = new Map<string, RoadCell>();
   private readonly profiles = new Map<string, RoadProfile>();
   private readonly conditions = new Map<string, RoadCondition>();
 
-  constructor(definitions: readonly RoadDefinition[], origin: GeoPoint, readonly metersPerTile: number, seed: number) {
+  constructor(definitions: readonly RoadDefinition[], origin: GeoPoint, readonly metersPerTile: number, seed: number, fixtures: unknown = [], levels: unknown = undefined) {
     if (!Number.isFinite(metersPerTile) || metersPerTile <= 0 || !Number.isSafeInteger(seed)) {
       throw new RangeError("Invalid road network configuration");
     }
     if (definitions.length > MAX_WORK || definitions.reduce((sum, road) => sum + road.points.length, 0) > MAX_WORK) {
       throw new RangeError("Road network exceeds geometry budget");
     }
+    this.levels = new LevelRoadNetwork(levels);
     const imported = importGeoRoads(definitions, origin);
     const byId = new Map(definitions.map(road => [road.id, road]));
     const cellPoint = (point: Point): Point => {
@@ -109,6 +114,7 @@ export class RoadNetwork {
         }
       }
     }
+    this.infrastructure = new RoadInfrastructure(fixtures, metersPerTile, (x,y)=>this.cells.has(key(x,y)));
   }
 
   cellAt(x: number, y: number): RoadCell | undefined { return this.cells.get(key(x, y)); }
@@ -127,6 +133,8 @@ export class RoadNetwork {
       throw new RangeError("Invalid road weather step");
     }
     if (seconds === 0) return;
+    this.infrastructure.step(seconds);
+    this.levels.step(weather,seconds);
     for (const [id, profile] of this.profiles) {
       this.conditions.set(id, updateRoadCondition(profile.surface, this.conditions.get(id)!, weather, seconds));
     }

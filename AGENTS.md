@@ -1,0 +1,11 @@
+# RAKA Engine — regras permanentes de engenharia
+- Priorize qualidade visual, física, integração e desempenho sobre quantidade de recursos. Não apresente uma demonstração simplificada como produto final.
+- Use o núcleo real como fonte de geometria, estado e simulação. Playground não deve duplicar regras ou ocultar falhas. Identifique quaisquer dados sintéticos ou controles diagnósticos.
+- Preserve compatibilidade dos contratos existentes ou documente migração explicitamente. Não remova sistemas fora do escopo.
+- Para cada entrega: leia o checklist e a arquitetura, especifique critérios, implemente, teste, documente e vincule evidências ao commit. Atualize os estados sem apagar IDs.
+- Para gráficos: geometria 3D coerente, materiais fisicamente definidos, escalas consistentes, sem sobreposições, objetos flutuando ou emendas visíveis indevidas. Compare com referências de arquitetura e infraestrutura reais sem apresentar referências como resultados.
+- Para sistemas urbanos: integrar vias, terreno, água, clima, energia, vegetação, física e desastres por contratos autoritativos. Postes de iluminação brasileiros fazem parte do escopo; nunca implantar sobre pista, construção ou acesso.
+- Execute typecheck, testes relevantes e integração. Gráficos exigem inspeção visual, regressão de imagens, métricas de frame time/FPS, CPU/GPU/memória e dispositivos-alvo quando aplicáveis. Registre limitações e ambiente efetivamente testado.
+- CI verde não significa homologação. Só use estado H após critérios e evidências completas e aprovação do responsável. Não declare aprovação de algo não realizado.
+- A base 2D/2.5D é preservada enquanto se constrói a base 3D testável; WebGL2 e WebGPU são backends distintos. Não rotule Canvas 2D como PBR ou 3D real.
+- Consulte [Gate de qualidade](docs/acceptance/professional-quality.md), [auditoria gráfica](docs/design/graphics-3d.md), [iluminação pública](docs/design/brazilian-street-lighting.md) e [checklist](docs/master-checklist.md).

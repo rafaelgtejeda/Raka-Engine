@@ -5,3 +5,8 @@ export interface Renderer { render(items: readonly RenderItem[]): void; dispose(
 export function depthSort(items: readonly RenderItem[]): RenderItem[] {
   return [...items].sort((a,b)=>a.layer-b.layer || (a.x+a.y)-(b.x+b.y) || a.id-b.id);
 }
+
+export * from "./mesh3d";
+export * from "./pbr3d";
+export * from "./road-mesh3d";
+export * from "./webgl2-3d";
