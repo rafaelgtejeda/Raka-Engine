@@ -60,9 +60,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GEO-008 | Cidade real | Média (P1) | P | — |
 | GEO-009 | Terreno | Média (P1) | A | — |
 | GEO-010 | Elevação | Média (P1) | A | — |
-| GEO-011 | Rampas | Média (P1) | P | — |
+| GEO-011 | Rampas | Alta (P0) | A | Interpolação e grade em grafo autorado; malha, colisores e homologação pendentes; [níveis](design/road-multilevel.md) |
 | GEO-012 | Escadas | Média (P1) | P | — |
-| GEO-013 | Pontes, viadutos e túneis | Média (P1) | P | Conectividade por nível, colisões e integração hidráulica pendentes; [materiais](design/road-surface-materials.md) |
+| GEO-013 | Pontes, viadutos e túneis | Alta (P0) | A | Grafo XYZ, vão e clima/água na consulta; ECS, malhas, drenagem e homologação pendentes; [níveis](design/road-multilevel.md) |
 | GEO-014 | Vegetação procedural | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | GEO-015 | Interação com vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 
@@ -159,6 +159,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GAME-002 | Crafting | Média (P1) | F | — |
 | GAME-003 | Economia | Média (P1) | F | — |
 | GAME-004 | Construção | Média (P1) | F | — |
+| URBAN-001 | Geração inteligente de casas, prédios, bairros e comunidades | Alta (P0) | P | [Especificação inicial](design/urban-system.md); integração viária, terrenos, utilidades, clima e desastres pendente |
 | GAME-005 | Quests | Média (P1) | F | — |
 | GAME-006 | Diálogo | Média (P1) | F | — |
 | GAME-007 | Relacionamentos | Média (P1) | F | — |

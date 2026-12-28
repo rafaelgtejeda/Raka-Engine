@@ -3,7 +3,7 @@ import { Runtime } from "../../runtime/src/index";
 import {
   openGeoWorldProject, type GeoWorldPrepared, type GeoPoint, type RoadCell,
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
-  type RoadAxis, type RoadFixture, type RoadFixtureSample,
+  type RoadAxis, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
 } from "../../world/src/index";
 
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
@@ -19,6 +19,9 @@ export interface VehicleRoadSample extends RoadFixtureSample {
   blocked: boolean;
   /** Kinematic vertical acceleration at the supplied speed; not a suspension solver. */
   verticalAcceleration: number;
+}
+export interface LevelVehicleSample extends LevelRoadSample {
+  readonly waterDepth:number; readonly movementFactor:number; readonly blocked:boolean;
 }
 export interface GeoWorldInfo {
   format: "geojson" | "overpass";
@@ -154,6 +157,23 @@ export class GeoWorldSession {
     const network=this.prepared?.network, road=network?.cellAt(x,y);
     const condition=road&&network?.condition(road.roadId);
     return condition&&surfaceRoadCondition(condition,this.waterAt(x,y));
+  }
+
+  /** Explicit road graph APIs use global metres relative to GeoWorld origin. */
+  levelRoadsAt(x:number,y:number):readonly LevelRoadSample[] {return this.prepared?.network.levels.at(x,y)??[];}
+  levelRoute(from:string,to:string):readonly LevelRoadLeg[]|null {return this.prepared?.network.levels.route(from,to)??null;}
+  levelVehicleAt(id:string,distance:number,vehicleHeight=2):LevelVehicleSample|undefined {
+    if(!Number.isFinite(vehicleHeight)||vehicleHeight<=0||vehicleHeight>20)throw new RangeError("Invalid vehicle height");
+    const network=this.prepared?.network,sample=network?.levels.sample(id,distance);
+    if(!network||!sample)return;
+    const water=this.waterAt(Math.round(sample.x/network.metersPerTile),Math.round(sample.y/network.metersPerTile));
+    // Compare elevations in the same authored datum. Surface water does not
+    // magically enter a tunnel; portal flow is a future hydraulic connection.
+    const depth=sample.kind==="tunnel"||!water||water.depth<=0?0:Math.max(0,Math.min(water.depth,water.elevation+water.depth-sample.z));
+    const localWater=water&&depth>0?{...water,depth}:undefined;
+    const blockedByHeight=vehicleHeight>sample.headroom;
+    const movementFactor=blockedByHeight?0:surfaceMovementFactor(localWater,sample.condition);
+    return {...sample,condition:surfaceRoadCondition(sample.condition,localWater),waterDepth:depth,movementFactor,blocked:blockedByHeight||movementFactor===0};
   }
 
   roadFixturesAt(x:number,y:number): readonly RoadFixture[] {

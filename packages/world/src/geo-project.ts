@@ -1,3 +1,4 @@
+import type { LevelRoadConfig } from "./road-levels";
 import { importRoadDocument, type RoadImportOptions, type RoadImportResult } from "./geo-import";
 import { type GeoPoint } from "./geoworld";
 import type { RoadFixture } from "./road-infrastructure";
@@ -14,6 +15,7 @@ export interface GeoProjectOptions extends RoadImportOptions {
   chunkSize: number;
   seed: number;
   fixtures?: readonly RoadFixture[];
+  levels?: LevelRoadConfig;
 }
 export interface GeoProvenance {
   readonly kind: "synthetic" | "external";
@@ -72,7 +74,7 @@ export function prepareGeoWorld(source: string, options: GeoProjectOptions, prov
   const first = document.roads[0]?.points[0];
   if (!first) throw new Error("No highway centerlines found in the document");
   const origin = point(options.origin ?? first);
-  const network = new RoadNetwork(document.roads, origin, options.metersPerTile, options.seed, options.fixtures === undefined ? [] : options.fixtures);
+  const network = new RoadNetwork(document.roads, origin, options.metersPerTile, options.seed, options.fixtures === undefined ? [] : options.fixtures, options.levels);
   const index = new RoadChunkIndex(network, options.chunkSize);
   const project: GeoWorldProject = Object.freeze({
     format: "raka-geoworld",
@@ -83,6 +85,7 @@ export function prepareGeoWorld(source: string, options: GeoProjectOptions, prov
       metersPerTile: options.metersPerTile, chunkSize: options.chunkSize,
       seed: options.seed, defaultSurface: options.defaultSurface, wear: options.wear,
       ...(options.fixtures !== undefined ? { fixtures: network.infrastructure.fixtures } : {}),
+      ...(options.levels !== undefined ? { levels: network.levels.config } : {}),
     }),
     provenance: declared,
   });
@@ -114,5 +117,6 @@ export function openGeoWorldProject(json: string): GeoWorldPrepared {
     defaultSurface: options.defaultSurface as RoadImportOptions["defaultSurface"],
     wear: options.wear as number,
     ...(options.fixtures !== undefined ? { fixtures: options.fixtures as readonly RoadFixture[] } : {}),
+    ...(options.levels !== undefined ? { levels: options.levels as LevelRoadConfig } : {}),
   }, metadata(envelope.provenance));
 }
