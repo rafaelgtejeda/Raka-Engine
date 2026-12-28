@@ -70,18 +70,18 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| ROAD-001 | Road System | Média (P1) | A | — |
+| ROAD-001 | Road System | Média (P1) | A | Infraestrutura autorada e consulta integrada; geometria de faixas pendente; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-002 | Geração de ruas | Média (P1) | I | — |
 | ROAD-003 | Perfis | Média (P1) | I | — |
-| ROAD-004 | Materiais | Média (P1) | A | — |
+| ROAD-004 | Materiais | Média (P1) | A | Remendos/trincas parametrizados; atlas, decals e textura final pendentes; [aceitação](acceptance/road-infrastructure.md) |
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
 | ROAD-008 | Postes | Média (P1) | P | — |
-| ROAD-009 | Buracos | Média (P1) | P | — |
-| ROAD-010 | Lombadas | Média (P1) | P | — |
-| ROAD-011 | Trânsito | Média (P1) | P | — |
-| ROAD-012 | Pedestres | Média (P1) | P | — |
+| ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático parcial; terreno hidráulico, suspensão e visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático parcial; suspensão, colisão e visual pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-011 | Trânsito | Média (P1) | A | Semáforos, placas PARE, preferência e limite; agentes e frenagem pendentes; [aceitação](acceptance/road-infrastructure.md) |
+| ROAD-012 | Pedestres | Média (P1) | A | Faixa autorada; ocupação, fase pedonal e navegação urbana pendentes; [aceitação](acceptance/road-infrastructure.md) |
 
 ## WEATHER
 

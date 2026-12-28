@@ -10,3 +10,5 @@ export * from "./geo-import";
 export * from "./road-chunks";
 
 export * from "./geo-project";
+
+export * from "./road-infrastructure";

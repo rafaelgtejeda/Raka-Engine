@@ -1,3 +1,4 @@
+import { RoadInfrastructure } from "./road-infrastructure";
 import { importGeoRoads, type GeoPoint, type GeoRoad } from "./geoworld";
 import { generateRoadProfile, type RoadDefectKind, type RoadProfile, type RoadSurface } from "./roads";
 import { updateRoadCondition, type RoadCondition, type RoadWeather } from "./road-weather";
@@ -31,11 +32,12 @@ function dryCondition(surface: RoadSurface): RoadCondition {
  * This is a grid foundation, not a lane-level traffic or terrain model.
  */
 export class RoadNetwork {
+  readonly infrastructure: RoadInfrastructure;
   private readonly cells = new Map<string, RoadCell>();
   private readonly profiles = new Map<string, RoadProfile>();
   private readonly conditions = new Map<string, RoadCondition>();
 
-  constructor(definitions: readonly RoadDefinition[], origin: GeoPoint, readonly metersPerTile: number, seed: number) {
+  constructor(definitions: readonly RoadDefinition[], origin: GeoPoint, readonly metersPerTile: number, seed: number, fixtures: unknown = []) {
     if (!Number.isFinite(metersPerTile) || metersPerTile <= 0 || !Number.isSafeInteger(seed)) {
       throw new RangeError("Invalid road network configuration");
     }
@@ -109,6 +111,7 @@ export class RoadNetwork {
         }
       }
     }
+    this.infrastructure = new RoadInfrastructure(fixtures, metersPerTile, (x,y)=>this.cells.has(key(x,y)));
   }
 
   cellAt(x: number, y: number): RoadCell | undefined { return this.cells.get(key(x, y)); }
@@ -127,6 +130,7 @@ export class RoadNetwork {
       throw new RangeError("Invalid road weather step");
     }
     if (seconds === 0) return;
+    this.infrastructure.step(seconds);
     for (const [id, profile] of this.profiles) {
       this.conditions.set(id, updateRoadCondition(profile.surface, this.conditions.get(id)!, weather, seconds));
     }

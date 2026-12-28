@@ -3,6 +3,7 @@ import { Runtime } from "../../runtime/src/index";
 import {
   openGeoWorldProject, type GeoWorldPrepared, type GeoPoint, type RoadCell,
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
+  type RoadAxis, type RoadFixture, type RoadFixtureSample,
 } from "../../world/src/index";
 
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
@@ -13,6 +14,12 @@ import type { DisasterSpec } from "../../disaster/src/index";
 import { advanceSurfaceClimate, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
 
 export interface ActiveRoadCell extends RoadCell { readonly condition: RoadCondition; readonly water?: WaterCellState }
+export interface VehicleRoadSample extends RoadFixtureSample {
+  movementFactor: number;
+  blocked: boolean;
+  /** Kinematic vertical acceleration at the supplied speed; not a suspension solver. */
+  verticalAcceleration: number;
+}
 export interface GeoWorldInfo {
   format: "geojson" | "overpass";
   origin: GeoPoint;
@@ -140,6 +147,22 @@ export class GeoWorldSession {
     const impact=this.disasterAt(x,y);if(impact)return impact.blocked?0:impact.speedFactor;
     const road=this.prepared?.network.cellAt(x,y);
     return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined)*(this.vegetation?.movementFactor(x-this.vegetation.originX,y-this.vegetation.originY)??1);
+  }
+
+  roadFixturesAt(x:number,y:number): readonly RoadFixture[] {
+    return this.prepared?.network.infrastructure.at(x,y)??[];
+  }
+
+  /** Vehicle-only input: the caller must enforce braking, stop/yield rules and
+   * persistent speed zones. Signals never block pedestrians or evacuation routes. */
+  vehicleRoadAt(x:number,y:number,axis:RoadAxis,offsetMeters=0,speedKmh=0):VehicleRoadSample|undefined {
+    if(!Number.isFinite(speedKmh)||speedKmh<0||speedKmh>200)throw new RangeError("Invalid sample speed");
+    const network=this.prepared?.network;
+    if(!network?.cellAt(x,y))return;
+    const fixture=network.infrastructure.sample(x,y,axis,offsetMeters);
+    const movementFactor=this.movementFactorAt(x,y)*(1-fixture.distress*.2);
+    const blocked=movementFactor===0||fixture.signal==="red"||fixture.signal==="amber";
+    return {...fixture,movementFactor,blocked,verticalAcceleration:fixture.curvature*(speedKmh/3.6)**2};
   }
 
   info(): GeoWorldInfo | null {

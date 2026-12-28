@@ -41,3 +41,9 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - Entrega Média/P1: projeto GeoWorld v1 exportado/reaberto no Studio, hidratação Player/ECS de um chunk, navegação isométrica e condições climáticas globais preservadas entre chunks. [Critérios](acceptance/geoworld-project.md).
 - Validação local: typecheck, 77 arquivos/204 testes (19 novos) e builds aprovados. Workflow de navegador produz evidências independentes.
 - Limites: projeto offline de autoria, não save climático; grade diagnóstica, não malha de terreno; nenhum dado real coletado ou distribuído. Próximos passos: terreno/altimetria, personagem/colisão geográfica, persistência de edição e estado climático, streaming físico e dispositivos reais.
+
+## Continuidade — Road Infrastructure (2026-12-28)
+- Base main `80cea608da92112922c524447bfe9f70fdd2d853` (PR #10): 11 workflows push concluídos com sucesso. Sem PRs/issues abertos no momento da consulta.
+- Infraestrutura autorada de ruas, avenidas/estradas rasterizadas: buracos/lombadas com perfil cinemático, remendos/trincas, placas, faixa de pedestres e semáforos sincronizados no GeoWorld. Autoria JSON no Studio; exportação e prévia diagnóstica no Playground.
+- Validação local: typecheck, 84 arquivos / 249 testes, builds Studio e Playground aprovados. Cenário browser ampliado, não executado localmente por ausência do Chromium.
+- [Critérios e limitações](acceptance/road-infrastructure.md). Próximo passo: concluir evidência browser, depois representação visual viária, dados OSM e controlador de veículos/pedestres; não homologar integralmente apenas por CI verde.

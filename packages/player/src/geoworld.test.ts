@@ -125,3 +125,19 @@ describe("persistent GeoWorld biomes",()=>{
   session.clear();expect(session.vegetationRegion()).toBeNull();
  });
 });
+
+it("vehicle road sampling uses authored fixtures, shared water and disaster movement without blocking pedestrians",()=>{
+ const fixtures=[{id:"hole",x:0,y:0,kind:"pothole",axis:"x",lengthMeters:2,heightMeters:.1,provenance:"manual"}] as const;
+ const p=prepareGeoWorld(source,{...project.project.options,fixtures});
+ const s=new GeoWorldSession();s.replaceJSON(exportGeoWorldProject(p));
+ const dry=s.vehicleRoadAt(0,0,"x",0,20)!;
+ expect(dry.elevationOffsetMeters).toBeCloseTo(-.1);
+ expect(s.vehicleRoadAt(0,0,"x",0,40)!.verticalAcceleration).toBeCloseTo(dry.verticalAcceleration*4);
+ expect(s.vehicleRoadAt(0,0,"y")!.elevationOffsetMeters).toBe(0);
+ expect(s.movementFactorAt(0,0)).toBe(1);
+ const config={version:1,preset:"urban",width:4,height:4,cellMeters:10,flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:16},()=>({elevation:0,depth:.5,infiltration:0,drain:0,boundary:"none",level:0}))};
+ s.attachWater(config,0,0);expect(s.vehicleRoadAt(0,0,"x")!.movementFactor).toBeLessThan(dry.movementFactor);
+ s.enableDisasters();expect(s.vehicleRoadAt(0,0,"x")!.blocked).toBe(true);
+ const old=s.info()!.selected;s.selectChunk(0);expect(s.roadFixturesAt(0,0)).toEqual(fixtures);s.selectChunk(old);
+ expect(s.vehicleRoadAt(0,0,"x")!.blocked).toBe(true);
+});

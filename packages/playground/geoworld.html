@@ -37,6 +37,7 @@
     <div class="controls">
       <button id="geo-rain" type="button" disabled>Chuva (+60 s)</button>
       <button id="geo-sun" type="button" disabled>Sol (+60 s)</button>
+      <button id="geo-road-step" type="button" disabled>Avançar sinalização (+1 s)</button>
     </div>
     <div class="controls">
       <label for="geo-water-file">Configuração de água (origem no chunk selecionado)</label>
@@ -45,6 +46,7 @@
     <output id="geo-water-status" aria-live="polite">Sem região de água. Importe uma grade com a mesma escala do mapa; elevações são fornecidas pelo arquivo.</output>
     <output id="geo-climate">Simulação de pavimento pausada.</output>
     <div id="geo-game" aria-label="Prévia isométrica do chunk"></div>
+    <output id="geo-road-status" aria-live="polite"></output>
     <output id="geo-selection" aria-live="polite">Selecione uma célula de via.</output>
     <details><summary>Biomas e vegetação na região de água</summary>
       <div class="controls"><label for="geo-biome-preset">Bioma</label><select id="geo-biome-preset"></select><button id="geo-biome-generate" disabled>Gerar vegetação</button></div>
