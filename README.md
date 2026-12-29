@@ -52,3 +52,7 @@ All rights reserved. No public license is granted.
 - [RAKA Water](docs/design/water-system.md): praia/oceano, rio, lago e água urbana; hidráulica conservativa leve com rugosidade, laboratório Playground `agua.html`, controles de ondas, material Pixi, pincel Studio e região autoral integrada ao clima GeoWorld. [Aceitação](docs/acceptance/water-system.md).
 - [RAKA Biome](docs/design/biome-system.md): 6 biomas brasileiros + 14 habitats mundiais, 37 arquétipos de vegetação, floração, seca, inundação, vento/queda, combustível e água compartilhados, collision/pathfinding, Studio e laboratório `biomas.html`. [Aceitação](docs/acceptance/biome-system.md).
 - [RAKA Disaster](docs/design/disaster-system.md): 11 modelos de eventos, clima/água/vias compartilhados, dano, colisão, evacuação, recuperação, roteiro Studio e laboratório `desastres.html`. [Aceitação](docs/acceptance/disaster-system.md).
+
+
+- [Drenagem viária](docs/acceptance/road-drainage.md): primeira integração autorada de bueiros com volume contabilizado no mesmo solver de água, chuva, desastres e movimento; controles no GeoWorld Playground, ainda em validação parcial.
+- [Checklist v2 — 113 sistemas](docs/systems-v2-checklist.md): rastreabilidade de escopo, sem substituir o [checklist histórico de requisitos](docs/master-checklist.md).

@@ -104,7 +104,7 @@ export function GeoWorldPanel() {
     ),
     h("details",null,
       h("summary",null,"Infraestrutura viária (buracos, lombadas, placas e semáforos)"),
-      h("p",{style:{fontSize:13}},"JSON opcional. Coordenadas de células globais; dimensões em metros. Use manual, surveyed ou procedural como procedência. Gere a prévia para validar. Inclui faixa de pedestres, remendos, trincas, PARE e preferência."),
+      h("p",{style:{fontSize:13}},"JSON opcional. Coordenadas de células globais; dimensões em metros. Use manual, surveyed ou procedural como procedência. Gere a prévia para validar. Inclui faixa de pedestres, remendos, trincas, PARE e preferência. Bueiro: storm-drain, side negative/positive, capacityLitersPerSecond (0,1–1000), clogging (0–1)."),
       h("label",{style:fieldStyle},"Elementos viários em JSON",h("textarea",{"aria-label":"Elementos viários em JSON",rows:6,value:fixtures,placeholder:'[{"id":"lombada-1","x":4,"y":0,"axis":"x","kind":"speed-bump","heightMeters":0.1,"lengthMeters":3,"provenance":"manual"}]',style:{width:"100%",boxSizing:"border-box",fontFamily:"monospace"},onChange:(e:ChangeEvent<HTMLTextAreaElement>)=>{fileGeneration.current++;setFixtures(e.currentTarget.value);}})),
       h("p",null,"Para o exemplo sintético com origem padrão e escala de 10 m:",h("button",{type:"button",onClick:()=>{fileGeneration.current++;setFixtures(JSON.stringify([
         {id:"lombada",x:4,y:0,axis:"x",kind:"speed-bump",heightMeters:.1,lengthMeters:3,provenance:"manual"},
@@ -116,7 +116,16 @@ export function GeoWorldPanel() {
         {id:"remendo",x:6,y:0,axis:"x",kind:"patch",severity:.5,provenance:"manual"},
         {id:"trinca",x:7,y:0,axis:"x",kind:"crack",severity:.6,provenance:"manual"},
         {id:"preferencia",x:15,y:0,axis:"x",kind:"yield",provenance:"manual"}
-      ],null,2));}},"Inserir exemplo de elementos"))
+      ],null,2));}},"Inserir exemplo de elementos")),
+      h("button",{type:"button",onClick:()=>{
+        try{
+          const current:unknown=fixtures.trim()?JSON.parse(fixtures):[];
+          if(!Array.isArray(current))throw new RangeError("Elementos viários devem ser uma lista.");
+          if(current.some(f=>f?.id==="bueiro-sintetico"))return;
+          fileGeneration.current++;
+          setFixtures(JSON.stringify([...current,{id:"bueiro-sintetico",x:3,y:0,kind:"storm-drain",axis:"x",side:"positive",capacityLitersPerSecond:20,clogging:.25,provenance:"manual"}],null,2));setError("");
+        }catch(e){setError(String(e));}
+      }},"Acrescentar bueiro sintético")
     ),
     h("details",null,h("summary",null,"Postes e iluminação pública"),
       h("p",{style:{fontSize:13}},"Posicione em célula livre adjacente à pista. O autor deve confirmar calçadas e acessos; não é levantamento real."),

@@ -68,3 +68,24 @@ describe("authored road infrastructure",()=>{
   expect(restored.network.roadCells()).toEqual(p.network.roadCells());
  });
 });
+
+describe("storm drain authoring",()=>{
+ const drain:RoadFixture={id:"drain-1",x:2,y:0,kind:"storm-drain",axis:"x",side:"positive",capacityLitersPerSecond:8,clogging:.25,provenance:"manual"};
+ it("indexes drains without changing vehicle rules",()=>{
+  const network=build([...fixtures,drain]);
+  expect(network.infrastructure.stormDrainAt(2,0)).toEqual(drain);
+  expect(network.infrastructure.stormDrainAt(0,0)).toBeUndefined();
+  expect(network.infrastructure.sample(2,0,"x")).toEqual(build().infrastructure.sample(2,0,"x"));
+ });
+ it("rejects duplicates, malformed capacities, clogging, coordinates and sides",()=>{
+  for(const raw of [[drain,{...drain,id:"second",side:"negative"}],[{...drain,capacityLitersPerSecond:Infinity}],[{...drain,clogging:1.1}],[{...drain,side:"north"}],[{...drain,x:99}],[{...drain,capacityLitersPerSecond:0}]])
+   expect(()=>build(raw)).toThrow();
+ });
+ it("round-trips version 1 without requiring drains in older projects",()=>{
+  const source=JSON.stringify({type:"FeatureCollection",features:[{type:"Feature",properties:{highway:"residential"},geometry:{type:"LineString",coordinates:[[0,0],[.001,0]]}}]});
+  const options={origin,metersPerTile:10,chunkSize:4,seed:1,defaultSurface:"asphalt" as const,wear:0};
+  expect(openGeoWorldProject(exportGeoWorldProject(prepareGeoWorld(source,options))).network.infrastructure.stormDrainAt(2,0)).toBeUndefined();
+  const restored=openGeoWorldProject(exportGeoWorldProject(prepareGeoWorld(source,{...options,fixtures:[drain]})));
+  expect(restored.network.infrastructure.stormDrainAt(2,0)).toEqual(drain);
+ });
+});

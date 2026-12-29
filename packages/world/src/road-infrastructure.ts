@@ -8,8 +8,11 @@ export type RoadFixture = Readonly<Placement & (
   | { kind: "speed-limit"; axis: RoadAxis; kmh: number }
   | { kind: "stop" | "yield" | "crosswalk"; axis: RoadAxis }
   | { kind: "patch" | "crack"; axis: RoadAxis; severity: number }
+  | { kind: "storm-drain"; axis: RoadAxis; side: "negative" | "positive"; capacityLitersPerSecond: number; clogging: number }
   | { kind: "signal"; greenSeconds: number; amberSeconds: number; clearanceSeconds: number }
 )>;
+/** Positive/negative refers to the transverse global coordinate, not legal lane direction. */
+export type StormDrain = Extract<RoadFixture,{kind:"storm-drain"}>;
 export type SignalColor = "red" | "amber" | "green";
 export interface RoadFixtureSample {
   elevationOffsetMeters: number;
@@ -59,6 +62,13 @@ export function validateRoadFixtures(raw: unknown, metersPerTile: number, hasRoa
         if (!bounded(kmh,5,130)) throw new RangeError("Invalid speed limit");
         slot = place+":"+axis+":speed";
         fixture = {...base,kind,axis,kmh};
+      } else if (kind === "storm-drain") {
+        const {side,capacityLitersPerSecond,clogging}=value;
+        if ((side!=="negative"&&side!=="positive")||!bounded(capacityLitersPerSecond,.1,1000)||!bounded(clogging,0,1))
+          throw new RangeError("Invalid storm drain capacity, side or clogging");
+        // One drain per hydraulic cell: avoid duplicate sinks from raster overlap.
+        slot=place+":storm-drain";
+        fixture={...base,kind,axis,side,capacityLitersPerSecond,clogging};
       } else if (kind === "patch" || kind === "crack") {
         const {severity}=value;
         if(!bounded(severity,0,1))throw new RangeError("Invalid surface distress");
@@ -91,6 +101,9 @@ export class RoadInfrastructure {
     }
   }
   at(x:number,y:number): readonly RoadFixture[] { return [...(this.cells.get(key(x,y))??[])]; }
+  stormDrainAt(x:number,y:number):StormDrain|undefined {
+    return this.cells.get(key(x,y))?.find((fixture):fixture is StormDrain=>fixture.kind==="storm-drain");
+  }
   step(seconds:number):void{
     if(!Number.isFinite(seconds)||seconds<0)throw new RangeError("Invalid road signal step");
     for(const state of this.signals.values()){

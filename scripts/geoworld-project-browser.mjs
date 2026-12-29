@@ -182,6 +182,35 @@ try {
   await page.getByLabel("Circuitos ligados",{exact:true}).check();
   assert.equal(await lampStatus.getAttribute("data-lit"),"2");
   evidence.cases.push({name:"authored-street-lighting-clock-circuit",posts:2,lights:Number(await lampStatus.getAttribute("data-lights"))});
+  // Storm drains: authoring keeps other fixtures, and a single water ledger
+  // accounts for the effective (partly clogged) capacity through a failure.
+  await studio.getByRole("button",{name:"Acrescentar bueiro sintético"}).click();
+  await studio.getByRole("button",{name:"Gerar prévia geográfica"}).click();
+  assert.equal(await studio.locator('section[aria-labelledby="geoworld-title"] [role="alert"]').count(),0);
+  const [drainDownload]=await Promise.all([studio.waitForEvent("download"),studio.getByRole("button",{name:"Baixar projeto GeoWorld"}).click()]);
+  const drainPath=join(temp,"drains.json");await drainDownload.saveAs(drainPath);
+  const drainProject=JSON.parse(readFileSync(drainPath,"utf8"));
+  assert.equal(drainProject.options.fixtures.length,10);
+  assert.equal(drainProject.options.fixtures.find(f=>f.kind==="storm-drain").clogging,.25);
+  await input.setInputFiles(drainPath);
+  const drainStatus=page.locator("#geo-drain-status");
+  await page.waitForFunction(()=>document.querySelector("#geo-drain-status")?.dataset.authored==="1");
+  await page.getByLabel("Configuração de água (origem no chunk selecionado)",{exact:true}).setInputFiles({
+    name:"drain-water.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...waterConfig,flowRate:0,cells:waterConfig.cells.map(c=>({...c,elevation:0,depth:.1}))}))});
+  await page.waitForFunction(()=>document.querySelector("#geo-drain-status")?.dataset.capacity==="15");
+  await page.getByLabel("Bueiros operacionais",{exact:true}).uncheck();
+  assert.equal(await drainStatus.getAttribute("data-capacity"),"0");
+  await page.getByRole("button",{name:"Chuva (+60 s)",exact:true}).click();
+  assert.equal(await drainStatus.getAttribute("data-removed"),"0");
+  await page.getByLabel("Bueiros operacionais",{exact:true}).check();
+  await page.getByRole("button",{name:"Chuva (+60 s)",exact:true}).click();
+  const removed=Number(await drainStatus.getAttribute("data-removed"));
+  assert.ok(Math.abs(removed-.9)<1e-8);
+  assert.ok(Math.abs(Number(await water.getAttribute("data-balance")))<1e-6);
+  await previous.click();await following.click();
+  assert.equal(Number(await drainStatus.getAttribute("data-removed")),removed);
+  await page.screenshot({path:"geoworld-project-drainage.png",fullPage:true});
+  evidence.cases.push({name:"road-drainage-single-water-ledger",capacityLitersPerSecond:15,removedCubicMeters:removed,balance:Number(await water.getAttribute("data-balance"))});
   assert.deepEqual(evidence.errors, []);
 } finally {
   writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));
