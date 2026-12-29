@@ -6,7 +6,7 @@ Base auditada: PR #13 head `55b41b2ffd6804bf26cf96b9a31ac31986eca450`, merge `70
 
 **Estados:** A = parcial, F = fundação, P = planejado explícito, U = não confirmado. Os 113 itens permanecem desmarcados: E6 não comprovado. E0 escopo aceito; E1 evidência localizada/parcial ou pendente; E2/E3 resultados por teste, não inferir cobertura integral; E4/E5/E6 pendentes salvo evidência específica formal. Cada nova entrega deve registrar os [gates E0–E6](scope-v2/RAKA_HOMOLOGATION_STANDARD.md).
 
-Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confirmou 289 testes; este recorte local confirma 296 testes. Não significa 296 sistemas ou aprovação E6.
+Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #16 confirmou 296 testes; PR #17 e navegação ponderada acumulam 311 testes locais. CI do #17 bloqueado por cobrança; não significa 311 sistemas ou aprovação E6.
 
 
 ## Fundamentos
@@ -16,7 +16,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confi
 | FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão e lifecycle corrigidos; pause dedicado, jobs e stress pendentes. |
 | FND02 | ECS | A | Alta | CORE-002 | [ECS/Runtime lifecycle](acceptance/ecs-runtime-lifecycle.md) | Jobs, fases entre domínios, memória e stress integrado. |
 | FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
-| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; grid.test.ts | Forças, corpos, restrições, integração com níveis. |
+| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; [navegação ponderada](acceptance/weighted-pathfinding.md) | Forças, corpos, restrições, colisão e níveis. |
 | FND05 | Rendering | A | Alta | GFX-001–014/016/017 | graphics, renderer, lighting, shadows; browser | Arte, regressão em movimento, GPU. |
 | FND06 | Animation | A | Alta | GFX-005/006 | animation; skeletal e IK | Blends, sprites direcionais, validação visual. |
 | FND07 | Camera | A | Alta | CORE-005/006 | camera, isometric; camera.test.ts | Follow/shake, limites, seleção em zoom. |
@@ -164,8 +164,8 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confi
 
 ## Prioridade de continuidade
 
-1. E2/E3: postes, drenagem, profiler e core/eventos têm verificação CI; ECS/Runtime local aguardando CI. E4/E5: ampliar regressão visual e validar dispositivos físicos; captura diagnóstica de câmera já inspecionada.
-2. FND01–04/FND05: relógio, eventos e lifecycle receberam recortes; seguir com física, estabilidade e asset pipeline. TLS11/TLS17: execução em hardware, regressões e evidência versionada.
+1. E2/E3: postes, drenagem, profiler e core/eventos têm verificação CI; ECS/Runtime local aprovado, CI impedido por cobrança do GitHub; navegação ponderada em recorte dependente. E4/E5: ampliar regressão visual e validar dispositivos físicos; captura diagnóstica de câmera já inspecionada.
+2. FND01–04/FND05: relógio, eventos e lifecycle receberam recortes; A* ponderado integrado localmente; seguir com corpos/colisão, estabilidade e asset pipeline. TLS11/TLS17: execução em hardware, regressões e evidência versionada.
 3. URB01/URB03/URB04/URB10/MOB06: vias contínuas, calçadas, níveis, drenagem, lotes e trânsito.
 4. NAT/SOC/MOB/ECO/GAM/TLS: seguir as dependências das fontes; nunca confundir pacote existente com completude.
 5. H/E6 somente após os gates específicos e aprovação pertinente. Nenhum requisito legado foi removido.

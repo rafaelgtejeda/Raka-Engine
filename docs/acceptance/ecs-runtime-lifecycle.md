@@ -27,3 +27,7 @@ Variação observada: esparso novo 0,0070–0,0256 ms; denso novo 0,3858–1,083
 ## Gates
 
 E0/E1: escopo e contratos explícitos, arquitetura 2D/2.5D preservada. E2/E3: evidência local acima e integrações existentes; confirmar CI. E4: sem nova aparência; browser regressão existente obrigatório. E5: microbenchmark parcial sem qualificação física. E6: pendente; jobs, fases/contratos transversais, save/replay, streaming, testes longos e orçamento em dispositivo físico.
+
+## Bloqueio externo de CI
+
+PR #17 head `45e08c0117531e34c8c1b4da76a6e456193d7c82`: 22/22 workflows push/PR concluíram failure sem etapas ou logs. Um único rerun de Quality também falhou antes de executar etapas. [Anotação oficial do GitHub — Quality, tentativa 2](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52566236057): jobs não iniciados devido a pagamento recente falho ou limite de gastos a ajustar (Billing & plans). Não é evidência de regressão de código, nem aprovação. PR #17 não mesclado. Nenhum ajuste financeiro realizado.

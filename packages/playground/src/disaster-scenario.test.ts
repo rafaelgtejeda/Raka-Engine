@@ -28,3 +28,11 @@ describe("integrated disaster scenario",()=>{
   const ending=world.water.ledger();expect(ending.surfaceOutflow).toBeGreaterThan(0);expect(Math.abs(ending.error)).toBeLessThan(1e-6);
  });
 });
+
+it("preserves the six-agent Studio/Playground flood acceptance scenario",()=>{
+ const {world}=createDisasterScenario();
+ world.schedule({kind:"flood",x:6,y:6,radius:6,intensity:.85,duration:24,delay:0,cascade:true});
+ world.advance(5);world.advance(5);
+ expect(world.citizens().filter(c=>c.state==="sheltered")).toHaveLength(6);
+ expect(world.citizens().filter(c=>c.state==="stranded")).toHaveLength(0);
+});
