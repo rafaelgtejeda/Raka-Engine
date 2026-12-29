@@ -25,7 +25,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | CORE-007 | Colisões | Alta (P0) | I | — |
 | CORE-008 | Física | Alta (P0) | A | — |
 | CORE-009 | Movimentação | Alta (P0) | I | — |
-| CORE-010 | Pathfinding | Alta (P0) | A | — |
+| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação integrada](acceptance/weighted-pathfinding.md); CI, níveis, agentes e stress pendentes |
 | CORE-011 | Profundidade | Alta (P0) | A | — |
 | CORE-012 | Cenas | Alta (P0) | A | Contrato v1, hidratação ECS e teste de integração; [aceitação](acceptance/scene-pipeline.md) |
 
