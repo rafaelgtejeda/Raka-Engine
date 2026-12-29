@@ -33,6 +33,7 @@ export class DisasterWorldSession{
  private readonly exchange:Float64Array;
  private weather:RoadWeather={rain:0,sun:1,temperatureC:24};
  private cursor=0;
+ private advancing=false;
  private vegetation:VegetationSurface|null=null;
  constructor(readonly water:WaterSimulation,readonly roads:RoadNetwork,options:DisasterWorldOptions={}){
   this.width=water.width;this.height=water.height;
@@ -92,10 +93,13 @@ export class DisasterWorldSession{
   * shared climate -> buildings/collision -> bounded NPC route planning. */
  advance(seconds:number,baseline:RoadWeather&{wind?:number}={rain:0,sun:1,temperatureC:24}):void{
   if(!Number.isFinite(seconds)||seconds<0||seconds>10||!Number.isInteger(seconds/DISASTER_STEP)||!baseline||![baseline.rain,baseline.sun,baseline.temperatureC,baseline.wind??0].every(Number.isFinite)||Math.abs(baseline.temperatureC)>100)throw new RangeError("Invalid disaster world interval");
-  for(let steps=seconds/DISASTER_STEP;steps>0;steps--)this.step(baseline);
+  if(this.advancing)throw new Error("Recursive disaster world advance");
+  this.advancing=true;
+  try{for(let steps=seconds/DISASTER_STEP;steps>0;steps--)this.step(baseline);}
+  finally{this.advancing=false;}
  }
  private step(base:RoadWeather&{wind?:number}){
-  this.vegetation?.prepare();this.water.copyDepth(this.depth);this.director.step(this.depth);
+  this.vegetation?.prepare();this.water.copyDepth(this.depth);this.director.step(this.depth,"deferred");
   this.director.writeWaterExchange(this.exchange);this.water.applySurfaceExchange(this.exchange);
   const effect=this.director.climate();
   // Shared weather for both pavements and water. Calibrated game values.
@@ -131,6 +135,7 @@ export class DisasterWorldSession{
    }
   }
   if(n)this.cursor=(this.cursor+2)%n;
+  this.director.flushNotifications();
  }
  /** Explicit post-event repair; never repairs an actively damaged structure. */
  recover(seconds:number):void{

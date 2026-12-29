@@ -9,6 +9,7 @@ Este é um registro incremental, não uma certificação. Sistemas devem comunic
 | Água | Pavimento e nível viário | GeoWorldSession.vehicleRoadAt / levelVehicleAt / profundidade e movimento | road-levels-integration.test.ts, geoworld.test.ts | retenção subcélula, água em portais |
 | Vias | Navegação multinível | LevelRoadNetwork.route / IDs e mão única | road-levels.test.ts | integração ECS e agentes |
 | Infraestrutura | Veículos | vehicleRoadAt / fase, perfil, velocidade, aderência | road-infrastructure.test.ts | controlador, parada e suspensão |
+| Núcleo / eventos | Observadores de desastre | EventBus.emitIsolated, notificações após tick de água, vias, clima, vegetação, construções e agentes; erro diagnosticado sem abortar tick | event-bus.test.ts, disaster.test.ts, geoworld.test.ts | outros produtores, persistência, versão de contratos |
 | Desastre | Vias / água / vegetação | estado compartilhado em GeoWorld; impactos | disaster.test.ts, geoworld.test.ts | dano estrutural por nível |
 | Vias, terreno | Construções e postes | StreetLightingNetwork / posição adjacente a via; colisão por célula | street-lighting.test.ts, geoworld.test.ts | lotes, aclives, acessos, geração e colisão de volume |
 | Pessoas | Trânsito, construções, economia | demanda, travessias, ocupação | — | agentes, regras e testes |

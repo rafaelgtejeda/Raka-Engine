@@ -74,3 +74,16 @@ it("lava follows low terrain and cools faster in water",()=>{
  expect(a.cell(7,5)!.lava).toBeGreaterThan(0);expect(a.cell(8,5)!.lava).toBeGreaterThan(b.cell(8,5)!.lava);
  expect(b.cell(8,5)!.debris).toBeGreaterThan(0);
 });
+
+it("defers immutable notifications, isolates observer failures and rejects recursive stepping",()=>{
+ const d=make(),seen:number[]=[];
+ d.events.on("started",()=>{d.step(new Float64Array(w*h));});
+ d.events.on("started",e=>{expect(Object.isFrozen(e)).toBe(true);seen.push(e.id);});
+ const id=d.schedule({kind:"flood",x:2,y:2,radius:2,intensity:.6,duration:2});
+ d.step(new Float64Array(w*h),"deferred");
+ expect(seen).toEqual([]);expect(d.elapsedSeconds).toBe(.25);
+ expect(()=>d.step(new Float64Array(w*h))).toThrow();
+ d.flushNotifications();expect(seen).toEqual([id]);
+ expect(d.notificationDiagnostics()).toMatchObject({failures:1,last:{id,notice:"started"}});
+ d.step(new Float64Array(w*h));expect(d.elapsedSeconds).toBe(.5);
+});

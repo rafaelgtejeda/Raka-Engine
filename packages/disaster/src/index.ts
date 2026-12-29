@@ -20,7 +20,8 @@ export interface DisasterTerrainCell{elevation:number;fuel:number;sea:boolean}
 export interface DisasterClimate{rain:number;sun:number;temperatureC:number;wind:number;smoke:number;snow:number;hail:number;shake:number}
 export interface DisasterCell{hazard:number;wind:number;shake:number;heat:number;fire:number;lava:number;debris:number;ice:number;damageRate:number;fuel:number}
 export interface DisasterEvent extends DisasterSpec{id:number;start:number;end:number;parent?:number}
-interface DisasterEvents{started:DisasterEvent;ended:DisasterEvent;chained:DisasterEvent}
+interface DisasterEvents{started:Readonly<DisasterEvent>;ended:Readonly<DisasterEvent>;chained:Readonly<DisasterEvent>}
+type DisasterNotice={key:keyof DisasterEvents;event:DisasterEvent};
 const clearClimate=():DisasterClimate=>({rain:0,sun:1,temperatureC:24,wind:0,smoke:0,snow:0,hail:0,shake:0});
 
 /** Game-oriented, deterministic field solver. One quarter-second tick,
@@ -29,6 +30,10 @@ const clearClimate=():DisasterClimate=>({rain:0,sun:1,temperatureC:24,wind:0,smo
 export class DisasterDirector{
  readonly events=new EventBus<DisasterEvents>();
  private tick=0;private nextId=1;
+ private notices:DisasterNotice[]=[];
+ private dispatching=false;
+ private notificationFailures=0;
+ private lastNotificationFailure:{id:number;notice:keyof DisasterEvents;message:string}|null=null;
  private queue:DisasterEvent[]=[];
  private readonly terrain:readonly DisasterTerrainCell[];
  private readonly hazard:Float64Array;private readonly wind:Float64Array;
@@ -81,11 +86,13 @@ export class DisasterDirector{
  /** A detached exchange field; caller owns the shared hydraulic simulation. */
  writeWaterExchange(target:Float64Array):void{if(target.length!==this.exchange.length)throw new RangeError("Invalid exchange buffer");target.set(this.exchange);}
  /** Physical depth input is the same grid used by RAKA Water; no duplicate water calculation. */
- step(depth:Float64Array):void{
+ step(depth:Float64Array,notificationMode:"immediate"|"deferred"="immediate"):void{
+  if(this.dispatching||this.notices.length)throw new Error("Disaster notifications must finish before next tick");
+  if(notificationMode!=="immediate"&&notificationMode!=="deferred")throw new RangeError("Invalid notification mode");
   if(!(depth instanceof Float64Array)||depth.length!==this.terrain.length||!depth.every(d=>range(d,0,20)))throw new RangeError("Invalid disaster depth field");
   const time=this.elapsedSeconds,dt=DISASTER_STEP,n=this.terrain.length,w=this.width;
   this.hazard.fill(0);this.wind.fill(0);this.shake.fill(0);this.heat.fill(0);this.damage.fill(0);this.exchange.fill(0);
-  const climate=clearClimate(),notices:{key:"started"|"ended"|"chained";event:DisasterEvent}[]=[];
+  const climate=clearClimate(),notices:DisasterNotice[]=[];
   // Only events with positive overlap in this tick contribute. New chain
   // events are queued for a future tick, never recursively evaluated.
   for(const e of this.queue){
@@ -140,8 +147,30 @@ export class DisasterDirector{
    const chained=this.chain(e);
    if(chained)notices.push({key:"chained",event:{...chained}});
   }
-  for(const notice of notices)this.events.emit(notice.key,{...notice.event});
+  this.notices=notices;
+  if(notificationMode==="immediate")this.flushNotifications();
  }
+ /** Consumers of an integrated world call this only once its entire tick
+  * (water, weather, structures, agents) has committed. Listener failures
+  * are observable and cannot interrupt a completed authoritative tick. */
+ flushNotifications():void{
+  if(this.dispatching)throw new Error("Recursive disaster notification dispatch");
+  const notices=this.notices;this.notices=[];
+  this.dispatching=true;
+  try{
+    for(const notice of notices){
+      const result=this.events.emitIsolated(notice.key,Object.freeze({...notice.event}));
+      if(result.failed){
+        this.notificationFailures=Math.min(Number.MAX_SAFE_INTEGER,this.notificationFailures+result.failed);
+        let message="Unknown listener error";
+        try{message=String(result.errors[result.errors.length-1]).slice(0,256);}catch{/* non-stringifiable thrown value */}
+        this.lastNotificationFailure={id:notice.event.id,notice:notice.key,message};
+      }
+    }
+  }finally{this.dispatching=false;}
+ }
+ notificationDiagnostics(){return {failures:this.notificationFailures,last:this.lastNotificationFailure?{...this.lastNotificationFailure}:null};}
+
  private apply(e:DisasterEvent,s:number,progress:number,c:DisasterClimate){
   if(s<=0)return;const dt=DISASTER_STEP,w=this.width,h=this.height;
   if(e.kind==="flood"||e.kind==="hurricane"){c.rain=Math.max(c.rain,s);c.sun=Math.min(c.sun,1-s*.9);}

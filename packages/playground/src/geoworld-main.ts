@@ -132,7 +132,8 @@ async function main(): Promise<void> {
     disasterTrigger.disabled=!region;disasterStep.disabled=!disasters;
     disasterStatus.dataset.elapsed=String(disasters?.director.elapsedSeconds??0);
     disasterStatus.dataset.active=String(disasters?.director.active().length??0);
-    disasterStatus.textContent=disasters?`${disasters.director.pendingCount} eventos na região · ${disasters.director.elapsedSeconds.toFixed(2)} s simulados. Afeta a mesma água e vias do mapa.`:region?"Região pronta para agendar desastres.":"Importe a região de água antes de ativar desastres.";
+    const observerFailures=disasters?.director.notificationDiagnostics().failures??0;
+    disasterStatus.textContent=disasters?`${disasters.director.pendingCount} eventos na região · ${disasters.director.elapsedSeconds.toFixed(2)} s simulados. Afeta a mesma água e vias do mapa.${observerFailures?` · falhas de ouvintes: ${observerFailures}`:""}`:region?"Região pronta para agendar desastres.":"Importe a região de água antes de ativar desastres.";
     const vegetation=session.vegetationRegion(),metrics=vegetation?.metrics();
     biomeGenerate.disabled=!region;biomeStatus.dataset.plants=String(metrics?.plants??0);biomeStatus.dataset.fuel=String(metrics?.fuel??0);
     biomeStatus.textContent=metrics?vegetation!.biome().label+" · "+metrics.plants+" plantas · "+metrics.fallen+" árvores tombadas":region?"Região pronta para vegetação.":"Importe a região de água antes de gerar vegetação.";

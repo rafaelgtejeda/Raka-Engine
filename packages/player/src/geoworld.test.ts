@@ -217,3 +217,19 @@ describe("GeoWorld stormwater integration",()=>{
   expect(s.roadDrainStatus()).toEqual({enabled:true,authored:1,effectiveLitersPerSecond:0,removedCubicMeters:0});
  });
 });
+
+it("disaster observers see the fully committed hydraulic tick and cannot suppress water or other listeners",()=>{
+ const s=new GeoWorldSession();s.replaceJSON(json);
+ s.attachWater({version:1,preset:"urban",width:4,height:4,cellMeters:10,flowRate:0,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:16},()=>({elevation:0,depth:0,infiltration:0,drain:0,boundary:"none",level:0}))},0,0);
+ const world=s.enableDisasters();let observed=0;
+ world.director.events.on("started",()=>{throw new Error("observer failure");});
+ world.director.events.on("started",()=>{observed=world.water.ledger().surfaceInflow;world.advance(.25);});
+ world.director.events.on("started",()=>{expect(world.water.elapsedSeconds).toBe(world.director.elapsedSeconds);});
+ s.scheduleDisaster({kind:"flood",x:1,y:0,radius:2,intensity:.9,duration:2});
+ s.advanceClimate({rain:0,sun:1,temperatureC:20},.25);
+ expect(observed).toBeGreaterThan(0);expect(world.director.notificationDiagnostics().failures).toBe(2);
+ expect(world.director.elapsedSeconds).toBe(.25);expect(world.water.elapsedSeconds).toBe(.25);
+ expect(Math.abs(s.waterLedger()!.error)).toBeLessThan(1e-8);
+ s.advanceClimate({rain:0,sun:1,temperatureC:20},.25);
+ expect(world.director.elapsedSeconds).toBe(.5);
+});
