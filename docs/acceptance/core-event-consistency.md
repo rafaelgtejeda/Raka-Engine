@@ -20,3 +20,7 @@
 - E4: diagnóstico textual, sem nova arte; regressões browser existentes continuam exigidas.
 - E5: limite de inscrições/steps protege crescimento e trabalho por chamada, mas não representa benchmark nem limita o tempo de execução de um callback arbitrário. Hardware, stress e lifecycle pendentes.
 - E6: não homologado. Próximos: ECS lifecycle/jobs, contratos versionados para outros sistemas, fila controlada, testes de stress e persistência/replay.
+
+## Evidência do head PR #16
+
+[Quality push](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52565391592/job/162643157260) confirma typecheck, 296/296 testes em 92 arquivos (8 FixedStepClock, 3 EventBus, 9 DisasterDirector, 15 GeoWorld) e builds Studio/Playground. [GeoWorld browser](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52565391600) e [Disaster browser](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52565394586) passaram. Sem E6.

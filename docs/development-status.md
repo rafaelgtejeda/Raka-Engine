@@ -77,3 +77,8 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - FND01/FND03: corrigido passo decimal, proteção de backlog, entrega isolada em ordem determinística e notificações de desastre após o tick integrado. Erro de observador diagnosticado sem interromper a simulação já concluída. [Aceitação](acceptance/core-event-consistency.md).
 - E2/E3 local: 296 testes/92 arquivos (7 novos) e typecheck aprovados. E6 pendente. Não alterar a direção 2D/2.5D.
 - PR #15 integrado à main em `e3b9f01411580e30836556b7827ef7406c3d252e`, head `ebb3a028b39b0c4beed4a386abfc17005b0bbfa0`: 22/22 workflows push/PR concluídos com sucesso. Builds Studio e Playground também aprovados localmente no recorte de core/eventos.
+
+## Continuidade — ECS e ciclo de vida (2026-12-29)
+- Triagem FND02/CORE-002: consulta por menor store com ordem de criação preservada; remoção de componentes independente; Runtime com ordem explícita, cache de scheduler, orçamento, mutação de inscrições no próximo passo, stop/falha/reentrada seguros; Player não apresenta callbacks obsoletos após stop ou falha.
+- 306 testes/92 arquivos (10 novos), typecheck e builds locais aprovados. Benchmark sintético de consulta com 10000 entidades: mediana esparsa 0,7846 → 0,0136 ms; densa 0,7689 → 0,3990 ms. [Método, limites e gates](acceptance/ecs-runtime-lifecycle.md). Não é medição de FPS, hardware físico ou E6.
+- PR #16 integrado à main em `8c0ecfa3fe0b89a451aef3a46344201918b67622`, head `50db43cdd56a54ef58fd608f9910253f87ea1fe6`: 22/22 workflows concluídos com sucesso. Quality confirma 296 testes e os dois builds; [logs](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52565391592/job/162643157260). Sem E6.
