@@ -1,4 +1,4 @@
-# Iluminação pública brasileira — especificação planejada
+# Iluminação pública brasileira — fundação de primeira integração
 A referência é visual e contextual, não certificação elétrica ou de engenharia civil. Dimensões, afastamentos e potência são parametrizáveis por catálogo, região e projeto; não inferir padrões legais de um modelo visual.
 
 ## Catálogo
@@ -13,4 +13,11 @@ Geração determinística por trecho e ID, chunks sem duplicação. Terrain/GeoW
 - Testar determinismo, posição fora da pista e acessos, inclinação/elevação, chunks, circuitos desligados, ciclo de noite, chuva, tempestade e restauração.
 - Testar geometria, cabos com flecha, sombras e reflexão no asfalto molhado; LOD/instancing, culling e orçamento de luzes (somente luzes próximas com sombras).
 - Playground deve exibir dados reais de geração e energia. Comparar com referências urbanas brasileiras em dia/noite; verificar FPS/memória em mobile e desktop.
-- Estado: planejado; nenhuma geração, iluminação ou física de postes homologada.
+- Estado: **parcial**, implementação autorada, ainda sem homologação.
+
+## Entrega autorada 2.5D
+- `GeoProjectOptions.streetLamps` é opcional e retrocompatível; IDs, coordenadas globais inteiras, célula de via adjacente, modelo, altura em metros, circuito e procedência. Três silhuetas originais ilustrativas (concreto duplo T, circular, metal curvo). O autor confirma espaços livres: raster não prova existência de calçada, afastamento, norma ou autorização. Sem geração automática nesta etapa.
+- `RoadNetwork.lighting` valida até 4096 postes; rejeita pista, posições/IDs repetidos, bordas de travessias e semáforos e sobreposição com vias multinível. `GeoWorldSession` consulta postes e mantém hora/circuito por sessão e entre chunks; desligamento ambiental enquanto profundidade >= 0,3 m ou perigo >= 0,65 (parâmetros de gameplay, não normas). Importação reinicia estado temporário. Não simula falha elétrica ou dano permanente.
+- Colisão aproximada por célula integra evacuação e vegetação; edifícios de desastre não podem sobrepor poste. Sem volume preciso, áreas legais de acessibilidade, rede elétrica, cabos, física de queda ou persistência de falha. Água e perigo são consultados do estado já existente.
+- Studio: JSON autorado e prévia diagnóstica; Playground: dia/noite, circuito ligado/desligado, sprites 2D reutilizados, luz colorida por perfil existente e marcações escurecidas com iluminação. Raio em metros convertido para tiles (limite visual 8 tiles); amostra halo de 8 tiles, até 128 sprites/chunk e orçamento de luzes da qualidade média (12). Chunks sem vias não são exibidos isoladamente; luz adjacente pode aparecer.
+- Sem mapa de terreno/XYZ nos postes, fotometria IES, sombras/exposição realistas, reflexos, procedência de referência visual ou dispositivo real. Aprovação visual, integração completa e desempenho seguem pendentes.

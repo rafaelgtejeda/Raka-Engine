@@ -1,5 +1,5 @@
 import { createElement as h, useRef, useState, type ChangeEvent } from "react";
-import { MAX_ROAD_DOCUMENT_LENGTH, MAX_GEO_PROJECT_FILE, exportGeoWorldProject, openGeoWorldProject, type GeoProvenance, type RoadSurface, type RoadFixture } from "@raka/world";
+import { MAX_ROAD_DOCUMENT_LENGTH, MAX_GEO_PROJECT_FILE, exportGeoWorldProject, openGeoWorldProject, type GeoProvenance, type RoadSurface, type RoadFixture, type StreetLampSpec } from "@raka/world";
 import { prepareGeoPreview, previewCells, sampleGeoJSON, type GeoPreview } from "./geo-preview";
 
 const palette: Record<RoadSurface, string> = {
@@ -24,6 +24,7 @@ export function GeoWorldPanel() {
   const [surface, setSurface] = useState<RoadSurface>("gravel");
   const [wear, setWear] = useState(".3");
   const [fixtures, setFixtures] = useState("");
+  const [lamps,setLamps]=useState("");
   const [seed, setSeed] = useState("317");
   const fileGeneration = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -36,7 +37,8 @@ export function GeoWorldPanel() {
       const next = prepareGeoPreview(source, {
         defaultSurface:surface,wear:Number(wear),metersPerTile:Number(meters),chunkSize:Number(chunkSize),seed:Number(seed),
         ...(origin ? {origin} : {}),
-        ...(fixtures.trim() ? {fixtures:JSON.parse(fixtures) as RoadFixture[]} : {})
+        ...(fixtures.trim() ? {fixtures:JSON.parse(fixtures) as RoadFixture[]} : {}),
+        ...(lamps.trim() ? {streetLamps:JSON.parse(lamps) as StreetLampSpec[]} : {})
       },provenance);
       const initial = next.chunks.findIndex(chunk => chunk.coordinate.x === 0 && chunk.coordinate.y === 0);
       setPreview(next);setSelected(Math.max(0,initial));setError("");
@@ -58,6 +60,7 @@ export function GeoWorldPanel() {
     setLatitude(String(options.origin.lat));setLongitude(String(options.origin.lon));
     setMeters(String(options.metersPerTile));setChunkSize(String(options.chunkSize));
     setFixtures(options.fixtures ? JSON.stringify(options.fixtures,null,2) : "");
+    setLamps(options.streetLamps ? JSON.stringify(options.streetLamps,null,2) : "");
     setSurface(options.defaultSurface);setWear(String(options.wear));setSeed(String(options.seed));
     setPreview(next);setSelected(Math.max(0,next.chunks.findIndex(c=>c.coordinate.x===0&&c.coordinate.y===0)));setError("");
   };
@@ -76,10 +79,10 @@ export function GeoWorldPanel() {
         try{
           if(file.size>MAX_ROAD_DOCUMENT_LENGTH)throw new Error("Arquivo excede o limite de 8 MiB.");
           const value=await file.text();
-          if(generation===fileGeneration.current){setSource(value);setFixtures("");setFileName(file.name);setProvenance({kind:"external",label:file.name.slice(0,256),attribution:"",license:""});setError("");}
+          if(generation===fileGeneration.current){setSource(value);setFixtures("");setLamps("");setFileName(file.name);setProvenance({kind:"external",label:file.name.slice(0,256),attribution:"",license:""});setError("");}
         }catch(cause){if(generation===fileGeneration.current)setError(String(cause));}
       }})),
-      h("button",{type:"button",onClick:()=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(sampleGeoJSON);setFixtures("");setFileName("Exemplo sintético");setProvenance({kind:"synthetic",label:"Exemplo sintético",attribution:"RAKA (dados demonstrativos)",license:"Dados de teste sintéticos"});setError("");}},"Carregar exemplo sintético"),
+      h("button",{type:"button",onClick:()=>{fileGeneration.current++;if(fileInput.current)fileInput.current.value="";setSource(sampleGeoJSON);setFixtures("");setLamps("");setFileName("Exemplo sintético");setProvenance({kind:"synthetic",label:"Exemplo sintético",attribution:"RAKA (dados demonstrativos)",license:"Dados de teste sintéticos"});setError("");}},"Carregar exemplo sintético"),
       h("span",{style:{overflowWrap:"anywhere",maxWidth:"100%"}},fileName)
     ),
     h("label",{style:{...fieldStyle,marginTop:12}},"GeoJSON ou Overpass JSON",
@@ -115,6 +118,13 @@ export function GeoWorldPanel() {
         {id:"preferencia",x:15,y:0,axis:"x",kind:"yield",provenance:"manual"}
       ],null,2));}},"Inserir exemplo de elementos"))
     ),
+    h("details",null,h("summary",null,"Postes e iluminação pública"),
+      h("p",{style:{fontSize:13}},"Posicione em célula livre adjacente à pista. O autor deve confirmar calçadas e acessos; não é levantamento real."),
+      h("label",{style:fieldStyle},"Postes em JSON",h("textarea",{"aria-label":"Postes em JSON",rows:6,value:lamps,style:{width:"100%",minWidth:0,boxSizing:"border-box"},onChange:(e:ChangeEvent<HTMLTextAreaElement>)=>{fileGeneration.current++;setLamps(e.currentTarget.value);}})),
+      h("button",{type:"button",onClick:()=>{fileGeneration.current++;setLamps(JSON.stringify([
+        {id:"poste-1",x:2,y:1,roadX:2,roadY:0,model:"concrete-double-t",heightMeters:9,circuit:"rua-a",provenance:"procedural"},
+        {id:"poste-2",x:5,y:1,roadX:5,roadY:0,model:"concrete-round",heightMeters:8,circuit:"rua-a",provenance:"procedural"}
+      ],null,2));}},"Inserir postes sintéticos")),
     h("p",{style:{fontSize:13}},"Origem vazia: primeiro ponto importado. Use uma origem fixa para combinar diferentes arquivos. Desgaste e materiais padrão são decisões de produção, não medições reais. O download representa a última prévia gerada; gere novamente após editar as opções."),
     h("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10}},
       h("button",{type:"button",onClick:()=>{fileGeneration.current++;generate();}},"Gerar prévia geográfica"),
@@ -148,7 +158,9 @@ export function GeoWorldPanel() {
         ...Array.from({length:preview.index.chunkSize**2},(_,i)=>{
           const cell=cells.get(i);
           const elements=cell?preview.network.infrastructure.at(cell.x,cell.y):[];
-          return h("span",{key:i,title:cell?`${cell.x},${cell.y} · ${surfaceLabels[cell.surface]} · ${cell.roadId}`:undefined,"data-road":cell?"true":undefined,style:{aspectRatio:"1",background:elements.length?"#e6b85c":cell?palette[cell.surface]:"#35455a"}});
+          const x=chunk.coordinate.x*preview.index.chunkSize+i%preview.index.chunkSize,y=chunk.coordinate.y*preview.index.chunkSize+Math.floor(i/preview.index.chunkSize);
+          const lamp=preview.network.lighting.at(x,y);
+          return h("span",{key:i,title:lamp?lamp.id:cell?`${cell.x},${cell.y} · ${surfaceLabels[cell.surface]} · ${cell.roadId}`:undefined,"data-road":cell?"true":undefined,style:{aspectRatio:"1",background:lamp?"#f3db9d":elements.length?"#e6b85c":cell?palette[cell.surface]:"#35455a"}});
         })),
       h("div",{style:{display:"flex",flexWrap:"wrap",gap:10,marginTop:10}},...Object.entries(surfaceLabels).map(([key,label])=>h("span",{key,style:{fontSize:13}},h("span",{style:{display:"inline-block",width:12,height:12,background:palette[key as RoadSurface],marginRight:4}}),label)))
     ):null

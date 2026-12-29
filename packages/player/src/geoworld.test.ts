@@ -160,3 +160,19 @@ it("queries raster connectivity across active chunk changes without altering top
  expect(s.roadConnectionsAt(99999,99999)).toBeUndefined();
  s.clear();expect(s.roadConnectionsAt(0,0)).toBeUndefined();
 });
+
+it("integrates authored street lamps with water, circuits, collision and chunk changes",()=>{
+ const lamp={id:"p",x:1,y:1,roadX:1,roadY:0,model:"concrete-double-t",heightMeters:9,circuit:"main",provenance:"manual"} as const;
+ const s=new GeoWorldSession();s.replaceJSON(exportGeoWorldProject(prepareGeoWorld(source,{...project.project.options,streetLamps:[lamp]})));
+ const bounds={x:0,y:0,width:4,height:4};
+ expect(s.streetLightingIn(bounds)[0]?.lit).toBe(false);s.setStreetLightingHour(21);
+ expect(s.streetLightingIn(bounds)[0]?.lit).toBe(true);
+ s.setStreetLightingCircuit("main",false);s.selectChunk(0);expect(s.streetLightingIn(bounds)[0]?.reason).toBe("outage");
+ s.setStreetLightingCircuit("main",true);expect(s.movementFactorAt(1,1)).toBe(0);
+ const cells=Array.from({length:16},(_,i)=>({elevation:0,depth:i===5?.4:0,infiltration:0,drain:0,boundary:"none",level:0}));
+ s.attachWater({version:1,preset:"urban",width:4,height:4,cellMeters:10,flowRate:1,tideAmplitude:0,tidePeriod:120,cells},0,0);
+ expect(s.streetLightingIn(bounds)[0]?.reason).toBe("environment");
+ expect(()=>s.enableDisasters({buildings:[{id:"overlap",x:1,y:1,width:1,height:1}]})).toThrow();
+ s.enableDisasters();expect(s.disasterAt(1,1)?.blocked).toBe(true);
+ s.clear();expect(s.streetLightingIn(bounds)).toEqual([]);
+});

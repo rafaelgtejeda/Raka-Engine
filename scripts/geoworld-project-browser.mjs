@@ -162,6 +162,26 @@ try {
   assert.equal(await roadStatus.getAttribute("data-signal-x"),"amber");
   await page.screenshot({path:"geoworld-project-roads.png",fullPage:true});
   evidence.cases.push({name:"road-fixtures-studio-player-chunk-clock",fixtures:9,signal:"amber",surfaceDetails:Number(await roadStatus.getAttribute("data-surface-details")),junctionCenterlines:0});
+  // Lighting project authored in Studio, then sampled in the same GeoWorld session.
+  await studio.getByText("Postes e iluminação pública",{exact:true}).click();
+  await studio.getByRole("button",{name:"Inserir postes sintéticos"}).click();
+  await studio.getByRole("button",{name:"Gerar prévia geográfica"}).click();
+  assert.equal(await studio.locator('section[aria-labelledby="geoworld-title"] [role="alert"]').count(),0);
+  const [lampDownload]=await Promise.all([studio.waitForEvent("download"),studio.getByRole("button",{name:"Baixar projeto GeoWorld"}).click()]);
+  const lampPath=join(temp,"lamps.json");await lampDownload.saveAs(lampPath);
+  assert.equal(JSON.parse(readFileSync(lampPath,"utf8")).options.streetLamps.length,2);
+  await input.setInputFiles(lampPath);
+  const lampStatus=page.locator("#geo-lamp-status");
+  await page.waitForFunction(()=>document.querySelector("#geo-lamp-status")?.dataset.posts==="2");
+  assert.equal(await lampStatus.getAttribute("data-lit"),"0");
+  await page.getByLabel("Iluminação",{exact:true}).selectOption("21");
+  assert.equal(await lampStatus.getAttribute("data-lit"),"2");
+  await page.screenshot({path:"geoworld-project-lamps-night.png",fullPage:true});
+  await page.getByLabel("Circuitos ligados",{exact:true}).uncheck();
+  assert.equal(await lampStatus.getAttribute("data-lit"),"0");
+  await page.getByLabel("Circuitos ligados",{exact:true}).check();
+  assert.equal(await lampStatus.getAttribute("data-lit"),"2");
+  evidence.cases.push({name:"authored-street-lighting-clock-circuit",posts:2,lights:Number(await lampStatus.getAttribute("data-lights"))});
   assert.deepEqual(evidence.errors, []);
 } finally {
   writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));

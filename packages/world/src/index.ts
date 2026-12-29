@@ -18,3 +18,5 @@ export * from "./asphalt-material";
 export * from "./road-geometry";
 
 export * from "./road-levels";
+
+export * from "./street-lighting";

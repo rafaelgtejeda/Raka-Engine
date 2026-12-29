@@ -9,10 +9,12 @@ Este é um registro incremental, não uma certificação. Sistemas devem comunic
 | Vias | Navegação multinível | LevelRoadNetwork.route / IDs e mão única | road-levels.test.ts | integração ECS e agentes |
 | Infraestrutura | Veículos | vehicleRoadAt / fase, perfil, velocidade, aderência | road-infrastructure.test.ts | controlador, parada e suspensão |
 | Desastre | Vias / água / vegetação | estado compartilhado em GeoWorld; impactos | disaster.test.ts, geoworld.test.ts | dano estrutural por nível |
-| Vias, terreno | Construções e postes | lotes, acessos e altura | — | geração, energia e colisão |
+| Vias, terreno | Construções e postes | StreetLightingNetwork / posição adjacente a via; colisão por célula | street-lighting.test.ts, geoworld.test.ts | lotes, aclives, acessos, geração e colisão de volume |
 | Pessoas | Trânsito, construções, economia | demanda, travessias, ocupação | — | agentes, regras e testes |
 | Biomas, água, clima | Animais | habitat, água, risco, necessidades | — | catálogo, comportamento e testes |
-| Relógio e energia | Iluminação e veículos | luminosidade e estado de rede | — | integração postes e veículos |
+| Relógio e energia | Iluminação e veículos | GeoWorldSession / hora explícita e circuitos de iluminação | street-lighting.test.ts, geoworld.test.ts | relógio global, rede elétrica e veículos |
+| Água e desastres | Iluminação | leitura de profundidade/perigo; desligamento temporário | street-lighting.test.ts, geoworld.test.ts | dano permanente e recuperação |
+| Postes | Vegetação e evacuação | célula reservada / bloqueio de navegação | geoworld.test.ts | colisores precisos e agentes de trânsito |
 | Pessoas, animais | Desastres e navegação | evacuação e replanejamento | — | agentes integrados |
 
 Ordem atual: o runtime é autoridade do tempo, RoadNetwork é autoridade de condição e infraestrutura viária, GeoWorldSession compõe consultas; renderizadores só consomem estado. Unidades de nível: metros; fixtures: célula global e deslocamento em metros; velocidade de consulta: km/h; duração: segundos. O projeto v1 admite módulos opcionais ausentes. Importação inválida não deve substituir a sessão válida. Matriz deve ser ampliada em cada entrega; confirmar CI da branch atual, testes visuais, dispositivo real, persistência e orçamento de frame antes de H.

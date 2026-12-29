@@ -44,9 +44,11 @@ export class DisasterWorldSession{
   this.director=new DisasterDirector(this.width,this.height,config.cells.map((c,i)=>({elevation:c.elevation,sea:c.boundary==="sea"||(config.preset==="beach"&&c.depth>.1&&c.elevation<0),fuel:options.fuel?.[i]??(c.depth>.1?0:.4)})));
   this.depth=new Float64Array(n);this.exchange=new Float64Array(n);water.copyDepth(this.depth);
   const buildingGrid=new BuildingGrid(),ids=new Set<string>();
+  for(let y=0;y<this.height;y++)for(let x=0;x<this.width;x++)if(roads.lighting.at(x+this.origin.x,y+this.origin.y))this.collision.setBlocked(x,y);
   if((options.buildings?.length??0)>64||(options.citizens?.length??0)>32||(options.shelters?.length??0)>8)throw new RangeError("Disaster entity budget exceeded");
   for(const b of options.buildings??[]){
    if(!b.id||ids.has(b.id)||!Number.isSafeInteger(b.width)||!Number.isSafeInteger(b.height)||b.width<1||b.height<1||b.width>8||b.height>8||!this.inside(b.x,b.y)||!this.inside(b.x+b.width-1,b.y+b.height-1)||!buildingGrid.place(b.x,b.y,b.width,b.height))throw new RangeError("Invalid disaster building");
+   for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)if(roads.lighting.at(x+this.origin.x,y+this.origin.y))throw new RangeError("Building overlaps street lamp");
    ids.add(b.id);this.structures.push({...b,health:1});
    for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)this.collision.setBlocked(x,y);
   }
@@ -59,7 +61,7 @@ export class DisasterWorldSession{
  }
  attachVegetation(region:VegetationRegion):void{
   if(region.width!==this.width||region.height!==this.height||region.originX!==this.origin.x||region.originY!==this.origin.y)throw new RangeError("Vegetation origin mismatch");
-  for(let y=0;y<this.height;y++)for(let x=0;x<this.width;x++)if(this.roads.cellAt(x+this.origin.x,y+this.origin.y)){const c=region.cell(x,y);if(c?.canopy||c?.ground)throw new RangeError("Vegetation on road");}
+  for(let y=0;y<this.height;y++)for(let x=0;x<this.width;x++)if(this.roads.cellAt(x+this.origin.x,y+this.origin.y)||this.roads.lighting.at(x+this.origin.x,y+this.origin.y)){const c=region.cell(x,y);if(c?.canopy||c?.ground)throw new RangeError("Vegetation on road");}
   for(const b of this.structures)for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)if(region.cell(x,y)?.canopy||region.cell(x,y)?.ground)throw new RangeError("Vegetation on structure");
   for(const p of [...this.agents,...this.shelters])if(region.isBlocked(Math.round(p.x),Math.round(p.y)))throw new RangeError("Vegetation blocks citizen or shelter");
   this.vegetation=new VegetationSurface(region,this.water,this.director);
