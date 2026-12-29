@@ -28,3 +28,7 @@ A infraestrutura existente admite mais um `RoadFixture` em GeoWorld v1, sem novo
 
 ## Limitações
 Sem tubulação, conexão com galerias/rios, vazão dependente de carga hidráulica, refluxo, retenção em reservatórios, sedimentos dinâmicos, rede de esgoto, calçadas, sarjetas geométricas, mapas reais, colisão de volumes, atlas ou textura profissional. O modelo é um sumidouro de capacidade constante e contabilizada; não é uma rede hidráulica urbana completa.
+
+
+## Evidência posterior de CI (PR #14)
+Head `6f37834b09c32059a61ec5e443bf9d31ed33dd91`, merge `2fe7cefe9c5f6de726f1515b74dae00981f271ca`. 22 workflows push/PR concluídos com success. [Quality](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52563243560) confirma 282/282 testes, typecheck e builds. [GeoWorld Project Browser](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52563243728) e [artefato](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52563243728/artifacts/18162656649): 15 L/s, 0,900 m³ retirados, erro 1,7167e-11 m³, 11 cenários, erros de página vazios. Captura inspecionada; grade e decalques ainda diagnósticos, sem qualidade visual final. E4 funcional automatizado confirmado para o recorte, E4 visual final/E5/E6 pendentes.

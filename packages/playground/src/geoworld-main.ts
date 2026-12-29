@@ -9,8 +9,12 @@ import type {DisasterKind} from "@raka/disaster";
 import { tileWaterStyle,validateWaterConfig } from "@raka/water";
 import { roadColor } from "./road-demo";
 import { roadArtwork } from "./road-surface";
+import { FrameProbe, type FrameProbeResult } from "../../debugger/src/index";
+import type {PlayerFrameTiming} from "@raka/player";
 import { registerStreetLampSprites,streetLampTiles,streetLampEnvironment } from "./street-lamp-art";
 
+declare const __RAKA_BUILD_VERSION__:string;
+declare const __RAKA_BUILD_COMMIT__:string;
 const cellKey = (x: number, y: number) => `${x}:${y}`;
 async function main(): Promise<void> {
   const host = document.querySelector<HTMLElement>("#geo-game")!;
@@ -40,6 +44,13 @@ async function main(): Promise<void> {
   const lampClock=document.querySelector<HTMLSelectElement>("#geo-lamp-clock")!;
   const lampPower=document.querySelector<HTMLInputElement>("#geo-lamp-power")!;
   const lampStatus=document.querySelector<HTMLOutputElement>("#geo-lamp-status")!;
+  const profileStart=document.querySelector<HTMLButtonElement>("#geo-profile-start")!;
+  const profileCancel=document.querySelector<HTMLButtonElement>("#geo-profile-cancel")!;
+  const profileExport=document.querySelector<HTMLButtonElement>("#geo-profile-export")!;
+  const profileStatus=document.querySelector<HTMLOutputElement>("#geo-profile-status")!;
+  const probe=new FrameProbe();
+  let profileReport:{scenario:ReturnType<typeof profileContext>;timings:FrameProbeResult;heapAfterBytes:number|null}|undefined;
+  let profileScenario:ReturnType<typeof profileContext>|undefined;
   const renderer = await PixiTileRenderer.mount(host, qualityProfiles.medium);
   let lampSprites=false,environment:Environment|undefined;
   const biomePreset=document.querySelector<HTMLSelectElement>("#geo-biome-preset")!,biomeGenerate=document.querySelector<HTMLButtonElement>("#geo-biome-generate")!,biomeStatus=document.querySelector<HTMLOutputElement>("#geo-biome-status")!;
@@ -65,9 +76,44 @@ async function main(): Promise<void> {
     selection.textContent = cell ? `Via ${cell.roadId} · célula (${cell.x}, ${cell.y}) · material ${cell.surface} · molhamento ${Math.round(cell.condition.wetness * 100)}% · aderência ${Math.round(cell.condition.grip * 100)}%${water?` · água ${(water.depth*100).toFixed(2)} cm · fator de movimento ${session.movementFactorAt(cell.x,cell.y).toFixed(2)}`:""}`+details : "Selecione uma célula de via.";
   }
 
+  function heapBytes():number|null {
+    const heap=(performance as Performance&{memory?:{usedJSHeapSize?:number}}).memory?.usedJSHeapSize;
+    return typeof heap==="number"&&Number.isFinite(heap)?heap:null;
+  }
+  function profileContext(){
+    const info=session.info()!;
+    const canvas=host.querySelector("canvas");
+    return {schema:1,engineVersion:__RAKA_BUILD_VERSION__,commit:__RAKA_BUILD_COMMIT__,
+      scenario:"geoworld-camera-redraw",seed:info.seed,chunk:{...info.coordinate,size:info.chunkSize},
+      metersPerTile:info.metersPerTile,roadCells:roadCells.size,renderedTiles:tiles.length,
+      visibleLights:environment?.lights.length??0,weather:{...weather},lightingHour:session.streetLightingHour(),
+      water:region?{...region,storedCubicMeters:session.waterLedger()?.stored??null}:null,drainage:session.roadDrainStatus(),vegetation:session.vegetationRegion()?.metrics()??null,simulatedSeconds:elapsed,quality:"medium",qualitySettings:{...qualityProfiles.medium},
+      view:{cssWidth:host.clientWidth,cssHeight:host.clientHeight,bufferWidth:canvas?.width??null,bufferHeight:canvas?.height??null,devicePixelRatio:window.devicePixelRatio},
+      browser:navigator.userAgent,logicalProcessors:navigator.hardwareConcurrency||null,heapBeforeBytes:heapBytes(),
+      gpuTimeMs:null,drawCalls:null,hardwareModel:null};
+  }
+  function finishProfile(cancelReason?:string){
+    if(cancelReason)probe.cancel();
+    player.setFrameObserver(undefined);dirty=true;profileCancel.disabled=true;profileStart.disabled=!session.info();
+    if(cancelReason){profileStatus.dataset.state="cancelled";profileStatus.textContent=cancelReason;profileExport.disabled=true;return;}
+    const timings=probe.result();
+    if(!profileScenario)return;
+    profileReport={scenario:profileScenario,timings,heapAfterBytes:heapBytes()};
+    profileStatus.dataset.state="complete";profileStatus.dataset.samples=String(timings.totalFrames);
+    profileStatus.textContent=`${timings.estimatedFps.toFixed(1)} FPS estimados · p50 ${timings.intervals.p50Ms.toFixed(2)} ms · p95 ${timings.intervals.p95Ms.toFixed(2)} ms · p99 ${timings.intervals.p99Ms.toFixed(2)} ms · CPU do callback de render p95 ${timings.renderCallback.p95Ms.toFixed(2)} ms · ${timings.totalFrames} frames${timings.truncated?" (percentis da janela limitada)":""}. Sem homologação de hardware.`;
+    profileExport.disabled=false;
+  }
+  function onProfileFrame(sample:PlayerFrameTiming){
+    if(!probe.active)return;
+    try{probe.record(sample);if(!probe.active)finishProfile();}
+    catch{finishProfile("Medição cancelada: amostra de tempo inválida.");}
+  }
   function update(): void {
+    if(probe.active)finishProfile("Medição cancelada por mudança do cenário.");
+    else if(profileReport){profileStatus.textContent="Cenário alterado. O JSON disponível contém o último diagnóstico, não esta cena.";profileStatus.dataset.state="previous";}
     const info = session.info();
     if (!info) return;
+    profileStart.disabled=false;
     const active = session.activeCells();
     status.dataset.roads = String(info.roads);
     status.dataset.chunks = String(info.chunks);
@@ -144,16 +190,42 @@ async function main(): Promise<void> {
   }
 
   const redraw = () => {
-    if (!dirty || !host.clientWidth || !host.clientHeight) return;
+    if ((!dirty&&!probe.active) || !host.clientWidth || !host.clientHeight) return;
     view = fitView(tiles, host.clientWidth, host.clientHeight);
+    if(probe.active){
+      // Deterministic, small camera movement through the actual renderer;
+      // never duplicate or advance the physical world during a benchmark.
+      const angle=probe.elapsedMs/1000*Math.PI;
+      view={...view,x:view.x+Math.sin(angle)*12,y:view.y+(Math.cos(angle)-1)*6};
+    }
     renderer.render(tiles, environment, view);
     status.dataset.rendered = String(tiles.length);
     dirty = false;
   };
   const player = new Player(session.runtime, browserDriver, redraw);
-  const resize = new ResizeObserver(() => { dirty = true; });
+  const resize = new ResizeObserver(() => {
+    if(probe.active&&(profileScenario?.view.cssWidth!==host.clientWidth||profileScenario.view.cssHeight!==host.clientHeight))finishProfile("Medição cancelada: resolução alterada.");
+    dirty = true;
+  });
   resize.observe(host);
   player.start();
+  profileStart.addEventListener("click",()=>{
+    if(!session.info()||!host.clientWidth||!host.clientHeight||document.hidden)return;
+    profileScenario=profileContext();profileReport=undefined;profileExport.disabled=true;
+    profileStart.disabled=true;profileCancel.disabled=false;
+    profileStatus.dataset.state="recording";profileStatus.dataset.samples="0";
+    profileStatus.textContent="Medindo: aquecimento e amostra em andamento. Mantenha esta página visível.";
+    probe.start();player.setFrameObserver(onProfileFrame);
+  });
+  profileCancel.addEventListener("click",()=>finishProfile("Medição cancelada."));
+  profileExport.addEventListener("click",()=>{
+    if(!profileReport)return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(profileReport,null,2)],{type:"application/json"}));
+    const link=document.createElement("a");link.href=url;link.download="raka-geoworld-profile.json";document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  const onVisibility=()=>{if(document.hidden&&probe.active)finishProfile("Medição cancelada: página ficou em segundo plano.");};
+  document.addEventListener("visibilitychange",onVisibility);
 
   biomeGenerate.addEventListener("click",()=>{if(!region)return;try{if(!atlas){registerVegetationAtlas(renderer);atlas=true;}session.attachBiome(createBiomeConfig(biomePreset.value,region.width,region.height));error.textContent="";update();}catch(e){error.textContent=String(e);}});
   file.addEventListener("change", async () => {
@@ -231,6 +303,8 @@ async function main(): Promise<void> {
   file.disabled = false;
   window.addEventListener("pagehide", () => {
     generation++;waterGeneration++;
+    document.removeEventListener("visibilitychange",onVisibility);
+    if(probe.active)finishProfile("Medição cancelada: fim da sessão.");
     resize.disconnect();
     player.stop();
     session.clear();

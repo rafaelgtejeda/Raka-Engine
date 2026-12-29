@@ -56,3 +56,4 @@ All rights reserved. No public license is granted.
 
 - [Drenagem viária](docs/acceptance/road-drainage.md): primeira integração autorada de bueiros com volume contabilizado no mesmo solver de água, chuva, desastres e movimento; controles no GeoWorld Playground, ainda em validação parcial.
 - [Checklist v2 — 113 sistemas](docs/systems-v2-checklist.md): rastreabilidade de escopo, sem substituir o [checklist histórico de requisitos](docs/master-checklist.md).
+- [Diagnóstico GeoWorld](docs/acceptance/geoworld-profiler.md): medição opt-in de frame com movimento de câmera, percentis, tempo CPU e exportação de cenário; hardware/baseline final pendentes.
