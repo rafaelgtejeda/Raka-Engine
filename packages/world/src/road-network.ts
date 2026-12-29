@@ -1,3 +1,4 @@
+import { StreetLightingNetwork } from "./street-lighting";
 import { LevelRoadNetwork } from "./road-levels";
 import { RoadInfrastructure } from "./road-infrastructure";
 import { importGeoRoads, type GeoPoint, type GeoRoad } from "./geoworld";
@@ -36,12 +37,13 @@ function dryCondition(surface: RoadSurface): RoadCondition {
  */
 export class RoadNetwork {
   readonly infrastructure: RoadInfrastructure;
+  readonly lighting: StreetLightingNetwork;
   readonly levels: LevelRoadNetwork;
   private readonly cells = new Map<string, RoadCell>();
   private readonly profiles = new Map<string, RoadProfile>();
   private readonly conditions = new Map<string, RoadCondition>();
 
-  constructor(definitions: readonly RoadDefinition[], origin: GeoPoint, readonly metersPerTile: number, seed: number, fixtures: unknown = [], levels: unknown = undefined) {
+  constructor(definitions: readonly RoadDefinition[], origin: GeoPoint, readonly metersPerTile: number, seed: number, fixtures: unknown = [], levels: unknown = undefined, lamps: unknown = []) {
     if (!Number.isFinite(metersPerTile) || metersPerTile <= 0 || !Number.isSafeInteger(seed)) {
       throw new RangeError("Invalid road network configuration");
     }
@@ -117,6 +119,7 @@ export class RoadNetwork {
       }
     }
     this.infrastructure = new RoadInfrastructure(fixtures, metersPerTile, (x,y)=>this.cells.has(key(x,y)));
+    this.lighting = new StreetLightingNetwork(lamps,(x,y,rx,ry)=>!this.cellAt(x,y)&&!!this.cellAt(rx,ry)&&!this.infrastructure.at(rx,ry).some(f=>f.kind==="crosswalk"||f.kind==="signal")&&this.levels.at(x*metersPerTile,y*metersPerTile).length===0);
   }
 
   cellAt(x: number, y: number): RoadCell | undefined { return this.cells.get(key(x, y)); }

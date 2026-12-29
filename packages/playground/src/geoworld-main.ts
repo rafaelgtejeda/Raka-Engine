@@ -1,4 +1,4 @@
-import { PixiTileRenderer, type Tile, type TileView } from "../../graphics/src/index";
+import { PixiTileRenderer, type Tile, type TileView, type Environment } from "../../graphics/src/index";
 import { qualityProfiles } from "../../graphics/src/quality";
 import { Player, GeoWorldSession, browserDriver, type ActiveRoadCell, type DisasterWorldSession } from "@raka/player";
 import { MAX_GEO_PROJECT_FILE, type RoadWeather } from "@raka/world";
@@ -9,6 +9,7 @@ import type {DisasterKind} from "@raka/disaster";
 import { tileWaterStyle,validateWaterConfig } from "@raka/water";
 import { roadColor } from "./road-demo";
 import { roadArtwork } from "./road-surface";
+import { registerStreetLampSprites,streetLampTiles,streetLampEnvironment } from "./street-lamp-art";
 
 const cellKey = (x: number, y: number) => `${x}:${y}`;
 async function main(): Promise<void> {
@@ -34,7 +35,11 @@ async function main(): Promise<void> {
   const roadStatus = document.querySelector<HTMLOutputElement>("#geo-road-status")!;
   const roadStep = document.querySelector<HTMLButtonElement>("#geo-road-step")!;
   const sun = document.querySelector<HTMLButtonElement>("#geo-sun")!;
+  const lampClock=document.querySelector<HTMLSelectElement>("#geo-lamp-clock")!;
+  const lampPower=document.querySelector<HTMLInputElement>("#geo-lamp-power")!;
+  const lampStatus=document.querySelector<HTMLOutputElement>("#geo-lamp-status")!;
   const renderer = await PixiTileRenderer.mount(host, qualityProfiles.medium);
+  let lampSprites=false,environment:Environment|undefined;
   const biomePreset=document.querySelector<HTMLSelectElement>("#geo-biome-preset")!,biomeGenerate=document.querySelector<HTMLButtonElement>("#geo-biome-generate")!,biomeStatus=document.querySelector<HTMLOutputElement>("#geo-biome-status")!;
   for(const p of BIOMES)biomePreset.append(new Option(p.label,p.id));
   let atlas=false;
@@ -119,6 +124,14 @@ async function main(): Promise<void> {
     if(vegetation){const plants=vegetation.instances({x:x0-vegetation.originX,y:y0-vegetation.originY,width:info.chunkSize,height:info.chunkSize},384);
       tiles.push(...vegetationTiles(plants,()=>0,elapsed,weather.rain).map(p=>({...p,x:p.x+vegetation.originX-x0,y:p.y+vegetation.originY-y0})));
     }
+    const halo=8,posts=session.streetLightingIn({x:x0-halo,y:y0-halo,width:info.chunkSize+halo*2,height:info.chunkSize+halo*2});
+    const visible=posts.filter(p=>p.x>=x0&&p.x<x0+info.chunkSize&&p.y>=y0&&p.y<y0+info.chunkSize);
+    if(visible.length&&!lampSprites){registerStreetLampSprites(renderer);lampSprites=true;}
+    tiles.push(...streetLampTiles(posts,x0,y0,info.chunkSize,info.metersPerTile));
+    environment=streetLampEnvironment(posts,x0,y0,info.chunkSize,info.metersPerTile,session.streetLightingHour(),qualityProfiles.medium.maxLights);
+    lampClock.disabled=false;lampPower.disabled=session.streetLightingCircuits().length===0;
+    lampStatus.dataset.posts=String(visible.length);lampStatus.dataset.lit=String(visible.filter(p=>p.lit).length);lampStatus.dataset.lights=String(environment?.lights.length??0);
+    lampStatus.textContent=`Postes: ${visible.length} · acesos: ${lampStatus.dataset.lit} · visualização diagnóstica (luz aproximada)`;
     updateSelection();
     dirty = true;
   }
@@ -126,7 +139,7 @@ async function main(): Promise<void> {
   const redraw = () => {
     if (!dirty || !host.clientWidth || !host.clientHeight) return;
     view = fitView(tiles, host.clientWidth, host.clientHeight);
-    renderer.render(tiles, undefined, view);
+    renderer.render(tiles, environment, view);
     status.dataset.rendered = String(tiles.length);
     dirty = false;
   };
@@ -146,7 +159,7 @@ async function main(): Promise<void> {
       const json = await selectedFile.text();
       if (id !== generation) return;
       session.replaceJSON(json);
-      selected = undefined;
+      selected = undefined;lampClock.value="12";lampPower.checked=true;
       elapsed = 0;disasters=null;region=null;weather={rain:0,sun:1,temperatureC:20};
       error.textContent = "";
       update();
@@ -178,6 +191,8 @@ async function main(): Promise<void> {
   disasterStep.addEventListener("click",()=>{
     try{session.advanceClimate(weather,5);elapsed+=5;error.textContent="";update();}catch(cause){error.textContent=String(cause);}
   });
+  lampClock.addEventListener("change",()=>{session.setStreetLightingHour(Number(lampClock.value));update();});
+  lampPower.addEventListener("change",()=>{for(const circuit of session.streetLightingCircuits())session.setStreetLightingCircuit(circuit,lampPower.checked);update();});
   const navigate = (delta: number) => {
     const info = session.info();
     if (!info) return;

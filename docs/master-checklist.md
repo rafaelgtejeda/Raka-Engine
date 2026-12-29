@@ -81,7 +81,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
 | ROAD-007 | Bueiros | Média (P1) | P | — |
-| ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | P | [Catálogo e implantação](design/brazilian-street-lighting.md); implementação pendente |
+| ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | A | Catálogo autorado 2.5D, validação de posição, circuitos, água/desastres/colisão, Studio e Playground; geração, rede elétrica, fotometria e visual/hardware pendentes; [design](design/brazilian-street-lighting.md) |
 | ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático e marca de superfície parcial; suspensão, retenção hidráulica e validação visual pendentes |
 | ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático e bandas projetadas de acordo com comprimento; suspensão, colisão e validação visual pendentes |
 | ROAD-011 | Trânsito | Média (P1) | A | Semáforos e sinalização autorada; agentes, frenagem e regras pendentes |

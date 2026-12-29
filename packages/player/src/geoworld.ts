@@ -3,7 +3,7 @@ import { Runtime } from "../../runtime/src/index";
 import {
   openGeoWorldProject, type GeoWorldPrepared, type GeoPoint, type RoadCell,
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
-  type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
+  type StreetLampSample, type StreetLampBounds, type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
 } from "../../world/src/index";
 
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
@@ -47,6 +47,7 @@ export class GeoWorldSession {
   private selected = 0;
   private entities: Entity[] = [];
   private totalCells = 0;
+  private lightingHour=12;
   private disasters:DisasterWorldSession|null=null;
   private vegetation:VegetationRegion|null=null;
   private vegetationSurface:VegetationSurface|null=null;
@@ -61,7 +62,7 @@ export class GeoWorldSession {
     if (!chunk) throw new Error("GeoWorld project has no occupied chunks");
     // All format and geometry validation precedes any change to the ECS.
     this.replaceEntities(chunk.cells);
-    this.prepared = next;
+    this.prepared = next;this.lightingHour=12;
     this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = initial;
     this.totalCells = next.network.roadCells().length;
@@ -123,7 +124,7 @@ export class GeoWorldSession {
     const r=this.waterRegion;if(!r||!this.prepared)throw new Error("Attach a water region first");
     const c=validateBiomeConfig(raw);if(c.width!==r.simulation.width||c.height!==r.simulation.height)throw new RangeError("Biome grid mismatch");
     const structures=this.disasters?.buildings()??[],occupied=[...(this.disasters?.safePoints()??[]),...(this.disasters?.citizens()??[])];
-    const terrain=r.simulation.config().cells.map((cell,i)=>{const x=i%c.width,y=Math.floor(i/c.width);return {elevation:cell.elevation,waterDepth:r.simulation.cell(x,y)!.depth,blocked:!!this.prepared!.network.cellAt(x+r.x,y+r.y)||structures.some(b=>x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height)||occupied.some(b=>Math.round(b.x)===x&&Math.round(b.y)===y)};});
+    const terrain=r.simulation.config().cells.map((cell,i)=>{const x=i%c.width,y=Math.floor(i/c.width);return {elevation:cell.elevation,waterDepth:r.simulation.cell(x,y)!.depth,blocked:!!this.prepared!.network.cellAt(x+r.x,y+r.y)||!!this.prepared!.network.lighting.at(x+r.x,y+r.y)||structures.some(b=>x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height)||occupied.some(b=>Math.round(b.x)===x&&Math.round(b.y)===y)};});
     const next=new VegetationRegion(c,terrain,r.x,r.y);
     if(this.disasters)this.disasters.attachVegetation(next);else this.vegetationSurface=new VegetationSurface(next,r.simulation);
     this.vegetation=next;return next;
@@ -147,6 +148,7 @@ export class GeoWorldSession {
 
   /** Movement reads the same water state as rendering; no duplicate simulation. */
   movementFactorAt(x:number,y:number):number {
+    if(this.prepared?.network.lighting.at(x,y))return 0;
     const impact=this.disasterAt(x,y);if(impact)return impact.blocked?0:impact.speedFactor;
     const road=this.prepared?.network.cellAt(x,y);
     return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined)*(this.vegetation?.movementFactor(x-this.vegetation.originX,y-this.vegetation.originY)??1);
@@ -174,6 +176,16 @@ export class GeoWorldSession {
     const blockedByHeight=vehicleHeight>sample.headroom;
     const movementFactor=blockedByHeight?0:surfaceMovementFactor(localWater,sample.condition);
     return {...sample,condition:surfaceRoadCondition(sample.condition,localWater),waterDepth:depth,movementFactor,blocked:blockedByHeight||movementFactor===0};
+  }
+
+  /** Explicit scenario clock and circuit state; independent from wall-clock time. */
+  setStreetLightingHour(hour:number):void{if(!this.prepared||!Number.isFinite(hour)||hour<0||hour>=24)throw new RangeError("Invalid lighting hour");this.lightingHour=hour;}
+  streetLightingHour():number{return this.lightingHour;}
+  streetLightingCircuits():readonly string[]{return this.prepared?.network.lighting.circuitIds()??[];}
+  setStreetLightingCircuit(circuit:string,powered:boolean):void{if(!this.prepared)throw new Error("No map");this.prepared.network.lighting.setCircuitPowered(circuit,powered);}
+  streetLightingIn(bounds:StreetLampBounds):readonly StreetLampSample[]{
+    const lighting=this.prepared?.network.lighting;if(!lighting)return [];
+    return lighting.inBounds(bounds).map(p=>lighting.sample(p,{hour:this.lightingHour,waterDepth:this.waterAt(p.x,p.y)?.depth??0,hazard:this.disasterAt(p.x,p.y)?.disaster.hazard??0}));
   }
 
   /** Global raster connections, including neighbours outside the active chunk. */
@@ -222,7 +234,7 @@ export class GeoWorldSession {
 
   clear(): void {
     this.replaceEntities([]);
-    this.prepared = null;
+    this.prepared = null;this.lightingHour=12;
     this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = 0;
     this.totalCells = 0;
