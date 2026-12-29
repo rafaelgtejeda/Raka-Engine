@@ -6,7 +6,7 @@ Base auditada: PR #13 head `55b41b2ffd6804bf26cf96b9a31ac31986eca450`, merge `70
 
 **Estados:** A = parcial, F = fundação, P = planejado explícito, U = não confirmado. Os 113 itens permanecem desmarcados: E6 não comprovado. E0 escopo aceito; E1 evidência localizada/parcial ou pendente; E2/E3 resultados por teste, não inferir cobertura integral; E4/E5/E6 pendentes salvo evidência específica formal. Cada nova entrega deve registrar os [gates E0–E6](scope-v2/RAKA_HOMOLOGATION_STANDARD.md).
 
-Triagem: A=35, F=24, P=19, U=35. Total 113. A execução Quality no head #13 confirmou 273 testes e esta mudança local 282; não significa 282 sistemas ou aprovação E6.
+Triagem atualizada: A=36, F=23, P=19, U=35. Total 113. A execução Quality no head #13 confirmou 273 testes e esta mudança local 282; não significa 282 sistemas ou aprovação E6.
 
 
 ## Fundamentos
@@ -154,13 +154,13 @@ Triagem: A=35, F=24, P=19, U=35. Total 113. A execução Quality no head #13 con
 | TLS08 | Animation Editor | U | Média | TOOLS-008 | animation e Studio: candidatos | Timeline editável e preview. |
 | TLS09 | Particle Editor | U | Alta | GFX-010 | particles: candidato, não editor | Editor funcional e limites. |
 | TLS10 | Visual Scripting | U | Média | — | Sem grafo visual identificado | Tipos, ciclos, editor e integração. |
-| TLS11 | Profiler | F | Alta | QA-006/007/010 | debugger FrameStats (média/FPS) | Percentis, CPU, GPU, memória, exportação. |
+| TLS11 | Profiler | A | Alta | QA-006/007/010 | debugger FrameProbe, PlayerFrameTiming e [GeoWorld](acceptance/geoworld-profiler.md) | GPU, draw calls, memória completa, stress e hardware. |
 | TLS12 | Debugger | F | Alta | QA-004 | debugger FrameStats; sem inspector completo | Eventos, estado e reprodução. |
 | TLS13 | Playground | A | Média | TOOLS-003/QA-003 | playground e scripts/*-browser.mjs | Reset/seed/versionamento, visual e stress. |
 | TLS14 | Plugin SDK | F | Média | TOOLS-010 | plugins/sdk | API versionada, instalação e compatibilidade. |
 | TLS15 | Asset Pipeline | F | Alta | GFX-004 | assets/graphics (cache e atlas) | Importação, licença, compressão e pipeline. |
 | TLS16 | Build & Export | A | Alta | QA-002/TOOLS-011–013 | CI builds Studio/Playground | Exportação de jogos, mobile, reprodução. |
-| TLS17 | Automated Testing | A | Alta | QA-001–006/011 | 11 workflows; npm test; browser scripts | Regressão visual, métricas, evidência por ID. |
+| TLS17 | Automated Testing | A | Alta | QA-001–006/011 | 11 workflows; npm test; browser scripts; comparação de pixels intra-run | Baseline aprovada, cenários amplos, métricas em hardware e evidência por ID. |
 
 ## Prioridade de continuidade
 

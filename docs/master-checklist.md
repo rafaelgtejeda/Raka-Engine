@@ -48,7 +48,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GFX-013 | GPU | Alta (P0) | A | — |
 | GFX-014 | Multidões (backlog, não bloqueia 1.0) | Média (P2) | A | — |
 | GFX-016 | Materiais com iluminação fisicamente inspirada em 2D/2.5D | Alta (P0) | A | Parâmetros de pavimento; shader, mapas e validação pendentes |
-| GFX-017 | Regressão visual e orçamento de frame | Alta (P0) | P | [Gate](acceptance/professional-quality.md) |
+| GFX-017 | Regressão visual e orçamento de frame | Alta (P0) | A | [Diagnóstico de câmera](acceptance/geoworld-profiler.md); baseline e hardware pendentes |
 
 ## GEO
 
@@ -316,8 +316,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | QA-002 | GitHub Actions | Alta (P0) | I | — |
 | QA-003 | Browser | Alta (P0) | I | — |
 | QA-004 | Integração | Alta (P0) | A | Testes FixedStepClock/ECS e pipeline de cena v1; [aceitação](acceptance/scene-pipeline.md) |
-| QA-005 | Regressão visual | Alta (P0) | A | — |
-| QA-006 | Desempenho | Alta (P0) | A | — |
+| QA-005 | Regressão visual | Alta (P0) | A | [Comparação intra-run de câmera](acceptance/geoworld-profiler.md); baseline entre versões pendente |
+| QA-006 | Desempenho | Alta (P0) | A | [FrameProbe](acceptance/geoworld-profiler.md), exportação CPU/rAF; GPU, memória completa e dispositivos pendentes |
 | QA-007 | GPU real | Alta (P0) | P | — |
 | QA-008 | Android real | Alta (P0) | P | — |
 | QA-009 | iOS real | Alta (P0) | P | — |

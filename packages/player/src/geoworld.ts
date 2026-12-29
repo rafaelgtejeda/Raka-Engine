@@ -27,6 +27,7 @@ export interface GeoWorldInfo {
   format: "geojson" | "overpass";
   origin: GeoPoint;
   metersPerTile: number;
+  seed:number;
   provenance: GeoProvenance;
   attribution: string | null;
   roads: number;
@@ -239,7 +240,7 @@ export class GeoWorldSession {
     if (!map) return null;
     return {
       format: map.document.format, origin: { ...map.origin },
-      metersPerTile: map.network.metersPerTile, provenance: { ...map.project.provenance },
+      metersPerTile: map.network.metersPerTile, seed:map.project.options.seed, provenance: { ...map.project.provenance },
       attribution: map.document.attribution, roads: map.document.roads.length,
       fallbacks: map.document.sources.filter(s => s.surfaceSource === "project-default").length,
       chunks: map.chunks.length, totalCells: this.totalCells,

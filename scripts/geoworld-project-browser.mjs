@@ -211,6 +211,53 @@ try {
   assert.equal(Number(await drainStatus.getAttribute("data-removed")),removed);
   await page.screenshot({path:"geoworld-project-drainage.png",fullPage:true});
   evidence.cases.push({name:"road-drainage-single-water-ledger",capacityLitersPerSecond:15,removedCubicMeters:removed,balance:Number(await water.getAttribute("data-balance"))});
+  // Real Player + Pixi camera redraw measurement; compare pixels inside the
+  // same runner before/during/after movement, not against an approved baseline.
+  await page.getByText("Diagnóstico de desempenho",{exact:true}).click();
+  const profile=page.locator("#geo-profile-status");
+  await page.getByRole("button",{name:"Medir desempenho",exact:true}).click();
+  await page.getByRole("button",{name:"Cancelar medição",exact:true}).click();
+  assert.equal(await profile.getAttribute("data-state"),"cancelled");
+  assert.ok(await page.getByRole("button",{name:"Exportar diagnóstico JSON",exact:true}).isDisabled());
+  const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+  await settle();
+  const beforeCamera=await canvas.screenshot();
+  const elapsedBefore=await climate.getAttribute("data-seconds");
+  await page.getByRole("button",{name:"Medir desempenho",exact:true}).click();
+  await page.waitForTimeout(500);
+  const movingCamera=await canvas.screenshot();
+  await page.waitForFunction(()=>document.querySelector("#geo-profile-status")?.dataset.state==="complete",{},{timeout:30000});
+  await settle();
+  const afterCamera=await canvas.screenshot();
+  const pixelDiff=await page.evaluate(async({before,moving,after})=>{
+    async function decode(base64){
+      const img=new Image();img.src="data:image/png;base64,"+base64;await img.decode();
+      const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+      const g=c.getContext("2d");g.drawImage(img,0,0);
+      return g.getImageData(0,0,c.width,c.height).data;
+    }
+    const a=await decode(before),b=await decode(moving),c=await decode(after);
+    if(a.length!==b.length||a.length!==c.length)throw new Error("Different canvas capture dimensions");
+    let movingPixels=0,resetPixels=0;
+    for(let i=0;i<a.length;i+=4){
+      if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>8)movingPixels++;
+      if(Math.max(Math.abs(a[i]-c[i]),Math.abs(a[i+1]-c[i+1]),Math.abs(a[i+2]-c[i+2]))>8)resetPixels++;
+    }
+    return {motionFraction:movingPixels/(a.length/4),resetDifference:resetPixels/(a.length/4)};
+  },{before:beforeCamera.toString("base64"),moving:movingCamera.toString("base64"),after:afterCamera.toString("base64")});
+  assert.ok(pixelDiff.motionFraction>.001,"Camera movement must produce a visible image change");
+  assert.ok(pixelDiff.resetDifference<.005,"Scene must substantially return to its original pixels");
+  assert.equal(await climate.getAttribute("data-seconds"),elapsedBefore,"Profiling must not advance climate");
+  const [profileDownload]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Exportar diagnóstico JSON",exact:true}).click()]);
+  const profilePath=join(temp,"profile.json");await profileDownload.saveAs(profilePath);
+  const report=JSON.parse(readFileSync(profilePath,"utf8"));
+  assert.equal(report.scenario.seed,317);assert.equal(report.scenario.scenario,"geoworld-camera-redraw");
+  assert.equal(report.timings.state,"complete");assert.ok(report.timings.measuredMs>=5000);
+  assert.ok(report.timings.totalFrames>0);assert.ok(report.timings.intervals.p95Ms>=report.timings.intervals.p50Ms);
+  assert.equal(report.scenario.gpuTimeMs,null);
+  evidence.cases.push({name:"geoworld-camera-profile-and-reset",report,pixelDiff});
+  writeFileSync("geoworld-project-profile.png",movingCamera);
+  await page.screenshot({path:"geoworld-project-profile-result.png",fullPage:true});
   assert.deepEqual(evidence.errors, []);
 } finally {
   writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));

@@ -49,6 +49,11 @@
     <output id="geo-lamp-status" aria-live="polite"></output>
     <output id="geo-climate">Simulação de pavimento pausada.</output>
     <div id="geo-game" aria-label="Prévia isométrica do chunk"></div>
+    <details><summary>Diagnóstico de desempenho</summary>
+      <p>1 s de aquecimento e 5 s de amostragem. Redesenha a cena com movimento de câmera; não avança a simulação climática. Tempos de CPU e intervalos de frame; não mede diretamente a GPU.</p>
+      <div class="controls"><button id="geo-profile-start" disabled>Medir desempenho</button><button id="geo-profile-cancel" disabled>Cancelar medição</button><button id="geo-profile-export" disabled>Exportar diagnóstico JSON</button></div>
+      <output id="geo-profile-status" aria-live="polite">Carregue um projeto para medir.</output>
+    </details>
     <output id="geo-road-status" aria-live="polite"></output>
     <output id="geo-selection" aria-live="polite">Selecione uma célula de via.</output>
     <details><summary>Biomas e vegetação na região de água</summary>

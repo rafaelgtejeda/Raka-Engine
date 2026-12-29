@@ -64,3 +64,9 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - Snapshot completo do head #13 reconstruído e verificado por hash Git de cada um dos 345 blobs antes de modificar. Drenagem ROAD-007/URB10 implementada parcialmente: autoria, capacidade, obstrução, estado operacional e balanço hidráulico compartilhado com clima/desastre/pavimento; [aceitação](acceptance/road-drainage.md).
 - Local: Node 24.24.0, typecheck, 282/282 testes em 90 arquivos (9 novos), builds Studio e Playground. Chromium local não possui o binário; browser CI e captura deste recorte pendentes. Hardware real não medido.
 - [Catálogo v2](systems-v2-checklist.md) reconcilia os 113 sistemas planejados com os requisitos antigos sem descartar IDs. Prioridade alta: regressão visual, instrumentação de desempenho e integração do núcleo. Continuidade viária: calçadas, faixas direcionais e tráfego, lotes e geração urbana.
+
+
+## Continuidade — diagnóstico de desempenho P0 (2026-12-29)
+- PR #14 confirmado e mesclado (`2fe7cefe9c5f6de726f1515b74dae00981f271ca`): 22/22 workflows, 282 testes/90 arquivos e builds; browser confirma capacidade de 15 L/s, 0,900 m³ drenados e balanço 1,7167e-11 m³. Captura diagnóstica inspecionada. [Evidência](acceptance/road-drainage.md).
+- GFX-017/QA-005/QA-006/TLS11: FrameStats circular, FrameProbe, observer opcional Player e diagnóstico GeoWorld com movimento de câmera real, amostra/warmup, percentis p50/p95/p99, CPU, FPS estimado, dimensões, seed, versão e exportação. Comparação de pixels antes/durante/depois no browser, sem simular time climático durante diagnóstico.
+- Local Node 24.24.0: typecheck, 289 testes/91 arquivos (7 novos) e builds Studio/Playground aprovados. Browser CI e inspeção deste recorte pendentes. GPU/hardware de referência, baseline visual e stress integrado não comprovados. [Aceitação](acceptance/geoworld-profiler.md).
