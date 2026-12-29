@@ -1,6 +1,6 @@
 import {clamp,inRange,MAX_DEPTH,validateWaterConfig,type WaterClimate,type WaterConfig} from "./config";
 export interface WaterCellState {elevation:number;depth:number;wetness:number;flowX:number;flowY:number;shore:boolean}
-export interface WaterLedger {initial:number;rain:number;inflow:number;outflow:number;infiltrated:number;evaporated:number;drained:number;overflow:number;surfaceInflow:number;surfaceOutflow:number;stored:number;error:number}
+export interface WaterLedger {initial:number;rain:number;inflow:number;outflow:number;infiltrated:number;evaporated:number;drained:number;roadDrained:number;overflow:number;surfaceInflow:number;surfaceOutflow:number;stored:number;error:number}
 const WET=.001, GRAVITY=9.81;
 export class WaterSimulation {
   private readonly settings:WaterConfig;
@@ -17,8 +17,9 @@ export class WaterSimulation {
   private readonly bed:Float64Array;
   private readonly friction:Float64Array;
   private readonly infiltration:Float64Array;
+  private readonly roadDrainCapacity:Float64Array;
   private time=0;
-  private totals={initial:0,rain:0,inflow:0,outflow:0,infiltrated:0,evaporated:0,drained:0,overflow:0,surfaceInflow:0,surfaceOutflow:0};
+  private totals={initial:0,rain:0,inflow:0,outflow:0,infiltrated:0,evaporated:0,drained:0,roadDrained:0,overflow:0,surfaceInflow:0,surfaceOutflow:0};
   constructor(config:unknown){
     this.settings=validateWaterConfig(config);const n=this.settings.cells.length;
     this.depth=Float64Array.from(this.settings.cells,c=>c.depth);
@@ -28,6 +29,7 @@ export class WaterSimulation {
     this.bed=Float64Array.from(this.settings.cells,c=>c.elevation);
     this.friction=Float64Array.from(this.settings.cells,c=>c.roughness??.035);
     this.infiltration=Float64Array.from(this.settings.cells,c=>c.infiltration);
+    this.roadDrainCapacity=new Float64Array(n);
     this.area=this.settings.cellMeters**2;this.totals.initial=this.volume();
   }
   get elapsedSeconds(){return this.time;}
@@ -63,6 +65,10 @@ export class WaterSimulation {
       const takeIn=Math.min(depth,this.infiltration[i]!/3_600_000*dt);depth-=takeIn;this.totals.infiltrated+=takeIn*area;
       const takeEv=Math.min(depth,evap);depth-=takeEv;this.totals.evaporated+=takeEv*area;
       const takeDrain=Math.min(depth,cell.drain/1000/area*dt);depth-=takeDrain;this.totals.drained+=takeDrain*area;
+      // External authored road capacity is a separate, bounded sink. The
+      // ledger includes it in total drainage once, with a diagnostic subtotal.
+      const roadDrain=Math.min(depth,this.roadDrainCapacity[i]!/1000/area*dt);
+      depth-=roadDrain;this.totals.drained+=roadDrain*area;this.totals.roadDrained+=roadDrain*area;
       this.depth[i]=depth;
     }
     // Conservative shallow-water approximation: hydraulic head, wet face
@@ -116,6 +122,17 @@ export class WaterSimulation {
     const discharge=moved/dt*this.settings.cellMeters;
     velocity[a]=velocity[a]!+discharge;velocity[b]=velocity[b]!+discharge;
   }
+  /** Effective external road drainage in L/s per cell, independent of base
+   * authored drains. Fixed-head boundary cells cannot act as road sinks.
+   * Validate atomically and copy; never modify the authored config or mass. */
+  setRoadDrainCapacity(capacity:Float64Array):void {
+    if(!(capacity instanceof Float64Array)||capacity.length!==this.depth.length||
+      !capacity.every((rate,i)=>inRange(rate,0,1000)&&(rate===0||this.settings.cells[i]!.boundary==="none")))
+      throw new RangeError("Invalid road drain capacity");
+    this.roadDrainCapacity.set(capacity);
+  }
+  /** Current installed effective capacity in litres per second; not measured flow. */
+  roadDrainCapacityLitersPerSecond():number{return this.roadDrainCapacity.reduce((sum,rate)=>sum+rate,0);}
   /** Vegetated soil modifies local resistance and infiltration without
    * altering the authored bed, water depth, clock or mass ledger. */
   setVegetationCover(cover:Float64Array):void {

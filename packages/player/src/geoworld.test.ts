@@ -176,3 +176,44 @@ it("integrates authored street lamps with water, circuits, collision and chunk c
  s.enableDisasters();expect(s.disasterAt(1,1)?.blocked).toBe(true);
  s.clear();expect(s.streetLightingIn(bounds)).toEqual([]);
 });
+
+describe("GeoWorld stormwater integration",()=>{
+ const drain={id:"bueiro",x:1,y:0,kind:"storm-drain",axis:"x",side:"positive",capacityLitersPerSecond:20,clogging:.25,provenance:"manual"} as const;
+ const drainageProject=exportGeoWorldProject(prepareGeoWorld(source,{...project.project.options,fixtures:[drain]}));
+ const makeConfig=()=>({version:1,preset:"urban",width:8,height:4,cellMeters:10,flowRate:0,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:32},(_,i)=>({elevation:0,depth:i===1?.1:0,infiltration:0,drain:0,boundary:"none",level:0}))});
+ const weather={rain:1,sun:0,temperatureC:20};
+ it("drains the authoritative water, improves movement, preserves the ledger and survives chunk changes",()=>{
+  const a=new GeoWorldSession(),b=new GeoWorldSession();
+  for(const s of [a,b]){s.replaceJSON(drainageProject);s.attachWater(makeConfig(),0,0);}
+  b.setRoadDrainsEnabled(false);
+  expect(a.roadDrainStatus().effectiveLitersPerSecond).toBe(15);
+  const initial=a.info()!.selected;a.selectChunk(0);
+  for(const s of [a,b])s.advanceClimate(weather,60);
+  a.selectChunk(initial);
+  expect(a.waterAt(1,0)!.depth).toBeLessThan(b.waterAt(1,0)!.depth);
+  expect(a.movementFactorAt(1,0)).toBeGreaterThan(b.movementFactorAt(1,0));
+  expect(a.roadDrainStatus().removedCubicMeters).toBeCloseTo(.9,8);
+  expect(b.roadDrainStatus().removedCubicMeters).toBe(0);
+  expect(Math.abs(a.waterLedger()!.error)).toBeLessThan(1e-8);
+  a.setRoadDrainsEnabled(false);a.advanceClimate(weather,1);
+  expect(a.roadDrainStatus().removedCubicMeters).toBeCloseTo(.9,8);
+  a.setRoadDrainsEnabled(true);a.advanceClimate(weather,1);
+  expect(a.roadDrainStatus().removedCubicMeters).toBeCloseTo(.915,8);
+ });
+ it("uses the same sink during disaster ticks and doesn't duplicate the drain",()=>{
+  const s=new GeoWorldSession();s.replaceJSON(drainageProject);s.attachWater(makeConfig(),0,0);s.enableDisasters();
+  s.scheduleDisaster({kind:"flood",x:1,y:0,radius:2,intensity:.6,duration:10});
+  s.advanceClimate(weather,5);
+  expect(s.roadDrainStatus().removedCubicMeters).toBeCloseTo(.075,8);
+  expect(s.waterLedger()!.surfaceInflow).toBeGreaterThan(0);
+  expect(Math.abs(s.waterLedger()!.error)).toBeLessThan(1e-6);
+ });
+ it("does not attach a sink to a fixed boundary or to a different region; resets state on reload",()=>{
+  const s=new GeoWorldSession();s.replaceJSON(drainageProject);
+  const config=makeConfig();config.cells[1]!.boundary="outlet";
+  s.attachWater(config,0,0);expect(s.roadDrainStatus().effectiveLitersPerSecond).toBe(0);
+  s.attachWater(makeConfig(),50,50);expect(s.roadDrainStatus().effectiveLitersPerSecond).toBe(0);
+  s.setRoadDrainsEnabled(false);s.replaceJSON(drainageProject);
+  expect(s.roadDrainStatus()).toEqual({enabled:true,authored:1,effectiveLitersPerSecond:0,removedCubicMeters:0});
+ });
+});

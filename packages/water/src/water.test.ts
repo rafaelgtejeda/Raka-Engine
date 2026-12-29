@@ -53,3 +53,29 @@ it("conserves explicit disaster source and sink, including overflow, and rejects
  const before=sim.renderField();expect(()=>sim.applySurfaceExchange(new Float64Array([1,0,NaN,0]))).toThrow();expect(sim.renderField()).toEqual(before);
  const depth=new Float64Array(4);sim.copyDepth(depth);expect([...depth]).toEqual([20,0,.05,.2]);
 });
+
+describe("external road stormwater drains",()=>{
+ it("accounts for L/s once while retaining the base authored sink",()=>{
+  const sim=new WaterSimulation(config([cellConfig(0,1,{drain:2}),cellConfig(),cellConfig(),cellConfig()],{flowRate:0}));
+  const rates=new Float64Array([8,0,0,0]);
+  sim.setRoadDrainCapacity(rates);
+  rates[0]=100; // caller mutation must not modify the simulation
+  sim.advance(10,dry);
+  const result=sim.ledger();
+  expect(result.roadDrained).toBeCloseTo(.08,10);
+  expect(result.drained).toBeCloseTo(.10,10);
+  expect(sim.cell(0,0)!.depth).toBeCloseTo(.9,10);
+  expect(result.error).toBeCloseTo(0,10);
+  expect(sim.config().cells[0]!.drain).toBe(2);
+ });
+ it("never drains more water than present and preserves the prior rates on invalid updates",()=>{
+  const sim=new WaterSimulation(config([cellConfig(0,.001),cellConfig(),cellConfig(),cellConfig(0,0,{boundary:"outlet"})],{flowRate:0}));
+  sim.setRoadDrainCapacity(new Float64Array([5,0,0,0]));
+  for(const bad of [[NaN,0,0,0],[1,-1,0,0],[1,0,0,5],[1001,0,0,0],[1,0]])
+   expect(()=>sim.setRoadDrainCapacity(new Float64Array(bad))).toThrow();
+  sim.advance(10,dry);
+  expect(sim.cell(0,0)!.depth).toBe(0);
+  expect(sim.ledger().roadDrained).toBeCloseTo(.001,10);
+  expect(sim.ledger().error).toBeCloseTo(0,10);
+ });
+});

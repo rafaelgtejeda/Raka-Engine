@@ -47,3 +47,14 @@ describe("isometric road surface artwork",()=>{
   expect(decals.flatMap(x=>x.points).every(p=>p.u>=0&&p.u<=1&&p.v>=0&&p.v<=1)).toBe(true);
  });
 });
+
+describe("storm drain visuals",()=>{
+ it("keeps the grate bounded, rotated and on the authored curb side",()=>{
+  const fixture:RoadFixture={...base,kind:"storm-drain",axis:"x",side:"negative",capacityLitersPerSecond:10,clogging:0};
+  const marks=(f:RoadFixture)=>roadArtwork(cell,dry,straight,[f],10).filter(x=>x.kind==="drain");
+  const negative=marks(fixture);expect(negative).toHaveLength(6);
+  expect(negative.flatMap(x=>x.points).every(p=>p.v<.11&&p.u>=0&&p.u<=1)).toBe(true);
+  expect(marks({...fixture,axis:"y"})[0]!.points).toEqual(negative[0]!.points.map(p=>({u:p.v,v:p.u})));
+  expect(marks({...fixture,side:"positive"}).flatMap(x=>x.points).every(p=>p.v>.89&&p.v<=1)).toBe(true);
+ });
+});

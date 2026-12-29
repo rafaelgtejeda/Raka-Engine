@@ -48,6 +48,7 @@ export class GeoWorldSession {
   private entities: Entity[] = [];
   private totalCells = 0;
   private lightingHour=12;
+  private roadDrainsEnabled=true;
   private disasters:DisasterWorldSession|null=null;
   private vegetation:VegetationRegion|null=null;
   private vegetationSurface:VegetationSurface|null=null;
@@ -62,7 +63,7 @@ export class GeoWorldSession {
     if (!chunk) throw new Error("GeoWorld project has no occupied chunks");
     // All format and geometry validation precedes any change to the ECS.
     this.replaceEntities(chunk.cells);
-    this.prepared = next;this.lightingHour=12;
+    this.prepared = next;this.lightingHour=12;this.roadDrainsEnabled=true;
     this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = initial;
     this.totalCells = next.network.roadCells().length;
@@ -107,9 +108,35 @@ export class GeoWorldSession {
     if(!this.prepared||!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||!Number.isSafeInteger(x+64)||!Number.isSafeInteger(y+64))throw new RangeError("Invalid water region origin");
     const simulation=new WaterSimulation(config);
     if(simulation.config().cellMeters!==this.prepared.network.metersPerTile)throw new RangeError("Water cells must match GeoWorld metres per tile");
+    this.applyRoadDrains(simulation,x,y,this.roadDrainsEnabled);
     this.waterRegion={x,y,simulation};this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
   }
 
+  /** A single hydraulic grid owns water volume, including stormwater removed
+   * from roadway cells. Rates are L/s, coordinates are global tiles.
+   * No second drainage simulation runs during disasters or climate steps. */
+  private applyRoadDrains(simulation:WaterSimulation,x0:number,y0:number,enabled:boolean):void {
+    const network=this.prepared?.network;
+    const config=simulation.config();
+    const rates=new Float64Array(config.cells.length);
+    if(enabled&&network)for(let y=0;y<config.height;y++)for(let x=0;x<config.width;x++){
+      const i=y*config.width+x,drain=network.infrastructure.stormDrainAt(x+x0,y+y0);
+      if(drain&&config.cells[i]!.boundary==="none")rates[i]=drain.capacityLitersPerSecond*(1-drain.clogging);
+    }
+    simulation.setRoadDrainCapacity(rates);
+  }
+  setRoadDrainsEnabled(enabled:boolean):void {
+    if(!this.prepared||typeof enabled!=="boolean")throw new RangeError("Invalid road drainage state");
+    const r=this.waterRegion;
+    if(r)this.applyRoadDrains(r.simulation,r.x,r.y,enabled);
+    this.roadDrainsEnabled=enabled;
+  }
+  /** Authoring is persistent; this operational switch resets on map reload. */
+  roadDrainStatus():{enabled:boolean;authored:number;effectiveLitersPerSecond:number;removedCubicMeters:number}{
+    const authored=this.prepared?.network.infrastructure.fixtures.filter(f=>f.kind==="storm-drain").length??0;
+    const water=this.waterRegion?.simulation;
+    return {enabled:this.roadDrainsEnabled,authored,effectiveLitersPerSecond:water?.roadDrainCapacityLitersPerSecond()??0,removedCubicMeters:water?.ledger().roadDrained??0};
+  }
   /** Opt-in hazard simulation reuses the existing authored water region and
    * map network. Local structures/citizens are optional, never inferred. */
   enableDisasters(options:Omit<DisasterWorldOptions,"origin"|"vegetation">={}):DisasterWorldSession{
@@ -234,7 +261,7 @@ export class GeoWorldSession {
 
   clear(): void {
     this.replaceEntities([]);
-    this.prepared = null;this.lightingHour=12;
+    this.prepared = null;this.lightingHour=12;this.roadDrainsEnabled=true;
     this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = 0;
     this.totalCells = 0;

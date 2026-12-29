@@ -80,8 +80,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-004 | Materiais | Média (P1) | A | Albedo climático, detalhes projetados localizados e centro de cruzamento sem pintura; atlas, shader e validação visual pendentes |
 | ROAD-005 | Clima de pavimento | Média (P1) | I | Condição mantida entre chunks; [aceitação](acceptance/geoworld-project.md) |
 | ROAD-006 | Calçadas | Média (P1) | P | — |
-| ROAD-007 | Bueiros | Média (P1) | P | — |
-| ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | A | Catálogo autorado 2.5D, validação de posição, circuitos, água/desastres/colisão, Studio e Playground; geração, rede elétrica, fotometria e visual/hardware pendentes; [design](design/brazilian-street-lighting.md) |
+| ROAD-007 | Bueiros | Média (P1) | A | Autoria v1, capacidade/obstrução, balanço e controle de falha no runtime água/clima; [aceitação](acceptance/road-drainage.md); rede, visual e hardware pendentes |
+| ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | A | Catálogo autorado 2.5D, validação de posição, circuitos, água/desastres/colisão, Studio e Playground; PR #13 mesclado, 273 testes/22 workflows e captura noturna diagnóstica; geração, rede elétrica, fotometria e visual/hardware pendentes; [design](design/brazilian-street-lighting.md) |
 | ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático e marca de superfície parcial; suspensão, retenção hidráulica e validação visual pendentes |
 | ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático e bandas projetadas de acordo com comprimento; suspensão, colisão e validação visual pendentes |
 | ROAD-011 | Trânsito | Média (P1) | A | Semáforos e sinalização autorada; agentes, frenagem e regras pendentes |
@@ -164,7 +164,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | WATER-005 | Rios | Média (P1) | I | — |
 | WATER-006 | Lagos | Média (P1) | I | — |
 | WATER-007 | Água urbana | Média (P1) | I | — |
-| WATER-008 | Drenagem | Média (P1) | I | — |
+| WATER-008 | Drenagem | Média (P1) | I | Drenos hidráulicos e infraestrutura viária integrada; [evidência parcial](acceptance/road-drainage.md) |
 | WATER-009 | Infiltração | Média (P1) | I | — |
 | WATER-010 | Evaporação | Média (P1) | I | — |
 | WATER-011 | Transbordamento | Média (P1) | I | — |
@@ -324,7 +324,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | QA-010 | 30 FPS em cenários de referência | Alta (P0) | P | — |
 | QA-011 | Homologação 1.0 | Alta (P0) | P | — |
 
-Total inicial: 188 requisitos. Total atualizado: 217 requisitos. Nenhum H. Os estados parciais desta proposta referem-se ao código selecionado do PR #11; dependem da CI desta nova branch e não foram homologados.
+Total inicial: 188 requisitos. Total atualizado: 217 requisitos. Nenhum H. Histórico preservado (PRs #11–13 e incrementos posteriores). Estados são parciais e não homologados. Consulte também o [catálogo v2 de 113 sistemas e rastreabilidade](systems-v2-checklist.md): IDs históricos não são substituídos nem somados como sistemas distintos.
 
 ## Disaster System — primeira integração implementada
 

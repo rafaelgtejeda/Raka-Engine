@@ -35,6 +35,8 @@ async function main(): Promise<void> {
   const roadStatus = document.querySelector<HTMLOutputElement>("#geo-road-status")!;
   const roadStep = document.querySelector<HTMLButtonElement>("#geo-road-step")!;
   const sun = document.querySelector<HTMLButtonElement>("#geo-sun")!;
+  const drainEnabled=document.querySelector<HTMLInputElement>("#geo-drain-enabled")!;
+  const drainStatus=document.querySelector<HTMLOutputElement>("#geo-drain-status")!;
   const lampClock=document.querySelector<HTMLSelectElement>("#geo-lamp-clock")!;
   const lampPower=document.querySelector<HTMLInputElement>("#geo-lamp-power")!;
   const lampStatus=document.querySelector<HTMLOutputElement>("#geo-lamp-status")!;
@@ -55,7 +57,7 @@ async function main(): Promise<void> {
     const water=cell&&cell.water;
     const fixtures=cell?session.roadFixturesAt(cell.x,cell.y):[];
     const a=cell?session.vehicleRoadAt(cell.x,cell.y,"x"):undefined,b=cell?session.vehicleRoadAt(cell.x,cell.y,"y"):undefined;
-    const names={pothole:"buraco","speed-bump":"lombada","speed-limit":"limite de velocidade",stop:"pare",yield:"preferência",signal:"semáforo",crosswalk:"faixa de pedestres",patch:"remendo",crack:"trinca"};
+    const names={pothole:"buraco","speed-bump":"lombada","speed-limit":"limite de velocidade",stop:"pare",yield:"preferência",signal:"semáforo",crosswalk:"faixa de pedestres",patch:"remendo",crack:"trinca","storm-drain":"bueiro"};
     const color={red:"vermelho",amber:"amarelo",green:"verde"};
     const details=fixtures.length?` · elementos: ${fixtures.map(f=>names[f.kind]).join(", ")}`+
       (a?.signal&&b?.signal?` · semáforo X: ${color[a.signal]}, Y: ${color[b.signal]}`:"")+
@@ -88,6 +90,11 @@ async function main(): Promise<void> {
     const vegetation=session.vegetationRegion(),metrics=vegetation?.metrics();
     biomeGenerate.disabled=!region;biomeStatus.dataset.plants=String(metrics?.plants??0);biomeStatus.dataset.fuel=String(metrics?.fuel??0);
     biomeStatus.textContent=metrics?vegetation!.biome().label+" · "+metrics.plants+" plantas · "+metrics.fallen+" árvores tombadas":region?"Região pronta para vegetação.":"Importe a região de água antes de gerar vegetação.";
+    const drainage=session.roadDrainStatus();
+    drainEnabled.checked=drainage.enabled;drainEnabled.disabled=drainage.authored===0;
+    drainStatus.dataset.authored=String(drainage.authored);drainStatus.dataset.capacity=String(drainage.effectiveLitersPerSecond);
+    drainStatus.dataset.removed=String(drainage.removedCubicMeters);
+    drainStatus.textContent=`Bueiros: ${drainage.authored} · capacidade na região: ${drainage.effectiveLitersPerSecond.toFixed(1)} L/s · drenado: ${drainage.removedCubicMeters.toFixed(3)} m³`;
     const ledger=session.waterLedger();
     waterStatus.dataset.stored=String(ledger?.stored??0);waterStatus.dataset.balance=String(ledger?.error??0);waterStatus.dataset.rain=String(ledger?.rain??0);waterStatus.dataset.surfaceInflow=String(ledger?.surfaceInflow??0);
     waterStatus.textContent=ledger?`Água na região: ${ledger.stored.toFixed(3)} m³ · chuva acumulada ${ledger.rain.toFixed(3)} m³ · erro de balanço ${ledger.error.toExponential(1)} m³`:"Sem região de água. Importe uma grade com a mesma escala do mapa; elevações são fornecidas pelo arquivo.";
@@ -191,6 +198,7 @@ async function main(): Promise<void> {
   disasterStep.addEventListener("click",()=>{
     try{session.advanceClimate(weather,5);elapsed+=5;error.textContent="";update();}catch(cause){error.textContent=String(cause);}
   });
+  drainEnabled.addEventListener("change",()=>{session.setRoadDrainsEnabled(drainEnabled.checked);update();});
   lampClock.addEventListener("change",()=>{session.setStreetLightingHour(Number(lampClock.value));update();});
   lampPower.addEventListener("change",()=>{for(const circuit of session.streetLightingCircuits())session.setStreetLightingCircuit(circuit,lampPower.checked);update();});
   const navigate = (delta: number) => {

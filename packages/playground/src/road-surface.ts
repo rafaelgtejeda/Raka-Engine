@@ -1,7 +1,7 @@
 import type {SurfaceDecal} from "../../graphics/src/contracts";
 import {asphaltGrain,type RoadAxis,type RoadCell,type RoadCondition,type RoadConnections,type RoadFixture,type SignalColor} from "@raka/world";
 
-export type RoadArtworkKind="grain"|"centerline"|"edge"|"crosswalk"|"bump"|"pothole"|"patch"|"crack"|"signal"|"sign";
+export type RoadArtworkKind="grain"|"centerline"|"edge"|"crosswalk"|"bump"|"pothole"|"patch"|"crack"|"signal"|"sign"|"drain";
 export interface RoadArtwork extends SurfaceDecal {readonly kind:RoadArtworkKind}
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const rectangle=(kind:RoadArtworkKind,axis:RoadAxis,a:number,b:number,c:number,d:number,color:number,alpha=1):RoadArtwork=>{
@@ -20,6 +20,16 @@ export function roadArtwork(cell:RoadCell,condition:RoadCondition,links:RoadConn
   const xStraight=links.west&&links.east&&!links.north&&!links.south;
   const yStraight=links.north&&links.south&&!links.west&&!links.east;
   const axis:RoadAxis|null=xStraight?"x":yStraight?"y":null;
+  // A small curb grate is a ground decal, not a model of the underground
+  // network. Draw before lower-priority grain to preserve the decal budget.
+  for(const drain of fixtures)if(drain.kind==="storm-drain"){
+    const v=drain.side==="negative"?.025:.895;
+    out.push(rectangle("drain",drain.axis,.36,.64,v,v+.08,0x888b87));
+    out.push(rectangle("drain",drain.axis,.38,.62,v+.012,v+.068,0x202629));
+    for(let i=0;i<4;i++){
+      const u=.40+i*.055;out.push(rectangle("drain",drain.axis,u,u+.021,v+.013,v+.067,0x747c7e));
+    }
+  }
   // Stable road ID is not needed for world-anchored grain; wetness reduces contrast.
   if(cell.surface==="asphalt")for(let i=0;i<5;i++){
     const u=.035+asphaltGrain(cell.x,cell.y,i*3+17)*.88;

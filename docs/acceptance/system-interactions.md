@@ -5,6 +5,7 @@ Este é um registro incremental, não uma certificação. Sistemas devem comunic
 | Produtor | Consumidor | Contrato / efeito | Evidência disponível | Pendente |
 |---|---|---|---|---|
 | Clima | Pavimento | RoadNetwork.step / molhamento, aderência | road-weather.test.ts, geoworld.test.ts | visual e hardware |
+| Vias/bueiros | Água / clima / desastre | RoadInfrastructure.stormDrainAt → WaterSimulation.setRoadDrainCapacity (L/s, célula global); ledger.roadDrained subtotal de drained (m³) | road-infrastructure.test.ts, water.test.ts, geoworld.test.ts | galerias, refluxo, sedimentos, visual e hardware |
 | Água | Pavimento e nível viário | GeoWorldSession.vehicleRoadAt / levelVehicleAt / profundidade e movimento | road-levels-integration.test.ts, geoworld.test.ts | retenção subcélula, água em portais |
 | Vias | Navegação multinível | LevelRoadNetwork.route / IDs e mão única | road-levels.test.ts | integração ECS e agentes |
 | Infraestrutura | Veículos | vehicleRoadAt / fase, perfil, velocidade, aderência | road-infrastructure.test.ts | controlador, parada e suspensão |
