@@ -8,6 +8,7 @@ import {registerVegetationAtlas,vegetationTiles} from "../../graphics/src/vegeta
 import type {DisasterKind} from "@raka/disaster";
 import { tileWaterStyle,validateWaterConfig } from "@raka/water";
 import { roadColor } from "./road-demo";
+import { roadArtwork } from "./road-surface";
 
 const cellKey = (x: number, y: number) => `${x}:${y}`;
 async function main(): Promise<void> {
@@ -30,6 +31,8 @@ async function main(): Promise<void> {
   const prev = document.querySelector<HTMLButtonElement>("#geo-prev")!;
   const next = document.querySelector<HTMLButtonElement>("#geo-next")!;
   const rain = document.querySelector<HTMLButtonElement>("#geo-rain")!;
+  const roadStatus = document.querySelector<HTMLOutputElement>("#geo-road-status")!;
+  const roadStep = document.querySelector<HTMLButtonElement>("#geo-road-step")!;
   const sun = document.querySelector<HTMLButtonElement>("#geo-sun")!;
   const renderer = await PixiTileRenderer.mount(host, qualityProfiles.medium);
   const biomePreset=document.querySelector<HTMLSelectElement>("#geo-biome-preset")!,biomeGenerate=document.querySelector<HTMLButtonElement>("#geo-biome-generate")!,biomeStatus=document.querySelector<HTMLOutputElement>("#geo-biome-status")!;
@@ -45,7 +48,14 @@ async function main(): Promise<void> {
   function updateSelection(): void {
     const cell = selected && roadCells.get(selected);
     const water=cell&&cell.water;
-    selection.textContent = cell ? `Via ${cell.roadId} · célula (${cell.x}, ${cell.y}) · material ${cell.surface} · molhamento ${Math.round(cell.condition.wetness * 100)}% · aderência ${Math.round(cell.condition.grip * 100)}%${water?` · água ${(water.depth*100).toFixed(2)} cm · fator de movimento ${session.movementFactorAt(cell.x,cell.y).toFixed(2)}`:""}` : "Selecione uma célula de via.";
+    const fixtures=cell?session.roadFixturesAt(cell.x,cell.y):[];
+    const a=cell?session.vehicleRoadAt(cell.x,cell.y,"x"):undefined,b=cell?session.vehicleRoadAt(cell.x,cell.y,"y"):undefined;
+    const names={pothole:"buraco","speed-bump":"lombada","speed-limit":"limite de velocidade",stop:"pare",yield:"preferência",signal:"semáforo",crosswalk:"faixa de pedestres",patch:"remendo",crack:"trinca"};
+    const color={red:"vermelho",amber:"amarelo",green:"verde"};
+    const details=fixtures.length?` · elementos: ${fixtures.map(f=>names[f.kind]).join(", ")}`+
+      (a?.signal&&b?.signal?` · semáforo X: ${color[a.signal]}, Y: ${color[b.signal]}`:"")+
+      ([a,b].map((v,i)=>v?` · ${i===0?"X":"Y"}: ${v.elevationOffsetMeters.toFixed(2)} m${v.speedLimitKmh!==null?`, ${v.speedLimitKmh} km/h`:""}`:"").join("")):"";
+    selection.textContent = cell ? `Via ${cell.roadId} · célula (${cell.x}, ${cell.y}) · material ${cell.surface} · molhamento ${Math.round(cell.condition.wetness * 100)}% · aderência ${Math.round(cell.condition.grip * 100)}%${water?` · água ${(water.depth*100).toFixed(2)} cm · fator de movimento ${session.movementFactorAt(cell.x,cell.y).toFixed(2)}`:""}`+details : "Selecione uma célula de via.";
   }
 
   function update(): void {
@@ -65,7 +75,7 @@ async function main(): Promise<void> {
     coordinate.dataset.y = String(info.coordinate.y);
     prev.disabled = info.selected === 0;
     next.disabled = info.selected === info.chunks - 1;
-    rain.disabled = sun.disabled = waterFile.disabled = false;
+    rain.disabled = sun.disabled = roadStep.disabled = waterFile.disabled = false;
     disasterTrigger.disabled=!region;disasterStep.disabled=!disasters;
     disasterStatus.dataset.elapsed=String(disasters?.director.elapsedSeconds??0);
     disasterStatus.dataset.active=String(disasters?.director.active().length??0);
@@ -81,15 +91,31 @@ async function main(): Promise<void> {
     climate.dataset.seconds = String(elapsed);
     climate.textContent = `Molhamento médio das vias do chunk: ${Math.round(average * 100)}% · ${elapsed} s simulados. Cor diagnóstica, não medição física.`;
     roadCells = new Map(active.map(cell => [cellKey(cell.x, cell.y), cell]));
+    const elements=active.flatMap(cell=>session.roadFixturesAt(cell.x,cell.y));
+    const signals=elements.filter(f=>f.kind==="signal");
+    const labels={red:"vermelho",amber:"amarelo",green:"verde"};
+    roadStatus.dataset.fixtures=String(elements.length);
+    roadStatus.dataset.signalX=signals.length===1?session.vehicleRoadAt(signals[0]!.x,signals[0]!.y,"x")?.signal??"":"";
+    roadStatus.textContent=elements.length?`${elements.length} elementos viários no chunk (marcas 2.5D e diagnóstico)`+
+      signals.slice(0,8).map(f=>{const x=session.vehicleRoadAt(f.x,f.y,"x")?.signal,y=session.vehicleRoadAt(f.x,f.y,"y")?.signal;return ` · Semáforo (${f.x}, ${f.y}) X: ${x?labels[x]:"—"}, Y: ${y?labels[y]:"—"}`;}).join(""):"Sem elementos viários autorados neste chunk.";
     const x0 = info.coordinate.x * info.chunkSize, y0 = info.coordinate.y * info.chunkSize;
     // Local coordinates prevent loss of GPU precision far from the map origin.
+    let detailCount=0, junctionPaint=0;
     tiles = Array.from({ length: info.chunkSize ** 2 }, (_, i) => {
       const x = i % info.chunkSize, y = Math.floor(i / info.chunkSize);
       const cell = roadCells.get(cellKey(x + x0, y + y0));
       const water=session.waterAt(x+x0,y+y0),impact=session.disasterAt(x+x0,y+y0);
+      const fixtures=cell?session.roadFixturesAt(cell.x,cell.y):[];
+      const hasSignal=fixtures.some(f=>f.kind==="signal");
+      const signals=hasSignal?{x:session.vehicleRoadAt(x+x0,y+y0,"x")?.signal??null,y:session.vehicleRoadAt(x+x0,y+y0,"y")?.signal??null}:undefined;
+      const links=cell?session.roadConnectionsAt(cell.x,cell.y):undefined;
+      const details=cell&&links?roadArtwork(cell,cell.condition,links,fixtures,info.metersPerTile,signals):undefined;
+      detailCount+=details?.length??0;
+      if(links&&[links.west,links.east,links.north,links.south].filter(Boolean).length>=3)junctionPaint+=details?.filter(d=>d.kind==="centerline").length??0;
       const color=impact&&impact.disaster.fire>.2?0xe88b3f:impact&&impact.disaster.debris>.3?0x756259:impact&&impact.disaster.ice>.3?0xc0deed:cell?roadColor(cell,cell.condition):vegetation?.cell(x+x0-vegetation.originX,y+y0-vegetation.originY)?vegetation.biome().ground:0x35455a;
-      return { x, y, z: 0, color, ...(water&&water.depth>.0005?{water:tileWaterStyle(water,elapsed,weather.rain,weather.sun,"urban")}: {}) };
+      return { x, y, z: 0, color, ...(details?{surfaceDetails:details}:{}), ...(water&&water.depth>.0005?{water:tileWaterStyle(water,elapsed,weather.rain,weather.sun,"urban")}: {}) };
     });
+    roadStatus.dataset.surfaceDetails=String(detailCount);roadStatus.dataset.junctionPaint=String(junctionPaint);
     if(vegetation){const plants=vegetation.instances({x:x0-vegetation.originX,y:y0-vegetation.originY,width:info.chunkSize,height:info.chunkSize},384);
       tiles.push(...vegetationTiles(plants,()=>0,elapsed,weather.rain).map(p=>({...p,x:p.x+vegetation.originX-x0,y:p.y+vegetation.originY-y0})));
     }
@@ -166,6 +192,7 @@ async function main(): Promise<void> {
     elapsed += 60;
     update();
   };
+  roadStep.addEventListener("click",()=>{try{session.advanceClimate(weather,1);elapsed++;error.textContent="";update();}catch(cause){error.textContent=String(cause);}});
   rain.addEventListener("click", () => advance({ rain: 1, sun: 0, temperatureC: 18 }));
   sun.addEventListener("click", () => advance({ rain: 0, sun: 1, temperatureC: 26 }));
   host.addEventListener("pointerdown", event => {

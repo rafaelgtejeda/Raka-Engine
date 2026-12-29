@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const temp = mkdtempSync(join(tmpdir(), "raka-geo-project-"));
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ ...(process.env.RAKA_CHROMIUM_PATH?{executablePath:process.env.RAKA_CHROMIUM_PATH}:{}), args: ["--enable-unsafe-swiftshader"] });
 const evidence = { cases: [], errors: [] };
 try {
   const studio = await browser.newPage({ viewport: { width: 1000, height: 800 }, acceptDownloads: true });
@@ -133,6 +133,35 @@ try {
   assert.equal(await canvas.count(), 1);
   await page.screenshot({ path: "geoworld-project-mobile.png", fullPage: true });
   evidence.cases.push({ name: "mobile-viewport-reload", horizontalOverflow: false });
+  // Road infrastructure: Studio authoring, project round-trip, shared Player clock.
+  await studio.getByText("Infraestrutura viária (buracos, lombadas, placas e semáforos)",{exact:true}).click();
+  await studio.getByRole("button",{name:"Inserir exemplo de elementos"}).click();
+  await studio.getByRole("button",{name:"Gerar prévia geográfica"}).click();
+  assert.equal(await studio.locator('section[aria-labelledby="geoworld-title"] [role="alert"]').count(),0);
+  const [roadsDownload]=await Promise.all([studio.waitForEvent("download"),studio.getByRole("button",{name:"Baixar projeto GeoWorld"}).click()]);
+  const roadsPath=join(temp,"roads.json");await roadsDownload.saveAs(roadsPath);
+  const roadsProject=JSON.parse(readFileSync(roadsPath,"utf8"));
+  assert.equal(roadsProject.options.fixtures.length,9);
+  await studio.getByLabel("Importar projeto GeoWorld",{exact:true}).setInputFiles(roadsPath);
+  await studio.waitForFunction(()=>document.querySelector('[aria-label="Elementos viários em JSON"]')?.value.includes("semaforo"));
+  await page.setViewportSize({width:900,height:760});
+  await input.setInputFiles(roadsPath);
+  await page.waitForFunction(()=>document.querySelector("#geo-road-status")?.dataset.fixtures==="3");
+  // Signals at global (13,0) are in chunk (1,0), which is not the initial chunk.
+  for(let i=0;i<stats.chunks;i++){
+    if(await page.locator("#geo-coordinate").getAttribute("data-x")==="1" && await page.locator("#geo-coordinate").getAttribute("data-y")==="0")break;
+    assert.ok(await following.isEnabled());await following.click();
+  }
+  const roadStatus=page.locator("#geo-road-status");
+  assert.equal(await roadStatus.getAttribute("data-signal-x"),"green");
+  assert.ok(Number(await roadStatus.getAttribute("data-surface-details"))>0);
+  assert.equal(await roadStatus.getAttribute("data-junction-paint"),"0");
+  for(let i=0;i<15;i++)await page.getByRole("button",{name:"Avançar sinalização (+1 s)"}).click();
+  assert.equal(await roadStatus.getAttribute("data-signal-x"),"amber");
+  await previous.click();await following.click();
+  assert.equal(await roadStatus.getAttribute("data-signal-x"),"amber");
+  await page.screenshot({path:"geoworld-project-roads.png",fullPage:true});
+  evidence.cases.push({name:"road-fixtures-studio-player-chunk-clock",fixtures:9,signal:"amber",surfaceDetails:Number(await roadStatus.getAttribute("data-surface-details")),junctionCenterlines:0});
   assert.deepEqual(evidence.errors, []);
 } finally {
   writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));

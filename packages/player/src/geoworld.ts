@@ -3,6 +3,7 @@ import { Runtime } from "../../runtime/src/index";
 import {
   openGeoWorldProject, type GeoWorldPrepared, type GeoPoint, type RoadCell,
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
+  type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
 } from "../../world/src/index";
 
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
@@ -13,6 +14,15 @@ import type { DisasterSpec } from "../../disaster/src/index";
 import { advanceSurfaceClimate, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
 
 export interface ActiveRoadCell extends RoadCell { readonly condition: RoadCondition; readonly water?: WaterCellState }
+export interface VehicleRoadSample extends RoadFixtureSample {
+  movementFactor: number;
+  blocked: boolean;
+  /** Kinematic vertical acceleration at the supplied speed; not a suspension solver. */
+  verticalAcceleration: number;
+}
+export interface LevelVehicleSample extends LevelRoadSample {
+  readonly waterDepth:number; readonly movementFactor:number; readonly blocked:boolean;
+}
 export interface GeoWorldInfo {
   format: "geojson" | "overpass";
   origin: GeoPoint;
@@ -140,6 +150,49 @@ export class GeoWorldSession {
     const impact=this.disasterAt(x,y);if(impact)return impact.blocked?0:impact.speedFactor;
     const road=this.prepared?.network.cellAt(x,y);
     return surfaceMovementFactor(this.waterAt(x,y),road?this.prepared?.network.condition(road.roadId):undefined)*(this.vegetation?.movementFactor(x-this.vegetation.originX,y-this.vegetation.originY)??1);
+  }
+
+  /** Local material condition includes the same hydraulic depth used by movement. */
+  roadConditionAt(x:number,y:number): RoadCondition|undefined {
+    const network=this.prepared?.network, road=network?.cellAt(x,y);
+    const condition=road&&network?.condition(road.roadId);
+    return condition&&surfaceRoadCondition(condition,this.waterAt(x,y));
+  }
+
+  /** Explicit road graph APIs use global metres relative to GeoWorld origin. */
+  levelRoadsAt(x:number,y:number):readonly LevelRoadSample[] {return this.prepared?.network.levels.at(x,y)??[];}
+  levelRoute(from:string,to:string):readonly LevelRoadLeg[]|null {return this.prepared?.network.levels.route(from,to)??null;}
+  levelVehicleAt(id:string,distance:number,vehicleHeight=2):LevelVehicleSample|undefined {
+    if(!Number.isFinite(vehicleHeight)||vehicleHeight<=0||vehicleHeight>20)throw new RangeError("Invalid vehicle height");
+    const network=this.prepared?.network,sample=network?.levels.sample(id,distance);
+    if(!network||!sample)return;
+    const water=this.waterAt(Math.round(sample.x/network.metersPerTile),Math.round(sample.y/network.metersPerTile));
+    // Compare elevations in the same authored datum. Surface water does not
+    // magically enter a tunnel; portal flow is a future hydraulic connection.
+    const depth=sample.kind==="tunnel"||!water||water.depth<=0?0:Math.max(0,Math.min(water.depth,water.elevation+water.depth-sample.z));
+    const localWater=water&&depth>0?{...water,depth}:undefined;
+    const blockedByHeight=vehicleHeight>sample.headroom;
+    const movementFactor=blockedByHeight?0:surfaceMovementFactor(localWater,sample.condition);
+    return {...sample,condition:surfaceRoadCondition(sample.condition,localWater),waterDepth:depth,movementFactor,blocked:blockedByHeight||movementFactor===0};
+  }
+
+  /** Global raster connections, including neighbours outside the active chunk. */
+  roadConnectionsAt(x:number,y:number):RoadConnections|undefined {return this.prepared?.network.connectionsAt(x,y);}
+
+  roadFixturesAt(x:number,y:number): readonly RoadFixture[] {
+    return this.prepared?.network.infrastructure.at(x,y)??[];
+  }
+
+  /** Vehicle-only input: the caller must enforce braking, stop/yield rules and
+   * persistent speed zones. Signals never block pedestrians or evacuation routes. */
+  vehicleRoadAt(x:number,y:number,axis:RoadAxis,offsetMeters=0,speedKmh=0):VehicleRoadSample|undefined {
+    if(!Number.isFinite(speedKmh)||speedKmh<0||speedKmh>200)throw new RangeError("Invalid sample speed");
+    const network=this.prepared?.network;
+    if(!network?.cellAt(x,y))return;
+    const fixture=network.infrastructure.sample(x,y,axis,offsetMeters);
+    const movementFactor=this.movementFactorAt(x,y)*(1-fixture.distress*.2);
+    const blocked=movementFactor===0||fixture.signal==="red"||fixture.signal==="amber";
+    return {...fixture,movementFactor,blocked,verticalAcceleration:fixture.curvature*(speedKmh/3.6)**2};
   }
 
   info(): GeoWorldInfo | null {
