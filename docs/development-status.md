@@ -70,3 +70,10 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - PR #14 confirmado e mesclado (`2fe7cefe9c5f6de726f1515b74dae00981f271ca`): 22/22 workflows, 282 testes/90 arquivos e builds; browser confirma capacidade de 15 L/s, 0,900 m³ drenados e balanço 1,7167e-11 m³. Captura diagnóstica inspecionada. [Evidência](acceptance/road-drainage.md).
 - GFX-017/QA-005/QA-006/TLS11: FrameStats circular, FrameProbe, observer opcional Player e diagnóstico GeoWorld com movimento de câmera real, amostra/warmup, percentis p50/p95/p99, CPU, FPS estimado, dimensões, seed, versão e exportação. Comparação de pixels antes/durante/depois no browser, sem simular time climático durante diagnóstico.
 - Local Node 24.24.0: typecheck, 289 testes/91 arquivos (7 novos) e builds Studio/Playground aprovados. Browser CI e inspeção deste recorte pendentes. GPU/hardware de referência, baseline visual e stress integrado não comprovados. [Aceitação](acceptance/geoworld-profiler.md).
+
+## Continuidade — consistência de core e eventos (2026-12-29)
+
+- PR #15 Quality: 289 testes e dois workflows de GeoWorld browser confirmados; captura do profiler inspecionada. [Métricas exatas e limites](acceptance/geoworld-profiler.md). Sem homologação de desempenho.
+- FND01/FND03: corrigido passo decimal, proteção de backlog, entrega isolada em ordem determinística e notificações de desastre após o tick integrado. Erro de observador diagnosticado sem interromper a simulação já concluída. [Aceitação](acceptance/core-event-consistency.md).
+- E2/E3 local: 296 testes/92 arquivos (7 novos) e typecheck aprovados. E6 pendente. Não alterar a direção 2D/2.5D.
+- PR #15 integrado à main em `e3b9f01411580e30836556b7827ef7406c3d252e`, head `ebb3a028b39b0c4beed4a386abfc17005b0bbfa0`: 22/22 workflows push/PR concluídos com sucesso. Builds Studio e Playground também aprovados localmente no recorte de core/eventos.

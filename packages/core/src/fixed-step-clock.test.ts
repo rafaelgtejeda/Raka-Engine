@@ -48,3 +48,17 @@ describe("FixedStepClock qualification", () => {
     expect(count).toBe(60);
   });
 });
+
+it("qualifies decimal partitions at exact step boundaries without losing a tick",()=>{
+ const run=(frames:number[])=>{const c=new FixedStepClock(.1,10);let ticks=0,alpha=0;for(const f of frames)alpha=c.advance(f,()=>ticks++);return {ticks,alpha};};
+ expect(run([.3])).toEqual({ticks:3,alpha:0});
+ expect(run([.1,.1,.1])).toEqual({ticks:3,alpha:0});
+ expect(run([.09999999]).ticks).toBe(0);
+ expect(run([.09999999,.00000001])).toEqual({ticks:1,alpha:0});
+});
+it("bounds huge configuration and keeps reset during an update effective",()=>{
+ expect(()=>new FixedStepClock(.1,10001)).toThrow(RangeError);
+ expect(()=>new FixedStepClock(Number.MAX_VALUE,2)).toThrow(RangeError);
+ const c=new FixedStepClock(.1,10);let ticks=0;
+ c.advance(.3,()=>{ticks++;c.reset();});expect(ticks).toBe(1);
+});

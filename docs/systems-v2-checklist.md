@@ -6,16 +6,16 @@ Base auditada: PR #13 head `55b41b2ffd6804bf26cf96b9a31ac31986eca450`, merge `70
 
 **Estados:** A = parcial, F = fundação, P = planejado explícito, U = não confirmado. Os 113 itens permanecem desmarcados: E6 não comprovado. E0 escopo aceito; E1 evidência localizada/parcial ou pendente; E2/E3 resultados por teste, não inferir cobertura integral; E4/E5/E6 pendentes salvo evidência específica formal. Cada nova entrega deve registrar os [gates E0–E6](scope-v2/RAKA_HOMOLOGATION_STANDARD.md).
 
-Triagem atualizada: A=36, F=23, P=19, U=35. Total 113. A execução Quality no head #13 confirmou 273 testes e esta mudança local 282; não significa 282 sistemas ou aprovação E6.
+Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confirmou 289 testes; este recorte local confirma 296 testes. Não significa 296 sistemas ou aprovação E6.
 
 
 ## Fundamentos
 
 | ID | Sistema | Estado | Prioridade | Requisitos legados relacionados | Referência localizada / candidato | Lacuna principal |
 |---|---|---|---|---|---|---|
-| FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão, pause/lifecycle e jobs; stress. |
+| FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão decimal corrigida; pause/lifecycle, jobs e stress pendentes. |
 | FND02 | ECS | A | Alta | CORE-002 | ecs; world.test.ts | Scheduler, ciclos de vida, benchmark. |
-| FND03 | Event System | F | Alta | CORE-001/QA-004 | events/src/index.ts (EventBus síncrono) | Fila limitada, versionamento, ordem/erros e contratos. |
+| FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
 | FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; grid.test.ts | Forças, corpos, restrições, integração com níveis. |
 | FND05 | Rendering | A | Alta | GFX-001–014/016/017 | graphics, renderer, lighting, shadows; browser | Arte, regressão em movimento, GPU. |
 | FND06 | Animation | A | Alta | GFX-005/006 | animation; skeletal e IK | Blends, sprites direcionais, validação visual. |
