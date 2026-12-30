@@ -6,3 +6,5 @@ export class CollisionGrid {
  setBlocked(x:number,y:number,blocked=true):void {const k=this.key(x,y); if(blocked)this.blocked.add(k);else this.blocked.delete(k);}
  isBlocked(x:number,y:number):boolean {return this.blocked.has(this.key(x,y));}
 }
+
+export { sweepGrid, type GridPoint, type GridSweepOptions, type GridSweepResult } from "./sweep";
