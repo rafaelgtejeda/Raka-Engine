@@ -1,0 +1,67 @@
+{
+  "checks": [
+    "studio-biome-export",
+    "atlas-frame-pixel-crop",
+    "preset-import-season-lod",
+    "wildfire-fuel-hydraulic-balance",
+    "wind-toppling",
+    "responsive-390px"
+  ],
+  "samples": [
+    {
+      "plants": "515",
+      "canopy": "252",
+      "flowers": "138",
+      "charred": "0",
+      "fallen": "0",
+      "cover": "0.6306762339840587",
+      "fuel": "125.80600705616713",
+      "soilMoisture": "0.8377917795608676",
+      "preset": "amazonia",
+      "elapsed": "0",
+      "rendered": "384",
+      "balance": "0",
+      "stored": "514.5224785393568",
+      "infiltrated": "0",
+      "active": "0",
+      "rain": "0"
+    },
+    {
+      "plants": "376",
+      "canopy": "125",
+      "flowers": "50",
+      "charred": "363",
+      "fallen": "0",
+      "cover": "0.14715601099074374",
+      "fuel": "26.294045512189317",
+      "soilMoisture": "0",
+      "preset": "cerrado",
+      "elapsed": "20",
+      "rendered": "376",
+      "balance": "0",
+      "stored": "0",
+      "infiltrated": "0",
+      "active": "1",
+      "rain": "0"
+    },
+    {
+      "plants": "515",
+      "canopy": "252",
+      "flowers": "138",
+      "charred": "0",
+      "fallen": "212",
+      "cover": "0.35705962568529104",
+      "fuel": "64.59910492503649",
+      "soilMoisture": "1",
+      "preset": "amazonia",
+      "elapsed": "20",
+      "rendered": "384",
+      "balance": "-1.1368683772161603e-12",
+      "stored": "535.7512612035624",
+      "infiltrated": "10.668106224682248",
+      "active": "0",
+      "rain": "1"
+    }
+  ],
+  "errors": []
+}

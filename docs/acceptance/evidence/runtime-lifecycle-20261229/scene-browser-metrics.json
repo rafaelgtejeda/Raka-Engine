@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "name": "studio-export-download",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": 24,
+          "color": 7382637
+        }
+      ]
+    },
+    {
+      "name": "player-render-selection",
+      "rendered": 1,
+      "elevation": 24
+    },
+    {
+      "name": "reject-invalid-then-replace",
+      "rendered": 3
+    },
+    {
+      "name": "mobile-viewport",
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": []
+}

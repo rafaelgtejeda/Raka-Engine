@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "name": "studio-project-export-snapshot",
+      "roads": 3,
+      "chunks": 7,
+      "fallbacks": 1,
+      "options": {
+        "origin": {
+          "lat": 0,
+          "lon": 0
+        },
+        "metersPerTile": 10,
+        "chunkSize": 8,
+        "seed": 317,
+        "defaultSurface": "gravel",
+        "wear": 0.3
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "label": "Exemplo sintético",
+        "attribution": "RAKA (dados demonstrativos)",
+        "license": "Dados de teste sintéticos"
+      }
+    },
+    {
+      "name": "studio-project-reopen",
+      "chunks": 7
+    },
+    {
+      "name": "player-hydrate-and-select",
+      "active": 8
+    },
+    {
+      "name": "climate-through-chunk-switch",
+      "wetnessAfterRain": 0.5,
+      "wetnessAfterSun": 0.2
+    },
+    {
+      "name": "authored-water-shared-weather-and-chunk",
+      "stored": 19.173333333333257
+    },
+    {
+      "name": "invalid-project-preserves-map-climate"
+    },
+    {
+      "name": "geoworld-disaster-reuses-water-and-chunk",
+      "surfaceInflow": 391.8547759995869,
+      "stored": 412.62588711069805
+    },
+    {
+      "name": "mobile-viewport-reload",
+      "horizontalOverflow": false
+    },
+    {
+      "name": "road-fixtures-studio-player-chunk-clock",
+      "fixtures": 9,
+      "signal": "amber",
+      "surfaceDetails": 71,
+      "junctionCenterlines": 0
+    },
+    {
+      "name": "authored-street-lighting-clock-circuit",
+      "posts": 2,
+      "lights": 2
+    },
+    {
+      "name": "road-drainage-single-water-ledger",
+      "capacityLitersPerSecond": 15,
+      "removedCubicMeters": 0.9000000000000019,
+      "balance": 1.716671249596402e-11
+    },
+    {
+      "name": "geoworld-camera-profile-and-reset",
+      "report": {
+        "scenario": {
+          "schema": 1,
+          "engineVersion": "0.1.0-alpha",
+          "commit": "local-unidentified",
+          "scenario": "geoworld-camera-redraw",
+          "seed": 317,
+          "chunk": {
+            "x": 0,
+            "y": 0,
+            "size": 8
+          },
+          "metersPerTile": 10,
+          "roadCells": 8,
+          "renderedTiles": 66,
+          "visibleLights": 0,
+          "weather": {
+            "rain": 1,
+            "sun": 0,
+            "temperatureC": 18
+          },
+          "lightingHour": 12,
+          "water": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 8,
+            "storedCubicMeters": 677.4466666666827
+          },
+          "drainage": {
+            "enabled": true,
+            "authored": 1,
+            "effectiveLitersPerSecond": 15,
+            "removedCubicMeters": 0.9000000000000019
+          },
+          "vegetation": null,
+          "simulatedSeconds": 120,
+          "quality": "medium",
+          "qualitySettings": {
+            "resolutionScale": 0.85,
+            "maxLights": 12,
+            "maxParticles": 512,
+            "shadows": true,
+            "postEffects": false
+          },
+          "view": {
+            "cssWidth": 858,
+            "cssHeight": 431,
+            "bufferWidth": 729,
+            "bufferHeight": 366,
+            "devicePixelRatio": 1
+          },
+          "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+          "logicalProcessors": 9,
+          "heapBeforeBytes": 17100000,
+          "gpuTimeMs": null,
+          "drawCalls": null,
+          "hardwareModel": null
+        },
+        "timings": {
+          "state": "complete",
+          "elapsedMs": 6033.2,
+          "measuredMs": 5016.5,
+          "warmupMs": 1000,
+          "requestedMs": 5000,
+          "intervals": {
+            "count": 296,
+            "meanMs": 16.947635135135137,
+            "minMs": 16.5,
+            "p50Ms": 16.699999999999818,
+            "p95Ms": 16.799999999999272,
+            "p99Ms": 33.399999999999636,
+            "maxMs": 50
+          },
+          "tick": {
+            "count": 296,
+            "meanMs": 0.008108108107400177,
+            "minMs": 0,
+            "p50Ms": 0,
+            "p95Ms": 0.09999999997671694,
+            "p99Ms": 0.10000000009313226,
+            "maxMs": 0.30000000004656613
+          },
+          "renderCallback": {
+            "count": 296,
+            "meanMs": 0.3956081081092093,
+            "minMs": 0.19999999995343387,
+            "p50Ms": 0.39999999990686774,
+            "p95Ms": 0.5999999999767169,
+            "p99Ms": 1.7999999999301508,
+            "maxMs": 2.800000000046566
+          },
+          "estimatedFps": 59.00528256752716,
+          "totalFrames": 296,
+          "truncated": false
+        },
+        "heapAfterBytes": 17100000
+      },
+      "pixelDiff": {
+        "motionFraction": 0.055752059232337656,
+        "resetDifference": 0
+      }
+    }
+  ],
+  "errors": []
+}

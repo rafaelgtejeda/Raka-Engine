@@ -1,0 +1,26 @@
+{
+  "games": [
+    "amarelinha",
+    "pega-pega",
+    "esconde-esconde",
+    "queimada",
+    "bolinha-de-gude",
+    "piao",
+    "pipa",
+    "peteca",
+    "pula-corda",
+    "elastico",
+    "cabo-de-guerra",
+    "bets",
+    "cinco-marias",
+    "rolima"
+  ],
+  "checks": [
+    "studio-export",
+    "play-win-save-restore",
+    "keyboard-pipa",
+    "studio-import-and-invalid-file",
+    "mobile-responsive-controls"
+  ],
+  "errors": []
+}

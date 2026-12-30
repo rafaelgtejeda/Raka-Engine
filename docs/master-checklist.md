@@ -18,7 +18,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 |---|---|---|---|---|
 | CORE-001 | Core Engine | Alta (P0) | A | [Relógio e eventos pós-tick](acceptance/core-event-consistency.md); demais contratos pendentes |
 | CORE-002 | ECS | Alta (P0) | F | — |
-| CORE-003 | Runtime fixed-step | Alta (P0) | A | [Precisão e limite do acumulador](acceptance/core-event-consistency.md); lifecycle e stress pendentes |
+| CORE-003 | Runtime fixed-step | Alta (P0) | A | [Precisão e limite do acumulador](acceptance/core-event-consistency.md); [lifecycle e recorte local](acceptance/ci-blockage-runtime-lifecycle.md); pausa explícita e stress pendentes |
 | CORE-004 | Input | Alta (P0) | F | — |
 | CORE-005 | Câmera | Alta (P0) | I | — |
 | CORE-006 | Projeção isométrica | Alta (P0) | I | — |
@@ -312,9 +312,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| QA-001 | Testes unitários | Alta (P0) | I | — |
-| QA-002 | GitHub Actions | Alta (P0) | I | — |
-| QA-003 | Browser | Alta (P0) | I | — |
+| QA-001 | Testes unitários | Alta (P0) | I | [301/301 locais, 92 arquivos; CI pendente](acceptance/ci-blockage-runtime-lifecycle.md) |
+| QA-002 | GitHub Actions | Alta (P0) | I | **Bloqueado**: [11 jobs sem runner; anotação de cobrança/limite](acceptance/ci-blockage-runtime-lifecycle.md) |
+| QA-003 | Browser | Alta (P0) | I | [10/10 smoke locais headless, CI remoto pendente](acceptance/ci-blockage-runtime-lifecycle.md) |
 | QA-004 | Integração | Alta (P0) | A | Testes FixedStepClock/ECS, [pipeline de cena v1](acceptance/scene-pipeline.md) e [eventos após tick integrado](acceptance/core-event-consistency.md) |
 | QA-005 | Regressão visual | Alta (P0) | A | [Comparação intra-run de câmera](acceptance/geoworld-profiler.md); baseline entre versões pendente |
 | QA-006 | Desempenho | Alta (P0) | A | [FrameProbe](acceptance/geoworld-profiler.md), exportação CPU/rAF; GPU, memória completa e dispositivos pendentes |
