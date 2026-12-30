@@ -28,3 +28,20 @@ describe("integrated disaster scenario",()=>{
   const ending=world.water.ledger();expect(ending.surfaceOutflow).toBeGreaterThan(0);expect(Math.abs(ending.error)).toBeLessThan(1e-6);
  });
 });
+
+it("never enters a newly hazardous cell during the integrated evacuation step",()=>{
+ const {world}=createDisasterScenario();
+ world.schedule({kind:"flood",x:6,y:6,radius:6,intensity:1,duration:24});
+ let transitions=0;
+ for(let step=0;step<80;step++){
+  const previous=new Map(world.citizens().map(c=>[c.id,{x:Math.round(c.x),y:Math.round(c.y)}]));
+  world.advance(.25);
+  for(const c of world.citizens()){
+   const before=previous.get(c.id)!,x=Math.round(c.x),y=Math.round(c.y);
+   if(x===before.x&&y===before.y)continue;
+   transitions++;
+   expect(world.surfaceAt(x,y)?.blocked).toBe(false);
+  }
+ }
+ expect(transitions).toBeGreaterThan(0);
+});

@@ -1,12 +1,12 @@
 # Checklist v2 — rastreabilidade dos 113 sistemas
 
-Data: 2026-12-29. Catálogo normativo: [RAKA_MASTER_CHECKLIST](scope-v2/RAKA_MASTER_CHECKLIST.md), [Constituição](scope-v2/RAKA_CONSTITUTION.md) e demais fontes v2 nesta pasta. **Não substitui os 217 requisitos históricos** de [master-checklist.md](master-checklist.md). ECO01 (economia) não é o antigo ECO-001 (Hub). IDs v2 e legados são namespaces distintos.
+Data: 2026-12-30. Catálogo normativo: [RAKA_MASTER_CHECKLIST](scope-v2/RAKA_MASTER_CHECKLIST.md), [Constituição](scope-v2/RAKA_CONSTITUTION.md) e demais fontes v2 nesta pasta. **Não substitui os 217 requisitos históricos** de [master-checklist.md](master-checklist.md). ECO01 (economia) não é o antigo ECO-001 (Hub). IDs v2 e legados são namespaces distintos.
 
 Base auditada: PR #13 head `55b41b2ffd6804bf26cf96b9a31ac31986eca450`, merge `70ecb1cc6c176e9c5a38c85c4457dea4c6775822`. Reconstrução dos 345 blobs confirmada por SHA. Este mapa é triagem de inventário/código e documentos de aceitação, não revisão exaustiva de todos os contratos. Urgências P0 preservadas; vínculos com qualidade/regressão têm Alta, demais Média. U não afirma que o sistema está ausente; exige auditoria mais profunda.
 
 **Estados:** A = parcial, F = fundação, P = planejado explícito, U = não confirmado. Os 113 itens permanecem desmarcados: E6 não comprovado. E0 escopo aceito; E1 evidência localizada/parcial ou pendente; E2/E3 resultados por teste, não inferir cobertura integral; E4/E5/E6 pendentes salvo evidência específica formal. Cada nova entrega deve registrar os [gates E0–E6](scope-v2/RAKA_HOMOLOGATION_STANDARD.md).
 
-Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 registrou 289 testes; baseline local do merge #16 confirma 296 testes e o recorte de lifecycle confirma 301 testes. 11/11 equivalentes de workflow passaram localmente; CI remoto do merge #16 está bloqueado antes da execução; [incidente e regressões](acceptance/ci-blockage-runtime-lifecycle.md). Não significa 296 sistemas ou aprovação E6.
+Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 registrou 289 testes; baseline local do merge #16 confirma 296 testes e o recorte de lifecycle confirma 301 testes. 11/11 equivalentes de workflow passaram localmente; CI remoto do merge #16 está bloqueado antes da execução; [incidente e regressões](acceptance/ci-blockage-runtime-lifecycle.md). O bloqueio descrito é histórico; a nova branch requer confirmação própria de CI. Recorte seguinte: [313 testes locais e dois smokes de navegador](acceptance/continuous-grid-collision.md). Não significa 313 sistemas ou aprovação E6.
 
 
 ## Fundamentos
@@ -16,7 +16,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 regis
 | FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão decimal e lifecycle start/stop/tick corrigidos no recorte local; pausa explícita, jobs e stress pendentes. |
 | FND02 | ECS | A | Alta | CORE-002 | ecs; world.test.ts | Scheduler, ciclos de vida, benchmark. |
 | FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
-| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; grid.test.ts | Forças, corpos, restrições, integração com níveis. |
+| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; [sweep, grid-movement, evacuação](acceptance/continuous-grid-collision.md) | Forças, corpos, restrições, integração com níveis. |
 | FND05 | Rendering | A | Alta | GFX-001–014/016/017 | graphics, renderer, lighting, shadows; browser | Arte, regressão em movimento, GPU. |
 | FND06 | Animation | A | Alta | GFX-005/006 | animation; skeletal e IK | Blends, sprites direcionais, validação visual. |
 | FND07 | Camera | A | Alta | CORE-005/006 | camera, isometric; camera.test.ts | Follow/shake, limites, seleção em zoom. |
@@ -130,7 +130,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 regis
 | GAM02 | Dialogue | F | Média | GAME-006 | dialogue/src/index.ts | Condições, localização e acessibilidade. |
 | GAM03 | Combat | U | Média | — | physics/animation: candidatos | Combate ficcional configurável. |
 | GAM04 | Interaction | A | Alta | CORE-004/009/012 | player, input, scene-preview seleção | Comandos de alcance e ações sobre objetos. |
-| GAM05 | Navigation | A | Alta | CORE-010/GEO-011/013 | pathfinding, road-levels, disaster-world | Grafo integrado, acessibilidade e custo. |
+| GAM05 | Navigation | A | Alta | CORE-010/GEO-011/013 | pathfinding, road-levels, disaster-world; [revalidação de ocupação](acceptance/continuous-grid-collision.md) | Grafo multinível integrado, acessibilidade e custo. |
 | GAM06 | Procedural Generation | A | Média | GEO-002/014/URBAN-001 | world (vias), biome (vegetação) | Gerador urbano/terreno e conectividade. |
 | GAM07 | Save & Load | F | Média | GAME-010/PLAY-005 | savegame; projeto GeoWorld (autoria, não estado) | Migração, autosave, runtime de todos os domínios. |
 | GAM08 | Multiplayer | F | Média | GAME-011 | multiplayer (SnapshotBuffer) | Autoridade, comandos, replicação e reconexão. |

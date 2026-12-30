@@ -4,7 +4,7 @@ import {type RoadNetwork,type RoadWeather,type RoadCondition} from "../../world/
 import {CollisionGrid} from "../../physics/src/index";
 import {BuildingGrid} from "../../building/src/index";
 import {findPath,type Cell} from "../../pathfinding/src/index";
-import {moveTowards} from "../../movement/src/index";
+import {moveTowardsOnGrid} from "../../movement/src/index";
 import {VegetationSurface} from "./vegetation-surface";
 import type {VegetationRegion} from "../../biome/src/index";
 import {advanceSurfaceClimate,surfaceRoadCondition,surfaceMovementFactor} from "./surface-climate";
@@ -130,8 +130,15 @@ export class DisasterWorldSession{
    }
    const goal=a.route[0];
    if(goal){
-    a.state="evacuating";const next=moveTowards(a,goal,2.5*Math.max(.15,local.speedFactor),DISASTER_STEP);a.x=next.x;a.y=next.y;
-    if(a.x===goal.x&&a.y===goal.y)a.route.shift();
+    a.state="evacuating";
+    // A hazard can appear under an agent after route planning. Allow it to
+    // escape its current cell, but recheck all newly entered cells.
+    const move=moveTowardsOnGrid(a,goal,2.5*Math.max(.15,local.speedFactor),DISASTER_STEP,{
+      isBlocked:(px,py)=>this.blocked(px,py),allowBlockedStart:true
+    });
+    a.x=move.position.x;a.y=move.position.y;
+    if(move.sweep.kind!=="clear"){a.route=[];a.retry=this.director.elapsedSeconds;}
+    else if(a.x===goal.x&&a.y===goal.y)a.route.shift();
    }
   }
   if(n)this.cursor=(this.cursor+2)%n;

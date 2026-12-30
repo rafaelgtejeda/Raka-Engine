@@ -22,9 +22,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | CORE-004 | Input | Alta (P0) | F | — |
 | CORE-005 | Câmera | Alta (P0) | I | — |
 | CORE-006 | Projeção isométrica | Alta (P0) | I | — |
-| CORE-007 | Colisões | Alta (P0) | I | — |
-| CORE-008 | Física | Alta (P0) | A | — |
-| CORE-009 | Movimentação | Alta (P0) | I | — |
+| CORE-007 | Colisões | Alta (P0) | I | [Varredura 2D contínua](acceptance/continuous-grid-collision.md); volumes e níveis pendentes |
+| CORE-008 | Física | Alta (P0) | A | [Ocupação e movimento contínuo](acceptance/continuous-grid-collision.md); forças, corpos e restrições pendentes |
+| CORE-009 | Movimentação | Alta (P0) | I | [Runtime, água/vias e evacuação](acceptance/continuous-grid-collision.md); validação humana e demais agentes pendentes |
 | CORE-010 | Pathfinding | Alta (P0) | A | — |
 | CORE-011 | Profundidade | Alta (P0) | A | — |
 | CORE-012 | Cenas | Alta (P0) | A | Contrato v1, hidratação ECS e teste de integração; [aceitação](acceptance/scene-pipeline.md) |
@@ -312,9 +312,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| QA-001 | Testes unitários | Alta (P0) | I | [301/301 locais, 92 arquivos; CI pendente](acceptance/ci-blockage-runtime-lifecycle.md) |
-| QA-002 | GitHub Actions | Alta (P0) | I | **Bloqueado**: [11 jobs sem runner; anotação de cobrança/limite](acceptance/ci-blockage-runtime-lifecycle.md) |
-| QA-003 | Browser | Alta (P0) | I | [10/10 smoke locais headless, CI remoto pendente](acceptance/ci-blockage-runtime-lifecycle.md) |
+| QA-001 | Testes unitários | Alta (P0) | I | [313/313 locais, 94 arquivos](acceptance/continuous-grid-collision.md); CI da nova branch não confirmado |
+| QA-002 | GitHub Actions | Alta (P0) | I | [Incidente histórico: 11 jobs sem runner](acceptance/ci-blockage-runtime-lifecycle.md); repositório público, CI da nova branch a confirmar |
+| QA-003 | Browser | Alta (P0) | I | [10/10 smoke no recorte anterior](acceptance/ci-blockage-runtime-lifecycle.md); [regressão de mundo e desastre no recorte atual](acceptance/continuous-grid-collision.md) |
 | QA-004 | Integração | Alta (P0) | A | Testes FixedStepClock/ECS, [pipeline de cena v1](acceptance/scene-pipeline.md) e [eventos após tick integrado](acceptance/core-event-consistency.md) |
 | QA-005 | Regressão visual | Alta (P0) | A | [Comparação intra-run de câmera](acceptance/geoworld-profiler.md); baseline entre versões pendente |
 | QA-006 | Desempenho | Alta (P0) | A | [FrameProbe](acceptance/geoworld-profiler.md), exportação CPU/rAF; GPU, memória completa e dispositivos pendentes |
