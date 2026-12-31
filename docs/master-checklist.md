@@ -84,8 +84,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | A | Catálogo autorado 2.5D, validação de posição, circuitos, água/desastres/colisão, Studio e Playground; PR #13 mesclado, 273 testes/22 workflows e captura noturna diagnóstica; geração, rede elétrica, fotometria e visual/hardware pendentes; [design](design/brazilian-street-lighting.md) |
 | ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático e marca de superfície parcial; suspensão, retenção hidráulica e validação visual pendentes |
 | ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático e bandas projetadas de acordo com comprimento; suspensão, colisão e validação visual pendentes |
-| ROAD-011 | Trânsito | Média (P1) | A | Semáforos e sinalização autorada; agentes, frenagem e regras pendentes |
-| ROAD-012 | Pedestres | Média (P1) | A | Travessias autoradas e marcação de pista reta; agentes, ocupação, fase pedonal e visual pendentes |
+| ROAD-011 | Trânsito | Média (P1) | A | [Fundação de agentes em faixas retas, filas e semáforos](acceptance/road-traffic-foundation.md); regras/rotas completas pendentes |
+| ROAD-012 | Pedestres | Média (P1) | A | [Ocupação de travessia por snapshot externo](acceptance/road-traffic-foundation.md); agentes móveis, fase pedonal e visual pendentes |
 
 ## URBAN
 
@@ -102,14 +102,14 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| VEH-001 | Classes de veículos: carros, motos, ônibus, caminhões, bicicletas, emergência | Média (P1) | P | [Política](../AGENTS.md) |
-| VEH-002 | Tração, massa, freios, direção, suspensão, colisão e danos | Média (P1) | P | — |
-| VEH-003 | Sprites 2D/2.5D, luzes, animação e áudio | Média (P1) | P | — |
-| VEH-004 | Topologia de faixas, rotas, cruzamentos e rotatórias | Média (P1) | P | — |
-| VEH-005 | Regras brasileiras: sinais, preferência, travessias e limites | Média (P1) | P | — |
-| VEH-006 | Filas, ultrapassagem, estacionamento e transporte público | Média (P1) | P | — |
-| VEH-007 | Clima, água, buracos, lombadas, níveis, desastres | Média (P1) | P | — |
-| VEH-008 | IA, demanda urbana, emergência, LOD, playground e testes | Média (P1) | P | — |
+| VEH-001 | Classes de veículos: carros, motos, ônibus, caminhões, bicicletas, emergência | Média (P1) | F | [Catálogo configurável e seis classes de exemplo](acceptance/road-traffic-foundation.md); demais classes/serviços pendentes |
+| VEH-002 | Tração, massa, freios, direção, suspensão, colisão e danos | Média (P1) | A | [Envelope cinemático, frenagem e volumes](acceptance/road-traffic-foundation.md); massa dinâmica, direção, suspensão/danos pendentes |
+| VEH-003 | Sprites 2D/2.5D, luzes, animação e áudio | Média (P1) | F | [Visual diagnóstico 2.5D](acceptance/road-traffic-foundation.md); sprites, animação, áudio e luzes finais pendentes |
+| VEH-004 | Topologia de faixas, rotas, cruzamentos e rotatórias | Média (P1) | A | [Faixas retas com reservas de cruzamento](acceptance/road-traffic-foundation.md); curvas, rotas e rotatórias pendentes |
+| VEH-005 | Regras brasileiras: sinais, preferência, travessias e limites | Média (P1) | A | [PARE, semáforos, ocupação de travessia e limites](acceptance/road-traffic-foundation.md); regras regionais completas pendentes |
+| VEH-006 | Filas, ultrapassagem, estacionamento e transporte público | Média (P1) | A | [Filas e headway](acceptance/road-traffic-foundation.md); ultrapassagem, estacionamento e transporte público pendentes |
+| VEH-007 | Clima, água, buracos, lombadas, níveis, desastres | Média (P1) | A | [Clima, água, irregularidade e interdição](acceptance/road-traffic-foundation.md); transições multinível e danos pendentes |
+| VEH-008 | IA, demanda urbana, emergência, LOD, playground e testes | Média (P1) | A | [Playground e testes](acceptance/road-traffic-foundation.md); IA de demanda, emergência, LOD, stress e hardware pendentes |
 
 ## PEOPLE
 

@@ -46,3 +46,5 @@ export { advanceSurfaceClimate, waterClimateFromWeather, surfaceMovementFactor, 
 export { DisasterWorldSession, type DisasterWorldOptions, type CitizenFootprintMeters, type SurfaceImpact, type BuildingStatus, type CitizenStatus } from "./disaster-world";
 
 export { VegetationSurface } from "./vegetation-surface";
+
+export { RoadTrafficSession, type RoadLaneSpec, type RoadVehicleView, type RoadVehicleState, type VehicleSpawn, type TrafficRules, type TrafficEnvironment, type TrafficReason } from "./road-traffic";

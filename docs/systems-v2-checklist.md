@@ -71,12 +71,12 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança 
 
 | ID | Sistema | Estado | Prioridade | Requisitos legados relacionados | Referência localizada / candidato | Lacuna principal |
 |---|---|---|---|---|---|---|
-| MOB01 | Vehicle Core | P | Média | VEH-001/002/003 | Política AGENTS.md e checklist VEH | Classe, estado, física e render. |
-| MOB02 | Road Vehicles | A | Média | VEH-004/005/007/ROAD-011 | player vehicleRoadAt/levelVehicleAt (consultas, sem agentes) | Controlador veicular, colisões e suspensão. |
+| MOB01 | Vehicle Core | F | Média | VEH-001/002/003 | VehicleCatalog, classes configuráveis e volumes métricos | Tração, massa dinâmica, suspensão, danos e sprites. |
+| MOB02 | Road Vehicles | A | Média | VEH-004/005/007/ROAD-011 | RoadTrafficSession, GeoWorld e VehicleCatalog; faixas retas | Curvas, níveis, suspensão, energia e persistência. |
 | MOB03 | Rail Vehicles | U | Média | — | Sem veículo ferroviário identificado | Trens, vagões, sinalização ferroviária. |
 | MOB04 | Marine Vehicles | U | Média | — | water: candidato, não embarcação | Barcos, buoyancy e navegação aquática. |
 | MOB05 | Aviation | U | Média | — | Sem módulo de aviação identificado | Aeronaves, altitude e operação. |
-| MOB06 | Traffic | A | Média | ROAD-011/012/VEH-004–008 | RoadInfrastructure sinais, road-levels.ts; sem agentes | Reserva de faixa, regras, deadlocks. |
+| MOB06 | Traffic | A | Média | ROAD-011/012/VEH-004–008 | RoadTrafficSession; semáforo, PARE, reserva, fila, travessia por snapshot | Rotas, regras completas, agentes móveis, deadlocks e LOD. |
 | MOB07 | Public Transport | P | Média | VEH-006 | Política AGENTS.md | Linhas, capacidade e tarifas multimodais. |
 | MOB08 | Logistics | U | Média | — | inventory/economy/movement: candidatos | Logística e custódia de cargas. |
 | MOB09 | Parking | P | Média | VEH-006 | Checklist VEH | Vagas, acesso, reservas. |
