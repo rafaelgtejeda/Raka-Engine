@@ -87,12 +87,13 @@ async function main(){
   resetDynamic();route=[];setObstruction(false);obstruction.checked=false;
   const upper=dynamicMode.value==="stacked"?{...volume,bottom:2,top:3.8}:volume;
   const system=new KinematicBodySystem(),a=runtime.world.create(),b=runtime.world.create();
-  runtime.world.set(a,system.pose,{position:{x:0,y:2},volume});
-  runtime.world.set(b,system.pose,{position:{x:1,y:1},volume:upper});
-  runtime.world.set(a,system.intent,{target:{x:2,y:2},speed:1000});
-  runtime.world.set(b,system.intent,{target:{x:1,y:3},speed:1000});
+  runtime.world.set(a,system.pose,{position:{x:4,y:4},volume});
+  runtime.world.set(b,system.pose,{position:{x:5,y:3},volume:upper});
+  runtime.world.set(a,system.intent,{target:{x:6,y:4},speed:1000});
+  runtime.world.set(b,system.intent,{target:{x:5,y:5},speed:1000});
   dynamicScene={system,ids:[a,b]};
-  dynamicPending=true;dynamicStatus.dataset.state="running";dynamicStatus.value="Executando um passo contínuo.";
+  phase("idle","Teste individual pausado durante o diagnóstico de dois corpos.");
+  status.value="Diagnóstico entre entidades";dynamicPending=true;dynamicStatus.dataset.state="running";dynamicStatus.value="Executando um passo contínuo.";
  });
  runtime.addSystem((world,dt)=>{
    if(dynamicScene){
@@ -145,7 +146,8 @@ async function main(){
   movementStatus.dataset.x=position.x.toFixed(5);movementStatus.dataset.y=position.y.toFixed(5);
   const bodies:Tile[]=dynamicScene?dynamicScene.ids.map((id,i)=>{
    const body=runtime.world.get(id,dynamicScene!.system.pose)!;
-   return {...body.position,z:8+body.volume.bottom*8,footprint:body.volume,height:8,color:i===0?0xf4b942:0x58b7fa};
+   const color=i===0?0xffd254:0x65c7ff;
+   return {...body.position,z:10+body.volume.bottom*8,footprint:body.volume,height:10,color,material:{albedo:color,emissive:color,emission:.65,roughness:.6}};
   }):[{...position,z:8,...(mode.value==="volume"?{footprint:volume,height:8}:{}),color:0xf4b942,material:{albedo:0xf4b942,emissive:0xffaa44,emission:.35,roughness:.6}}];
   renderer.render([...tiles,...bodies],{ambient:Math.min(1,Number(ambient.value)*fx.ambient+stormFx.state.flash),fog:Math.max(Number(fog.value),fx.fog),particles,...(stormFx.bolt?{lightning:stormFx.bolt}:{}),shadowSoftness:.35,bloom:Number(bloom.value),vignette:Number(vignette.value),grain:Number(grain.value),blur:Number(blur.value),grade:{saturation:Number(saturation.value),brightness:Number(brightness.value)},fogColor:0x526477,walls:[{a:{x:3,y:.5},b:{x:3,y:5.5}}],lights:[{...position,radius:3,intensity:.85,color:0xffc078},{x:6,y:5,radius:4,intensity:.6,color:0x80baff}]});
  });

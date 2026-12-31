@@ -72,11 +72,11 @@ try {
   await page.screenshot({path:"world-browser-point-side.png",fullPage:true});
   const dyn=page.locator("#dynamic-collision-status"),run=page.getByRole("button",{name:"Testar cruzamento de corpos"});
   await run.click();await page.waitForFunction(()=>document.querySelector("#dynamic-collision-status")?.dataset.state==="blocked");
-  const crossing=await dyn.evaluate(el=>({...el.dataset}));assert.equal(crossing.aX,"2");assert.equal(crossing.bY,"1");
+  const crossing=await dyn.evaluate(el=>({...el.dataset}));assert.equal(crossing.aX,"6");assert.equal(crossing.aY,"4");assert.equal(crossing.bX,"5");assert.equal(crossing.bY,"3");
   await page.screenshot({path:"world-browser-dynamic-crossing.png",fullPage:true});
   await page.getByLabel("Nível das entidades").selectOption("stacked");await run.click();
   await page.waitForFunction(()=>document.querySelector("#dynamic-collision-status")?.dataset.state==="clear");
-  const stacked=await dyn.evaluate(el=>({...el.dataset}));assert.equal(stacked.aX,"2");assert.equal(stacked.bY,"3");
+  const stacked=await dyn.evaluate(el=>({...el.dataset}));assert.equal(stacked.aX,"6");assert.equal(stacked.aY,"4");assert.equal(stacked.bX,"5");assert.equal(stacked.bY,"5");
   await page.screenshot({path:"world-browser-dynamic-stacked.png",fullPage:true});
   metrics.dynamic={crossing,stacked};
   assert.deepEqual(metrics.errors, []);
