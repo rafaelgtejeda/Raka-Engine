@@ -27,8 +27,8 @@ async function mount(){
     ...(wet&&wet.depth>.0005?{water:tileWaterStyle(wet,scene.elapsed,scene.rain?1:0,scene.rain?0:1,"urban")}: {})});
   }
   const vehicles=traffic.vehicles();
-  for(const v of vehicles)if(!v.arrived)tiles.push({x:v.x,y:v.y,z:v.volume.top*4,height:v.volume.top*4,footprint:{halfWidth:v.volume.halfWidth,halfDepth:v.volume.halfDepth},color:colors[v.id]??0xffffff});
-  if(scene.crossing)tiles.push({x:6,y:5,z:8,height:8,footprint:{halfWidth:.035,halfDepth:.035},color:0xffe478});
+  for(const v of vehicles)if(!v.arrived)tiles.push({renderLayer:1,x:v.x,y:v.y,z:v.volume.top*4,height:v.volume.top*4,footprint:{halfWidth:v.volume.halfWidth,halfDepth:v.volume.halfDepth},color:colors[v.id]??0xffffff});
+  if(scene.crossing)tiles.push({renderLayer:1,x:6,y:5,z:8,height:8,footprint:{halfWidth:.035,halfDepth:.035},color:0xffe478});
   if(host.clientWidth&&host.clientHeight)renderer.render(tiles,environment,fitView(tiles,host.clientWidth,host.clientHeight));
   const arrived=vehicles.filter(v=>v.arrived).length,south=vehicles.find(v=>v.id==="south-car")!;
   Object.assign(status.dataset,{rendered:String(tiles.length),elapsed:String(scene.elapsed),active:String(vehicles.length-arrived),arrived:String(arrived),signalX,signalY,southDistance:String(south.distanceMeters),southSpeed:String(south.speedMps),wetness:String(roads.condition("south")?.wetness??0)});

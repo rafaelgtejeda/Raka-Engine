@@ -11,7 +11,8 @@ export interface TileWaterStyle {color:number;alpha:number;glint:number;foam:num
 export interface SurfaceDecal { readonly points:readonly {readonly u:number;readonly v:number}[]; readonly color:number; readonly alpha:number }
 /** Visual diagnostic footprint, centred on the corresponding simulation tile. */
 export interface TileFootprint { readonly halfWidth:number;readonly halfDepth:number }
-export interface Tile {footprint?:TileFootprint;surfaceDetails?:readonly SurfaceDecal[];water?:TileWaterStyle;skeletal?:{bones:readonly Bone2D[];attachments:readonly SpriteAttachment2D[]};x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
+/** Optional ground-only scene layers: keep actors above flat terrain. Do not use to bypass elevation/occlusion in general scenes. */
+export interface Tile {renderLayer?:0|1;footprint?:TileFootprint;surfaceDetails?:readonly SurfaceDecal[];water?:TileWaterStyle;skeletal?:{bones:readonly Bone2D[];attachments:readonly SpriteAttachment2D[]};x:number;y:number;z:number;color:number;height?:number;material?:Material;normal?:Normal;textureId?:string;animation?:SpriteAnimator;crossfade?:SpriteCrossfade;animationLayers?:SpriteAnimationLayers;billboard?:{width:number;height:number}}
 export interface VisualParticle {x:number;y:number;z:number;radius:number;color:number;alpha:number}
 export interface ColorGrade {saturation:number;brightness:number}
 export interface SkyLightning {points:readonly {x:number;y:number}[];alpha:number}
