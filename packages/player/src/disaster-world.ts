@@ -1,10 +1,10 @@
 import {DisasterDirector,DISASTER_STEP,type DisasterSpec,type DisasterCell,type DisasterClimate} from "../../disaster/src/index";
 import {WaterSimulation,type WaterCellState} from "../../water/src/index";
 import {type RoadNetwork,type RoadWeather,type RoadCondition} from "../../world/src/index";
-import {CollisionGrid} from "../../physics/src/index";
+import {CollisionGrid,canOccupyGridVolume,validateGridVolume,type GridVolume} from "../../physics/src/index";
 import {BuildingGrid} from "../../building/src/index";
 import {findPath,type Cell} from "../../pathfinding/src/index";
-import {moveTowardsOnGrid} from "../../movement/src/index";
+import {moveTowardsOnGrid,moveVolumeTowardsOnGrid} from "../../movement/src/index";
 import {VegetationSurface} from "./vegetation-surface";
 import type {VegetationRegion} from "../../biome/src/index";
 import {advanceSurfaceClimate,surfaceRoadCondition,surfaceMovementFactor} from "./surface-climate";
@@ -15,7 +15,9 @@ export type EvacuationState="idle"|"evacuating"|"sheltered"|"stranded";
 export interface CitizenSpec{id:string;x:number;y:number}
 export interface CitizenStatus extends CitizenSpec{state:EvacuationState}
 interface Citizen extends CitizenStatus{route:Cell[];retry:number;target:number}
-export interface DisasterWorldOptions{origin?:Cell;fuel?:readonly number[];vegetation?:VegetationRegion;buildings?:readonly DisasterBuilding[];citizens?:readonly CitizenSpec[];shelters?:readonly Cell[]}
+/** Optional metric footprint shared by citizens in this scenario; legacy sessions remain point-based. */
+export interface CitizenFootprintMeters{width:number;depth:number;height:number}
+export interface DisasterWorldOptions{citizenFootprintMeters?:CitizenFootprintMeters;origin?:Cell;fuel?:readonly number[];vegetation?:VegetationRegion;buildings?:readonly DisasterBuilding[];citizens?:readonly CitizenSpec[];shelters?:readonly Cell[]}
 export interface SurfaceImpact{water:WaterCellState;disaster:DisasterCell;road?:RoadCondition;blocked:boolean;speedFactor:number}
 
 /** Integrates a region's existing WaterSimulation and RoadNetwork with the
@@ -29,6 +31,7 @@ export class DisasterWorldSession{
  private readonly agents:Citizen[]=[];
  private readonly shelters:Cell[];
  private readonly origin:Cell;
+ private readonly citizenVolume:GridVolume|null;
  private readonly depth:Float64Array;
  private readonly exchange:Float64Array;
  private weather:RoadWeather={rain:0,sun:1,temperatureC:24};
@@ -39,6 +42,11 @@ export class DisasterWorldSession{
   this.width=water.width;this.height=water.height;
   const config=water.config(),n=config.cells.length;
   if(roads.metersPerTile!==config.cellMeters)throw new RangeError("Disaster region scale mismatch");
+  const footprint=options.citizenFootprintMeters;
+  this.citizenVolume=footprint===undefined?null:Object.freeze({
+    halfWidth:footprint.width/(2*config.cellMeters),halfDepth:footprint.depth/(2*config.cellMeters),bottom:0,top:footprint.height
+  });
+  if(this.citizenVolume)validateGridVolume(this.citizenVolume);
   this.origin={...(options.origin??{x:0,y:0})};
   if(![this.origin.x,this.origin.y,this.origin.x+64,this.origin.y+64].every(Number.isSafeInteger))throw new RangeError("Invalid region origin");
   if(options.fuel&&(options.fuel.length!==n||!options.fuel.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw new RangeError("Invalid fuel field");
@@ -53,9 +61,9 @@ export class DisasterWorldSession{
    ids.add(b.id);this.structures.push({...b,health:1});
    for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)this.collision.setBlocked(x,y);
   }
-  this.shelters=(options.shelters??[]).map(p=>{if(!this.inside(p.x,p.y)||this.collision.isBlocked(p.x,p.y)||this.depth[p.y*this.width+p.x]!>.3)throw new RangeError("Invalid disaster shelter");return {...p};});
+  this.shelters=(options.shelters??[]).map(p=>{if(!this.inside(p.x,p.y)||this.footprintBlocked(p.x,p.y))throw new RangeError("Invalid disaster shelter");return {...p};});
   for(const c of options.citizens??[]){
-   if(!c.id||ids.has(c.id)||!this.inside(c.x,c.y)||this.collision.isBlocked(c.x,c.y)||this.depth[c.y*this.width+c.x]!>.3)throw new RangeError("Invalid disaster citizen");
+   if(!c.id||ids.has(c.id)||!this.inside(c.x,c.y)||this.footprintBlocked(c.x,c.y))throw new RangeError("Invalid disaster citizen");
    ids.add(c.id);this.agents.push({...c,state:"idle",route:[],retry:0,target:0});
   }
   if(options.vegetation)this.attachVegetation(options.vegetation);
@@ -64,7 +72,10 @@ export class DisasterWorldSession{
   if(region.width!==this.width||region.height!==this.height||region.originX!==this.origin.x||region.originY!==this.origin.y)throw new RangeError("Vegetation origin mismatch");
   for(let y=0;y<this.height;y++)for(let x=0;x<this.width;x++)if(this.roads.cellAt(x+this.origin.x,y+this.origin.y)||this.roads.lighting.at(x+this.origin.x,y+this.origin.y)){const c=region.cell(x,y);if(c?.canopy||c?.ground)throw new RangeError("Vegetation on road");}
   for(const b of this.structures)for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++)if(region.cell(x,y)?.canopy||region.cell(x,y)?.ground)throw new RangeError("Vegetation on structure");
-  for(const p of [...this.agents,...this.shelters])if(region.isBlocked(Math.round(p.x),Math.round(p.y)))throw new RangeError("Vegetation blocks citizen or shelter");
+  for(const p of [...this.agents,...this.shelters]){
+   const blocked=this.citizenVolume?!canOccupyGridVolume(p,{volume:this.citizenVolume,isBlocked:(x,y)=>!this.inside(x,y)||region.isBlocked(x,y)}):region.isBlocked(Math.round(p.x),Math.round(p.y));
+   if(blocked)throw new RangeError("Vegetation blocks citizen or shelter");
+  }
   this.vegetation=new VegetationSurface(region,this.water,this.director);
  }
  vegetationRegion():VegetationRegion|null{return this.vegetation?.region??null;}
@@ -76,10 +87,16 @@ export class DisasterWorldSession{
  climate():RoadWeather{return {...this.weather};}
  effects():DisasterClimate{return this.director.climate();}
  private roadAt(x:number,y:number){const cell=this.roads.cellAt(x+this.origin.x,y+this.origin.y);return cell?this.roads.condition(cell.roadId):undefined;}
+ private staticBlocked(x:number,y:number):boolean{
+  return !this.inside(x,y)||this.collision.isBlocked(x,y)||!!this.vegetation?.region.isBlocked(x,y);
+ }
  private blocked(x:number,y:number):boolean{
-  if(!this.inside(x,y)||this.collision.isBlocked(x,y)||this.vegetation?.region.isBlocked(x,y))return true;
+  if(this.staticBlocked(x,y))return true;
   const d=this.director.cell(x,y)!;
   return this.depth[y*this.width+x]!>.30||d.debris>.55||d.fire>.42||d.lava>.3||d.heat>.78||d.hazard>.82;
+ }
+ private footprintBlocked(x:number,y:number):boolean{
+  return this.citizenVolume?!canOccupyGridVolume({x,y},{volume:this.citizenVolume,isBlocked:(px,py)=>this.blocked(px,py)}):this.blocked(x,y);
  }
  surfaceAt(x:number,y:number):SurfaceImpact|undefined{
   const water=this.water.cell(x,y),disaster=this.director.cell(x,y);if(!water||!disaster)return;
@@ -115,15 +132,16 @@ export class DisasterWorldSession{
   for(let j=0;j<n;j++){
    const a=this.agents[(this.cursor+j)%n]!,x=Math.round(a.x),y=Math.round(a.y),local=this.surfaceAt(x,y)!;
    const risk=Math.max(local.disaster.hazard,clamp(local.water.depth/.3));
-   if(a.state==="idle"&&risk>=.2)a.state="evacuating";
-   if(a.state==="sheltered"&&(risk>=.2||local.blocked)){a.state="evacuating";a.route=[];}
+   const bodyBlocked=this.citizenVolume?this.footprintBlocked(a.x,a.y):local.blocked;
+   if(a.state==="idle"&&(risk>=.2||(this.citizenVolume!==null&&bodyBlocked)))a.state="evacuating";
+   if(a.state==="sheltered"&&(risk>=.2||bodyBlocked)){a.state="evacuating";a.route=[];}
    if(a.state==="idle"||a.state==="sheltered")continue;
-   const next=a.route[0];if(next&&this.blocked(next.x,next.y)){a.route=[];a.retry=0;}
-   if(!a.route.length&&this.shelters.some(p=>a.x===p.x&&a.y===p.y&&!this.blocked(p.x,p.y)&&risk<.2)){a.state="sheltered";continue;}
+   const next=a.route[0];if(next&&this.footprintBlocked(next.x,next.y)){a.route=[];a.retry=0;}
+   if(!a.route.length&&this.shelters.some(p=>a.x===p.x&&a.y===p.y&&!this.footprintBlocked(p.x,p.y)&&risk<.2)){a.state="sheltered";continue;}
    if(!a.route.length&&budget>0&&a.retry<=this.director.elapsedSeconds){
-    budget--;const candidates=this.shelters.filter(p=>!this.blocked(p.x,p.y)&&this.director.cell(p.x,p.y)!.hazard<.2);
+    budget--;const candidates=this.shelters.filter(p=>!this.footprintBlocked(p.x,p.y)&&this.director.cell(p.x,p.y)!.hazard<.2);
     const target=candidates.length?candidates[a.target++%candidates.length]:undefined;
-    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.blocked(px,py),
+    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.footprintBlocked(px,py),
       costAt:(px,py)=>{
        const impact=this.surfaceAt(px,py)!;
        // Relative walking cost from the same authoritative state used by
@@ -140,9 +158,14 @@ export class DisasterWorldSession{
     a.state="evacuating";
     // A hazard can appear under an agent after route planning. Allow it to
     // escape its current cell, but recheck all newly entered cells.
-    const move=moveTowardsOnGrid(a,goal,2.5*Math.max(.15,local.speedFactor),DISASTER_STEP,{
-      isBlocked:(px,py)=>this.blocked(px,py),allowBlockedStart:true
-    });
+    const speed=2.5*Math.max(.15,local.speedFactor);
+    const move=this.citizenVolume
+      ?moveVolumeTowardsOnGrid(a,goal,speed,DISASTER_STEP,{
+        volume:this.citizenVolume,isBlocked:(px,py)=>this.blocked(px,py),
+        // Allow leaving an already intersecting environmental hazard, never geometry.
+        canEscapeStart:(px,py)=>!this.staticBlocked(px,py)
+      })
+      :moveTowardsOnGrid(a,goal,speed,DISASTER_STEP,{isBlocked:(px,py)=>this.blocked(px,py),allowBlockedStart:true});
     a.x=move.position.x;a.y=move.position.y;
     if(move.sweep.kind!=="clear"){a.route=[];a.retry=this.director.elapsedSeconds;}
     else if(a.x===goal.x&&a.y===goal.y)a.route.shift();

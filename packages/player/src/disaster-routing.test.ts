@@ -20,3 +20,18 @@ it("evacuation avoids a passable but flooded corridor using the shared hydraulic
  expect(world.citizens()[0]).toMatchObject({x:4,y:1,state:"sheltered"});
  expect(Math.abs(water.ledger().error)).toBeLessThan(1e-6);
 });
+
+it("validates actual metric footprint against buildings at spawn and shelter",()=>{
+ const make=(wide:boolean)=>{
+  const width=5,height=3,meters=1,cells=Array.from({length:width*height},()=>cellConfig(0,0));
+  const water=new WaterSimulation({version:1,preset:"urban",width,height,cellMeters:meters,flowRate:0,tideAmplitude:0,tidePeriod:120,cells});
+  const roads=new RoadNetwork([],{lat:0,lon:0},meters,317);
+  return new DisasterWorldSession(water,roads,{
+   buildings:[{id:"wall",x:2,y:1,width:1,height:1}],
+   citizens:[{id:"agent",x:1,y:1}],shelters:[{x:3,y:1}],
+   citizenFootprintMeters:{width:wide?1.2:.6,depth:.6,height:1.8}
+  });
+ };
+ expect(make(false).citizens()).toHaveLength(1);
+ expect(()=>make(true)).toThrow(RangeError);
+});

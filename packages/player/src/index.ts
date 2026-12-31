@@ -43,6 +43,6 @@ export { SceneSession } from "./scene";
 export { GeoWorldSession, type GeoWorldInfo, type ActiveRoadCell, type VehicleRoadSample, type LevelVehicleSample } from "./geoworld";
 
 export { advanceSurfaceClimate, waterClimateFromWeather, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
-export { DisasterWorldSession, type DisasterWorldOptions, type SurfaceImpact, type BuildingStatus, type CitizenStatus } from "./disaster-world";
+export { DisasterWorldSession, type DisasterWorldOptions, type CitizenFootprintMeters, type SurfaceImpact, type BuildingStatus, type CitizenStatus } from "./disaster-world";
 
 export { VegetationSurface } from "./vegetation-surface";

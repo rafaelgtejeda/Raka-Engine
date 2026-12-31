@@ -1,4 +1,4 @@
-import { sweepGrid, type GridSweepOptions, type GridSweepResult } from "../../physics/src/index";
+import { sweepGrid, sweepGridVolume, type GridSweepOptions, type GridVolumeOptions, type GridSweepResult } from "../../physics/src/index";
 
 export interface Point {x:number;y:number}
 /** Advance toward a waypoint without overshooting, using world units per second. */
@@ -24,4 +24,11 @@ export function moveTowardsOnGrid(from: Point, to: Point, speed: number, dt: num
   const candidate = moveTowards(from, to, speed, dt);
   const sweep = sweepGrid(from, candidate, options);
   return { position: sweep.kind === "clear" ? candidate : { x: from.x, y: from.y }, sweep };
+}
+
+/** Same atomic speed/step contract as point movement, with a finite body. */
+export function moveVolumeTowardsOnGrid(from: Point, to: Point, speed: number, dt: number, options: GridVolumeOptions): GridMovementResult {
+  const candidate = moveTowards(from, to, speed, dt);
+  const sweep = sweepGridVolume(from, candidate, options);
+  return { position: sweep.kind === "clear" ? candidate : {x:from.x,y:from.y}, sweep };
 }

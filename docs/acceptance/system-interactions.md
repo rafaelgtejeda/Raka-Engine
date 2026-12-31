@@ -14,7 +14,8 @@ Este é um registro incremental, não uma certificação. Sistemas devem comunic
 | Desastre | Vias / água / vegetação | estado compartilhado em GeoWorld; impactos | disaster.test.ts, geoworld.test.ts | dano estrutural por nível |
 | Vias, terreno | Construções e postes | StreetLightingNetwork / posição adjacente a via; colisão por célula | street-lighting.test.ts, geoworld.test.ts | lotes, aclives, acessos, geração e colisão de volume |
 | Ocupação dinâmica / vias | Movimento e navegação | sweepGrid / moveTowardsOnGrid: mesma consulta de célula do A*; passo atômico, sem atravessar barreira | sweep.test.ts, grid-movement.test.ts, world-browser.mjs | volumes, deslizamento, agentes e níveis |
-| Desastres / água | Movimento de evacuação | revalidação da célula a cada passo; permite fuga da célula inicial perigosa e descarta rota bloqueada | disaster-scenario.test.ts, disaster-browser.mjs | stress, múltiplos agentes e níveis |
+| Geometria / altura | Physics, A*, movimento e Playground | GridVolume / sweepGridVolume, HeightCollisionGrid, canOccupyGridVolume; projeção consome footprint | volume.test.ts, volume-movement.test.ts, footprint.test.ts | LevelRoadNetwork, rampas, corpos móveis e stress |
+| Desastres / água | Movimento de evacuação | revalidação da célula/volume a cada passo; permite saída de perigo inicialmente intersectado (nunca geometria estática no modo volume) e descarta rota bloqueada | disaster-scenario.test.ts, disaster-browser.mjs | stress, múltiplos agentes e níveis |
 | Pessoas | Trânsito, construções, economia | demanda, travessias, ocupação | — | agentes, regras e testes |
 | Biomas, água, clima | Animais | habitat, água, risco, necessidades | — | catálogo, comportamento e testes |
 | Relógio e energia | Iluminação e veículos | GeoWorldSession / hora explícita e circuitos de iluminação | street-lighting.test.ts, geoworld.test.ts | relógio global, rede elétrica e veículos |
