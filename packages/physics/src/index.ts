@@ -13,3 +13,5 @@ export { sweepGridVolume, canOccupyGridVolume, validateGridVolume, validateHeigh
   heightSpansOverlap, HeightCollisionGrid, type GridVolume, type GridVolumeOptions, type HeightSpan } from "./volume";
 
 export { intersectsSlopedDeck, validateMetricBody, type MetricBody, type MetricPoint, type SlopedDeck } from "./sloped-deck";
+
+export { movingVolumeContact, DynamicBodyIndex, MAX_DYNAMIC_BODIES, type DynamicBody, type DynamicSweepResult } from "./dynamic-bodies";

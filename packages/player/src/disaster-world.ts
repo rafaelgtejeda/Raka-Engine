@@ -1,10 +1,10 @@
 import {DisasterDirector,DISASTER_STEP,type DisasterSpec,type DisasterCell,type DisasterClimate} from "../../disaster/src/index";
 import {WaterSimulation,type WaterCellState} from "../../water/src/index";
 import {type RoadNetwork,type RoadWeather,type RoadCondition} from "../../world/src/index";
-import {CollisionGrid,canOccupyGridVolume,validateGridVolume,type GridVolume} from "../../physics/src/index";
+import {CollisionGrid,DynamicBodyIndex,canOccupyGridVolume,validateGridVolume,type GridVolume,type DynamicBody} from "../../physics/src/index";
 import {BuildingGrid} from "../../building/src/index";
 import {findPath,type Cell} from "../../pathfinding/src/index";
-import {moveTowardsOnGrid,moveVolumeTowardsOnGrid} from "../../movement/src/index";
+import {moveTowardsOnGrid,moveDynamicVolumeTowardsOnGrid} from "../../movement/src/index";
 import {VegetationSurface} from "./vegetation-surface";
 import type {VegetationRegion} from "../../biome/src/index";
 import {advanceSurfaceClimate,surfaceRoadCondition,surfaceMovementFactor} from "./surface-climate";
@@ -13,8 +13,12 @@ export interface DisasterBuilding{x:number;y:number;width:number;height:number;i
 export interface BuildingStatus extends DisasterBuilding{health:number}
 export type EvacuationState="idle"|"evacuating"|"sheltered"|"stranded";
 export interface CitizenSpec{id:string;x:number;y:number}
-export interface CitizenStatus extends CitizenSpec{state:EvacuationState}
-interface Citizen extends CitizenStatus{route:Cell[];retry:number;target:number}
+export interface CitizenStatus extends CitizenSpec{
+ state:EvacuationState;
+ /** Metric mode: sheltered inside the abstract interior, not a body on the entrance tile. */
+ insideShelter?:boolean;
+}
+interface Citizen extends CitizenStatus{route:Cell[];retry:number;target:number;bodyWait:number}
 /** Optional metric footprint shared by citizens in this scenario; legacy sessions remain point-based. */
 export interface CitizenFootprintMeters{width:number;depth:number;height:number}
 export interface DisasterWorldOptions{citizenFootprintMeters?:CitizenFootprintMeters;origin?:Cell;fuel?:readonly number[];vegetation?:VegetationRegion;buildings?:readonly DisasterBuilding[];citizens?:readonly CitizenSpec[];shelters?:readonly Cell[]}
@@ -37,6 +41,8 @@ export class DisasterWorldSession{
  private weather:RoadWeather={rain:0,sun:1,temperatureC:24};
  private cursor=0;
  private advancing=false;
+ private bodyConflicts=0;
+ private bodyBudgetRejects=0;
  private vegetation:VegetationSurface|null=null;
  constructor(readonly water:WaterSimulation,readonly roads:RoadNetwork,options:DisasterWorldOptions={}){
   this.width=water.width;this.height=water.height;
@@ -64,8 +70,10 @@ export class DisasterWorldSession{
   this.shelters=(options.shelters??[]).map(p=>{if(!this.inside(p.x,p.y)||this.footprintBlocked(p.x,p.y))throw new RangeError("Invalid disaster shelter");return {...p};});
   for(const c of options.citizens??[]){
    if(!c.id||ids.has(c.id)||!this.inside(c.x,c.y)||this.footprintBlocked(c.x,c.y))throw new RangeError("Invalid disaster citizen");
-   ids.add(c.id);this.agents.push({...c,state:"idle",route:[],retry:0,target:0});
+   ids.add(c.id);this.agents.push({...c,state:"idle",route:[],retry:0,target:0,bodyWait:0});
   }
+  // Reject overlapping physical spawns before exposing a usable region.
+  if(this.citizenVolume)new DynamicBodyIndex(this.agents.map(a=>this.body(a)));
   if(options.vegetation)this.attachVegetation(options.vegetation);
  }
  attachVegetation(region:VegetationRegion):void{
@@ -82,7 +90,22 @@ export class DisasterWorldSession{
  private inside(x:number,y:number){return Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&x>=0&&y>=0&&x<this.width&&y<this.height;}
  schedule(spec:DisasterSpec){return this.director.schedule(spec);}
  buildings():BuildingStatus[]{return this.structures.map(b=>({...b}));}
- citizens():CitizenStatus[]{return this.agents.map(({id,x,y,state})=>({id,x,y,state}));}
+ citizens():CitizenStatus[]{return this.agents.map(({id,x,y,state,insideShelter})=>({id,x,y,state,...(this.citizenVolume?{insideShelter:!!insideShelter}:{})}));}
+ /** Cumulative diagnostics, not a claim that an interior is physically modeled. */
+ citizenOccupancy():{enabled:boolean;outside:number;inside:number;waitingExit:number;bodyConflicts:number;budgetRejects:number}{
+  const inside=this.agents.filter(a=>a.insideShelter).length;
+  return {enabled:!!this.citizenVolume,outside:this.agents.length-inside,inside,
+    waitingExit:this.agents.filter(a=>a.insideShelter&&a.state!=="sheltered").length,
+    bodyConflicts:this.bodyConflicts,budgetRejects:this.bodyBudgetRejects};
+ }
+ private body(a:CitizenSpec,position:Cell=a):DynamicBody {
+  return {id:a.id,position:{x:position.x,y:position.y},volume:this.citizenVolume!};
+ }
+ private safeShelter(x:number,y:number):boolean{
+  const impact=this.surfaceAt(x,y);
+  return !!impact&&this.shelters.some(p=>p.x===x&&p.y===y)&&
+    !this.footprintBlocked(x,y)&&Math.max(impact.disaster.hazard,clamp(impact.water.depth/.3))<.2;
+ }
  safePoints():Cell[]{return this.shelters.map(s=>({...s}));}
  climate():RoadWeather{return {...this.weather};}
  effects():DisasterClimate{return this.director.climate();}
@@ -129,19 +152,42 @@ export class DisasterWorldSession{
    b.health=clamp(b.health-rate*DISASTER_STEP);
   }
   const n=this.agents.length;let budget=2;
+  const dynamic=this.citizenVolume?new DynamicBodyIndex(this.agents.filter(a=>!a.insideShelter).map(a=>this.body(a))):null;
+  // Release an unsafe shelter's occupants through its entrance only when
+  // a full body can spawn there. Waiting occupants stay accounted for inside;
+  // no teleportation, and no overlapping materialization at one entrance.
+  if(dynamic)for(let j=0;j<n;j++){
+   const a=this.agents[(this.cursor+j)%n]!;
+   if(!a.insideShelter)continue;
+   if(a.state==="sheltered"&&this.safeShelter(a.x,a.y))continue;
+   a.state="evacuating";a.route=[];
+   if(!canOccupyGridVolume(a,{volume:this.citizenVolume!,isBlocked:(px,py)=>this.staticBlocked(px,py)}))continue;
+   const spawned=dynamic.tryAdd(this.body(a));
+   if(spawned.kind==="clear"){a.insideShelter=false;a.retry=0;}
+   else if(spawned.kind==="blocked")this.bodyConflicts++;
+   else this.bodyBudgetRejects++;
+  }
   for(let j=0;j<n;j++){
    const a=this.agents[(this.cursor+j)%n]!,x=Math.round(a.x),y=Math.round(a.y),local=this.surfaceAt(x,y)!;
+   if(a.insideShelter)continue;
+   const occupied=(px:number,py:number)=>this.footprintBlocked(px,py)||!!dynamic&&!dynamic.canOccupy(this.body(a,{x:px,y:py}));
    const risk=Math.max(local.disaster.hazard,clamp(local.water.depth/.3));
    const bodyBlocked=this.citizenVolume?this.footprintBlocked(a.x,a.y):local.blocked;
    if(a.state==="idle"&&(risk>=.2||(this.citizenVolume!==null&&bodyBlocked)))a.state="evacuating";
    if(a.state==="sheltered"&&(risk>=.2||bodyBlocked)){a.state="evacuating";a.route=[];}
    if(a.state==="idle"||a.state==="sheltered")continue;
-   const next=a.route[0];if(next&&this.footprintBlocked(next.x,next.y)){a.route=[];a.retry=0;}
-   if(!a.route.length&&this.shelters.some(p=>a.x===p.x&&a.y===p.y&&!this.footprintBlocked(p.x,p.y)&&risk<.2)){a.state="sheltered";continue;}
+   const next=a.route[0];if(next&&this.footprintBlocked(next.x,next.y)){a.route=[];a.retry=0;a.bodyWait=0;}
+   if(!a.route.length&&this.safeShelter(a.x,a.y)){
+    a.state="sheltered";if(dynamic)a.insideShelter=true;continue;
+   }
    if(!a.route.length&&budget>0&&a.retry<=this.director.elapsedSeconds){
-    budget--;const candidates=this.shelters.filter(p=>!this.footprintBlocked(p.x,p.y)&&this.director.cell(p.x,p.y)!.hazard<.2);
+    budget--;const candidates=this.shelters.filter(p=>!occupied(p.x,p.y)&&this.director.cell(p.x,p.y)!.hazard<.2);
+    // In metric mode prefer the nearest entrance rather than sending every
+    // agent to the first authored shelter. Deterministic tie uses author order;
+    // failed attempts rotate alternatives. Successful plans reset the rotation.
+    if(dynamic)candidates.sort((p,q)=>Math.abs(p.x-x)+Math.abs(p.y-y)-Math.abs(q.x-x)-Math.abs(q.y-y));
     const target=candidates.length?candidates[a.target++%candidates.length]:undefined;
-    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.footprintBlocked(px,py),
+    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&occupied(px,py),
       costAt:(px,py)=>{
        const impact=this.surfaceAt(px,py)!;
        // Relative walking cost from the same authoritative state used by
@@ -150,7 +196,7 @@ export class DisasterWorldSession{
        return (1+2*risk)/Math.max(.15,Math.min(1,impact.speedFactor));
       }}):null;
     // Route from exact rounded cell to maintain collision consistency.
-    if(path){a.route=path.slice(a.x===x&&a.y===y?1:0);a.state="evacuating";}
+    if(path){a.route=path.slice(a.x===x&&a.y===y?1:0);a.state="evacuating";if(dynamic)a.target=0;a.bodyWait=0;}
     else{a.state="stranded";a.retry=this.director.elapsedSeconds+1;}
    }
    const goal=a.route[0];
@@ -159,19 +205,35 @@ export class DisasterWorldSession{
     // A hazard can appear under an agent after route planning. Allow it to
     // escape its current cell, but recheck all newly entered cells.
     const speed=2.5*Math.max(.15,local.speedFactor);
-    const move=this.citizenVolume
-      ?moveVolumeTowardsOnGrid(a,goal,speed,DISASTER_STEP,{
-        volume:this.citizenVolume,isBlocked:(px,py)=>this.blocked(px,py),
+    const dynamicMove=dynamic
+      ?moveDynamicVolumeTowardsOnGrid(dynamic,a.id,goal,speed,DISASTER_STEP,{
+        isBlocked:(px,py)=>this.blocked(px,py),
         // Allow leaving an already intersecting environmental hazard, never geometry.
         canEscapeStart:(px,py)=>!this.staticBlocked(px,py)
       })
-      :moveTowardsOnGrid(a,goal,speed,DISASTER_STEP,{isBlocked:(px,py)=>this.blocked(px,py),allowBlockedStart:true});
+      :null;
+    const move=dynamicMove??moveTowardsOnGrid(a,goal,speed,DISASTER_STEP,{isBlocked:(px,py)=>this.blocked(px,py),allowBlockedStart:true});
     a.x=move.position.x;a.y=move.position.y;
-    if(move.sweep.kind!=="clear"){a.route=[];a.retry=this.director.elapsedSeconds;}
-    else if(a.x===goal.x&&a.y===goal.y)a.route.shift();
+    const contact=dynamicMove?.dynamic??null;
+    if(contact?.kind==="blocked")this.bodyConflicts++;
+    else if(contact?.kind==="budget")this.bodyBudgetRejects++;
+    if(move.sweep.kind!=="clear"||contact?.kind==="budget"){a.route=[];a.retry=this.director.elapsedSeconds;a.bodyWait=0;}
+    else if(contact?.kind==="blocked"){
+     // Wait briefly for the preceding body before discarding a valid path.
+     // A persistent jam invalidates the route and permits bounded replanning.
+     if(++a.bodyWait>=4){a.route=[];a.retry=this.director.elapsedSeconds;a.bodyWait=0;}
+    }else{
+     a.bodyWait=0;
+     if(a.x===goal.x&&a.y===goal.y){
+      a.route.shift();
+     if(dynamic&&!a.route.length&&this.safeShelter(a.x,a.y)){
+      a.state="sheltered";a.insideShelter=true;
+     }
+     }
+    }
    }
   }
-  if(n)this.cursor=(this.cursor+2)%n;
+  if(n)this.cursor=(this.cursor+(dynamic?1:2))%n;
   this.director.flushNotifications();
  }
  /** Explicit post-event repair; never repairs an actively damaged structure. */

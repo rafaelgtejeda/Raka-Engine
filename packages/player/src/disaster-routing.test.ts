@@ -35,3 +35,44 @@ it("validates actual metric footprint against buildings at spawn and shelter",()
  expect(make(false).citizens()).toHaveLength(1);
  expect(()=>make(true)).toThrow(RangeError);
 });
+
+function crowdWorld(citizens:readonly {id:string;x:number;y:number}[],shelters:readonly {x:number;y:number}[],width=9){
+ const height=3,meters=1;
+ const cells=Array.from({length:width*height},(_,i)=>cellConfig(0,i===width||i===width+1?.09:0));
+ const water=new WaterSimulation({version:1,preset:"urban",width,height,cellMeters:meters,flowRate:0,tideAmplitude:0,tidePeriod:120,cells});
+ return new DisasterWorldSession(water,new RoadNetwork([],{lat:0,lon:0},meters,317),{
+  citizenFootprintMeters:{width:.6,depth:.6,height:1.8},citizens,shelters
+ });
+}
+it("rejects an overlapping physical spawn without affecting legacy point sessions",()=>{
+ expect(()=>crowdWorld([{id:"a",x:0,y:1},{id:"b",x:0,y:1}],[{x:3,y:1}])).toThrow();
+ const water=new WaterSimulation({version:1,preset:"urban",width:3,height:3,cellMeters:1,flowRate:0,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:9},()=>cellConfig(0,0))});
+ const legacy=new DisasterWorldSession(water,new RoadNetwork([],{lat:0,lon:0},1,317),{
+  citizens:[{id:"a",x:0,y:1},{id:"b",x:0,y:1}],shelters:[{x:2,y:1}]
+ });
+ expect(legacy.citizens()).toHaveLength(2);expect(legacy.citizenOccupancy().enabled).toBe(false);
+});
+it("routes around stationary physical bodies rather than walking through their cell",()=>{
+ const world=crowdWorld([{id:"a",x:0,y:1},{id:"b",x:1,y:1}],[{x:4,y:1}]);
+ // Second citizen is wet too, but its first planned movement may be delayed;
+ // the initial A* for a must use b's actual footprint.
+ world.advance(.25,{rain:0,sun:0,temperatureC:24});
+ expect(world.citizens()[0]!.x).toBe(0);
+ expect(world.citizens()[0]!.y===1).toBe(false);
+});
+it("accounts for multiple interior occupants and queues their exit when a shelter becomes unsafe",()=>{
+ const world=crowdWorld([{id:"a",x:0,y:1},{id:"b",x:1,y:1}],[{x:3,y:1},{x:8,y:1}]);
+ world.advance(5,{rain:0,sun:0,temperatureC:24});
+ expect(world.citizenOccupancy()).toMatchObject({outside:0,inside:2,waitingExit:0});
+ expect(world.citizens().every(a=>a.state==="sheltered"&&a.insideShelter&&a.x===3)).toBe(true);
+ world.schedule({kind:"earthquake",x:3,y:1,radius:1,intensity:1,duration:4,cascade:false});
+ world.advance(.25,{rain:0,sun:0,temperatureC:24});
+ expect(world.citizenOccupancy()).toMatchObject({outside:1,inside:1,waitingExit:1,bodyConflicts:1});
+ for(let i=0;i<24;i++){
+  world.advance(.25,{rain:0,sun:0,temperatureC:24});
+  const outside=world.citizens().filter(a=>!a.insideShelter);
+  if(outside.length===2)expect(Math.abs(outside[0]!.x-outside[1]!.x)>.6||Math.abs(outside[0]!.y-outside[1]!.y)>.6).toBe(true);
+ }
+ expect(world.citizenOccupancy()).toMatchObject({outside:0,inside:2,waitingExit:0,budgetRejects:0});
+ expect(world.citizens().every(a=>a.state==="sheltered"&&a.x===8)).toBe(true);
+});

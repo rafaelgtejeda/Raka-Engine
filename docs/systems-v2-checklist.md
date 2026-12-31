@@ -16,7 +16,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança 
 | FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | [Lifecycle e scheduler consolidados](acceptance/integrated-p0-stability.md); pausa explícita, jobs e stress pendentes. |
 | FND02 | ECS | A | Alta | CORE-002 | [ECS esparso e scheduler](acceptance/ecs-runtime-lifecycle.md) | Jobs, fases transversais, memória e stress integrado. |
 | FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
-| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; [volume e evacuação](acceptance/grid-volume-collision.md) | [Sweep multinível](acceptance/level-body-collision.md); forças, corpos móveis, restrições e oclusão pendentes. |
+| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; [volume e evacuação](acceptance/grid-volume-collision.md) | [Sweep multinível](acceptance/level-body-collision.md); [corpos móveis/ECS](acceptance/dynamic-body-collision.md); forças, restrições, trânsito e oclusão pendentes. |
 | FND05 | Rendering | A | Alta | GFX-001–014/016/017 | graphics, renderer, lighting, shadows; browser | Arte, regressão em movimento, GPU. |
 | FND06 | Animation | A | Alta | GFX-005/006 | animation; skeletal e IK | Blends, sprites direcionais, validação visual. |
 | FND07 | Camera | A | Alta | CORE-005/006 | camera, isometric; camera.test.ts | Follow/shake, limites, seleção em zoom. |
@@ -130,7 +130,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança 
 | GAM02 | Dialogue | F | Média | GAME-006 | dialogue/src/index.ts | Condições, localização e acessibilidade. |
 | GAM03 | Combat | U | Média | — | physics/animation: candidatos | Combate ficcional configurável. |
 | GAM04 | Interaction | A | Alta | CORE-004/009/012 | player, input, scene-preview seleção | Comandos de alcance e ações sobre objetos. |
-| GAM05 | Navigation | A | Alta | CORE-010/GEO-011/013 | [A* ponderado](acceptance/weighted-pathfinding.md), [ocupação por volume](acceptance/grid-volume-collision.md) | [Grafo multinível filtrado por volume](acceptance/level-body-collision.md); acessibilidade, agentes dinâmicos e stress. |
+| GAM05 | Navigation | A | Alta | CORE-010/GEO-011/013 | [A* ponderado](acceptance/weighted-pathfinding.md), [ocupação por volume](acceptance/grid-volume-collision.md) | [Grafo multinível filtrado por volume](acceptance/level-body-collision.md); [ocupação dinâmica](acceptance/dynamic-body-collision.md); acessibilidade, trânsito e stress. |
 | GAM06 | Procedural Generation | A | Média | GEO-002/014/URBAN-001 | world (vias), biome (vegetação) | Gerador urbano/terreno e conectividade. |
 | GAM07 | Save & Load | F | Média | GAME-010/PLAY-005 | savegame; projeto GeoWorld (autoria, não estado) | Migração, autosave, runtime de todos os domínios. |
 | GAM08 | Multiplayer | F | Média | GAME-011 | multiplayer (SnapshotBuffer) | Autoridade, comandos, replicação e reconexão. |

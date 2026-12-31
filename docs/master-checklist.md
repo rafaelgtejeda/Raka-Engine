@@ -22,10 +22,10 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | CORE-004 | Input | Alta (P0) | F | — |
 | CORE-005 | Câmera | Alta (P0) | I | — |
 | CORE-006 | Projeção isométrica | Alta (P0) | I | — |
-| CORE-007 | Colisões | Alta (P0) | I | [Varredura por volume 2.5D](acceptance/grid-volume-collision.md); [sweep multinível](acceptance/level-body-collision.md); corpos móveis pendentes |
-| CORE-008 | Física | Alta (P0) | A | [Ocupação e volume contínuo](acceptance/grid-volume-collision.md); massa, forças, rotação e restrições pendentes |
-| CORE-009 | Movimentação | Alta (P0) | I | [Runtime, volume e evacuação](acceptance/grid-volume-collision.md); demais agentes e validação humana pendentes |
-| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação](acceptance/weighted-pathfinding.md); [ocupação por volume](acceptance/grid-volume-collision.md); [rota por volume multinível](acceptance/level-body-collision.md); agentes e stress pendentes |
+| CORE-007 | Colisões | Alta (P0) | I | [Varredura por volume 2.5D](acceptance/grid-volume-collision.md); [sweep multinível](acceptance/level-body-collision.md), [corpos móveis/ECS](acceptance/dynamic-body-collision.md); resposta física, agentes viários e visual pendentes |
+| CORE-008 | Física | Alta (P0) | A | [Ocupação e volume contínuo](acceptance/grid-volume-collision.md); [sweep relativo](acceptance/dynamic-body-collision.md); massa, forças, rotação e restrições pendentes |
+| CORE-009 | Movimentação | Alta (P0) | I | [Runtime, volume e evacuação](acceptance/grid-volume-collision.md); [reservas dinâmicas/ECS](acceptance/dynamic-body-collision.md); agentes viários e validação humana pendentes |
+| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação](acceptance/weighted-pathfinding.md); [ocupação por volume](acceptance/grid-volume-collision.md); [rota por volume multinível](acceptance/level-body-collision.md); [ocupação dinâmica A*](acceptance/dynamic-body-collision.md); trânsito, deadlock e stress pendentes |
 | CORE-011 | Profundidade | Alta (P0) | A | — |
 | CORE-012 | Cenas | Alta (P0) | A | Contrato v1, hidratação ECS e teste de integração; [aceitação](acceptance/scene-pipeline.md) |
 

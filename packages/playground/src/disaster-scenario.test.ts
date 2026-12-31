@@ -1,4 +1,5 @@
 import {describe,expect,it} from "vitest";
+import {movingVolumeContact} from "../../physics/src/index";
 import {createDisasterScenario} from "./disaster-scenario";
 describe("integrated disaster scenario",()=>{
  it("flood feeds authoritative water, climate, local roads and evacuation without losing volume",()=>{
@@ -52,4 +53,24 @@ it("preserves the six-agent Studio/Playground flood acceptance scenario",()=>{
  world.advance(5);world.advance(5);
  expect(world.citizens().filter(c=>c.state==="sheltered")).toHaveLength(6);
  expect(world.citizens().filter(c=>c.state==="stranded")).toHaveLength(0);
+});
+
+
+it("keeps every pair of physical citizens disjoint throughout each flood tick",()=>{
+ const {world}=createDisasterScenario(),volume={halfWidth:.03,halfDepth:.03,bottom:0,top:1.8};
+ world.schedule({kind:"flood",x:6,y:6,radius:6,intensity:.85,duration:24,delay:0,cascade:true});
+ let pairs=0;
+ for(let tick=0;tick<40;tick++){
+  const before=world.citizens();world.advance(.25);const after=world.citizens();
+  for(let i=0;i<before.length;i++)for(let j=i+1;j<before.length;j++){
+   const a=before[i]!,b=before[j]!,aEnd=after[i]!,bEnd=after[j]!;
+   // Entry into the shelter happens after the reserved movement; interior
+   // occupants are not exterior bodies. Include all actual exterior paths.
+   if(a.insideShelter||b.insideShelter)continue;
+   pairs++;
+   expect(movingVolumeContact({id:a.id,position:a,volume},aEnd,{id:b.id,position:b,volume},bEnd)).toBeNull();
+  }
+ }
+ expect(pairs).toBeGreaterThan(100);
+ expect(world.citizenOccupancy()).toMatchObject({outside:0,inside:6,budgetRejects:0});
 });
