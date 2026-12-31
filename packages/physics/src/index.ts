@@ -8,3 +8,6 @@ export class CollisionGrid {
 }
 
 export { sweepGrid, type GridPoint, type GridSweepOptions, type GridSweepResult } from "./sweep";
+
+export { sweepGridVolume, canOccupyGridVolume, validateGridVolume, validateHeightSpan,
+  heightSpansOverlap, HeightCollisionGrid, type GridVolume, type GridVolumeOptions, type HeightSpan } from "./volume";

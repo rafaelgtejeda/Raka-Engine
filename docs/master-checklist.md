@@ -22,10 +22,10 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | CORE-004 | Input | Alta (P0) | F | — |
 | CORE-005 | Câmera | Alta (P0) | I | — |
 | CORE-006 | Projeção isométrica | Alta (P0) | I | — |
-| CORE-007 | Colisões | Alta (P0) | I | [Varredura 2D contínua](acceptance/continuous-grid-collision.md); volumes e níveis pendentes |
-| CORE-008 | Física | Alta (P0) | A | [Ocupação e movimento contínuo](acceptance/continuous-grid-collision.md); forças, corpos e restrições pendentes |
-| CORE-009 | Movimentação | Alta (P0) | I | [Runtime, água/vias e evacuação](acceptance/continuous-grid-collision.md); validação humana e demais agentes pendentes |
-| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação](acceptance/weighted-pathfinding.md); [integração com colisão](acceptance/integrated-p0-stability.md); níveis, agentes e stress pendentes |
+| CORE-007 | Colisões | Alta (P0) | I | [Varredura por volume 2.5D](acceptance/grid-volume-collision.md); integração multinível e corpos móveis pendentes |
+| CORE-008 | Física | Alta (P0) | A | [Ocupação e volume contínuo](acceptance/grid-volume-collision.md); massa, forças, rotação e restrições pendentes |
+| CORE-009 | Movimentação | Alta (P0) | I | [Runtime, volume e evacuação](acceptance/grid-volume-collision.md); demais agentes e validação humana pendentes |
+| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação](acceptance/weighted-pathfinding.md); [ocupação por volume](acceptance/grid-volume-collision.md); níveis, agentes e stress pendentes |
 | CORE-011 | Profundidade | Alta (P0) | A | — |
 | CORE-012 | Cenas | Alta (P0) | A | Contrato v1, hidratação ECS e teste de integração; [aceitação](acceptance/scene-pipeline.md) |
 
@@ -312,9 +312,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
-| QA-001 | Testes unitários | Alta (P0) | I | [313/313 CI do PR #20](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52668817982); [33 cenários focados da composição](acceptance/integrated-p0-stability.md); suite Vitest da composição pendente |
-| QA-002 | GitHub Actions | Alta (P0) | I | [Incidente histórico: 11 jobs sem runner](acceptance/ci-blockage-runtime-lifecycle.md); main e PRs #19/#20 voltaram a executar; CI da composição pendente |
-| QA-003 | Browser | Alta (P0) | I | [10/10 smoke no recorte anterior](acceptance/ci-blockage-runtime-lifecycle.md); [regressão de mundo e desastre](acceptance/continuous-grid-collision.md); 11 workflows push #20 aprovados; regressão da composição pendente |
+| QA-001 | Testes unitários | Alta (P0) | I | [330/330 CI do PR #21](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52908909472); [46 cenários locais focados do volume](acceptance/grid-volume-collision.md); CI deste recorte pendente |
+| QA-002 | GitHub Actions | Alta (P0) | I | [Incidente histórico](acceptance/ci-blockage-runtime-lifecycle.md); PR #21 22/22 workflows success, CI do volume pendente |
+| QA-003 | Browser | Alta (P0) | I | [10/10 smoke no recorte anterior](acceptance/ci-blockage-runtime-lifecycle.md); [regressão de mundo e desastre PR #21](acceptance/integrated-p0-stability.md); comparativo ponto/volume pendente de CI |
 | QA-004 | Integração | Alta (P0) | A | Testes FixedStepClock/ECS, [pipeline de cena v1](acceptance/scene-pipeline.md) e [eventos após tick integrado](acceptance/core-event-consistency.md) |
 | QA-005 | Regressão visual | Alta (P0) | A | [Comparação intra-run de câmera](acceptance/geoworld-profiler.md); baseline entre versões pendente |
 | QA-006 | Desempenho | Alta (P0) | A | [FrameProbe](acceptance/geoworld-profiler.md), exportação CPU/rAF; GPU, memória completa e dispositivos pendentes |

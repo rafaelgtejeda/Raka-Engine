@@ -6,7 +6,7 @@ Base auditada: PR #13 head `55b41b2ffd6804bf26cf96b9a31ac31986eca450`, merge `70
 
 **Estados:** A = parcial, F = fundação, P = planejado explícito, U = não confirmado. Os 113 itens permanecem desmarcados: E6 não comprovado. E0 escopo aceito; E1 evidência localizada/parcial ou pendente; E2/E3 resultados por teste, não inferir cobertura integral; E4/E5/E6 pendentes salvo evidência específica formal. Cada nova entrega deve registrar os [gates E0–E6](scope-v2/RAKA_HOMOLOGATION_STANDARD.md).
 
-Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança foi histórico: main `8c0ecfa` e PRs #19/#20 têm execuções push concluídas com sucesso. Quality #20 confirmou 313/313 testes em 94 arquivos, typecheck e builds. A [composição P0](acceptance/integrated-p0-stability.md) reúne #17/#18 e #19/#20 sem apagar as branches; 33 cenários locais focados passaram com Node/assert (não Vitest). CI próprio, hardware e E6 pendentes.
+Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança foi histórico: main `8c0ecfa` e PRs #19/#20 têm execuções push concluídas com sucesso. Quality #20 confirmou 313/313 testes em 94 arquivos, typecheck e builds. A [composição P0](acceptance/integrated-p0-stability.md) reúne #17/#18 e #19/#20 sem apagar as branches; 33 cenários locais focados passaram com Node/assert (não Vitest). CI próprio posteriormente confirmou 330/330 testes/95 arquivos e 22/22 workflows. [Volume 2.5D](acceptance/grid-volume-collision.md): 46 cenários focados locais; CI da nova branch, hardware e E6 pendentes.
 
 
 ## Fundamentos
@@ -16,7 +16,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança 
 | FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | [Lifecycle e scheduler consolidados](acceptance/integrated-p0-stability.md); pausa explícita, jobs e stress pendentes. |
 | FND02 | ECS | A | Alta | CORE-002 | [ECS esparso e scheduler](acceptance/ecs-runtime-lifecycle.md) | Jobs, fases transversais, memória e stress integrado. |
 | FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
-| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; [sweep, grid-movement, evacuação](acceptance/continuous-grid-collision.md) | Forças, corpos, restrições, integração com níveis. |
+| FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; [volume e evacuação](acceptance/grid-volume-collision.md) | Forças, corpos móveis, restrições e integração automática com níveis. |
 | FND05 | Rendering | A | Alta | GFX-001–014/016/017 | graphics, renderer, lighting, shadows; browser | Arte, regressão em movimento, GPU. |
 | FND06 | Animation | A | Alta | GFX-005/006 | animation; skeletal e IK | Blends, sprites direcionais, validação visual. |
 | FND07 | Camera | A | Alta | CORE-005/006 | camera, isometric; camera.test.ts | Follow/shake, limites, seleção em zoom. |
@@ -130,7 +130,7 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança 
 | GAM02 | Dialogue | F | Média | GAME-006 | dialogue/src/index.ts | Condições, localização e acessibilidade. |
 | GAM03 | Combat | U | Média | — | physics/animation: candidatos | Combate ficcional configurável. |
 | GAM04 | Interaction | A | Alta | CORE-004/009/012 | player, input, scene-preview seleção | Comandos de alcance e ações sobre objetos. |
-| GAM05 | Navigation | A | Alta | CORE-010/GEO-011/013 | [A* ponderado](acceptance/weighted-pathfinding.md), [revalidação contínua de ocupação](acceptance/continuous-grid-collision.md) | Grafo multinível, acessibilidade, agentes dinâmicos e stress. |
+| GAM05 | Navigation | A | Alta | CORE-010/GEO-011/013 | [A* ponderado](acceptance/weighted-pathfinding.md), [ocupação por volume](acceptance/grid-volume-collision.md) | Grafo multinível, acessibilidade, agentes dinâmicos e stress. |
 | GAM06 | Procedural Generation | A | Média | GEO-002/014/URBAN-001 | world (vias), biome (vegetação) | Gerador urbano/terreno e conectividade. |
 | GAM07 | Save & Load | F | Média | GAME-010/PLAY-005 | savegame; projeto GeoWorld (autoria, não estado) | Migração, autosave, runtime de todos os domínios. |
 | GAM08 | Multiplayer | F | Média | GAME-011 | multiplayer (SnapshotBuffer) | Autoridade, comandos, replicação e reconexão. |
@@ -160,11 +160,11 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. O incidente de cobrança 
 | TLS14 | Plugin SDK | F | Média | TOOLS-010 | plugins/sdk | API versionada, instalação e compatibilidade. |
 | TLS15 | Asset Pipeline | F | Alta | GFX-004 | assets/graphics (cache e atlas) | Importação, licença, compressão e pipeline. |
 | TLS16 | Build & Export | A | Alta | QA-002/TOOLS-011–013 | CI builds Studio/Playground | Exportação de jogos, mobile, reprodução. |
-| TLS17 | Automated Testing | A | Alta | QA-001–006/011 | 11 workflows; npm test; browser scripts; comparação de pixels intra-run | CI recuperado nos heads #19/#20; validar composição #17–20, baseline visual, cenários amplos, hardware e evidência por ID. |
+| TLS17 | Automated Testing | A | Alta | QA-001–006/011 | 11 workflows; npm test; browser scripts; comparação de pixels intra-run | CI recuperado no PR #21 (22/22); validar volume, baseline visual, cenários amplos, hardware e evidência por ID. |
 
 ## Prioridade de continuidade
 
-1. TLS17/TLS16: CI recuperado no merge #16 e nos PRs #19/#20; travar conclusão da composição #17–20 até CI próprio e revisão. E4/E5: perfis e regressão visual, incluindo hardware físico e movimento de câmera.
+1. TLS17/TLS16: CI recuperado no PR #21, validar novo recorte de volume e revisar antes de merge. E4/E5: perfis e regressão visual, incluindo hardware físico e movimento de câmera.
 2. FND01–04/FND05: gates de estabilidade, física e eventos. TLS11/TLS17: instrumentação, regressões, evidência versionada.
 3. URB01/URB03/URB04/URB10/MOB06: vias contínuas, calçadas, níveis, drenagem, lotes e trânsito.
 4. NAT/SOC/MOB/ECO/GAM/TLS: seguir as dependências das fontes; nunca confundir pacote existente com completude.

@@ -18,6 +18,7 @@ export function createDisasterScenario(){
  const buildings=[{id:"Casa A",x:5,y:3,width:2,height:2},{id:"Casa B",x:7,y:8,width:2,height:2},{id:"Mercado",x:9,y:4,width:2,height:2},{id:"Galpão",x:11,y:7,width:2,height:2}];
  const world=new DisasterWorldSession(new WaterSimulation(config),roads,{
   buildings,
+  citizenFootprintMeters:{width:.6,depth:.6,height:1.8},
   fuel:cells.map((c,i)=>c.depth>0||i%w===8||Math.floor(i/w)===6||buildings.some(b=>i%w>=b.x&&i%w<b.x+b.width&&Math.floor(i/w)>=b.y&&Math.floor(i/w)<b.y+b.height)?0:i%w>9?.9:.45),
   citizens:[{id:"A",x:5,y:6},{id:"B",x:6,y:6},{id:"C",x:7,y:7},{id:"D",x:8,y:6},{id:"E",x:9,y:6},{id:"F",x:10,y:7}],
   shelters:[{x:14,y:2},{x:14,y:10}]

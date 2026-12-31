@@ -45,7 +45,7 @@ try {
   await traverse.click();
   await page.waitForFunction(()=>document.querySelector("#movement-status")?.dataset.state==="blocked");
   const stopped=await movement.evaluate(el=>({x:Number(el.dataset.x),y:Number(el.dataset.y)}));
-  assert.equal(stopped.x,1);assert.ok(stopped.y>=2&&stopped.y<2.5,"Agent entered blocked tile");
+  assert.equal(stopped.x,1);assert.ok(stopped.y>=2&&stopped.y<2.27,"Body entered blocked tile");
   await page.screenshot({path:"world-browser-collision-blocked.png",fullPage:true});
   await obstruction.uncheck();
   await traverse.click();
@@ -54,6 +54,22 @@ try {
   assert.deepEqual(arrived,{x:1,y:5});
   metrics.collision={stopped,arrived};
   await page.screenshot({path:"world-browser-collision-cleared.png",fullPage:true});
+  // A centreline at x=1.35 never enters tile x=2, but a .22 half-width
+  // overlaps it. Compare the real runtime volume and legacy point modes.
+  await page.getByLabel("Cenário de colisão").selectOption("side");
+  await obstruction.check();
+  await traverse.click();
+  await page.waitForFunction(()=>document.querySelector("#movement-status")?.dataset.state==="blocked");
+  const sideStopped=await movement.evaluate(el=>({x:Number(el.dataset.x),y:Number(el.dataset.y)}));
+  assert.equal(sideStopped.x,1.35);assert.ok(sideStopped.y>=2&&sideStopped.y<2.27);
+  await page.screenshot({path:"world-browser-volume-side.png",fullPage:true});
+  await page.getByLabel("Tipo de colisão").selectOption("point");
+  await traverse.click();
+  await page.waitForFunction(()=>document.querySelector("#movement-status")?.dataset.state==="arrived");
+  const pointArrived=await movement.evaluate(el=>({x:Number(el.dataset.x),y:Number(el.dataset.y)}));
+  assert.deepEqual(pointArrived,{x:1.35,y:5});
+  metrics.volumeComparison={sideStopped,pointArrived,halfWidth:.22,halfDepth:.23};
+  await page.screenshot({path:"world-browser-point-side.png",fullPage:true});
   assert.deepEqual(metrics.errors, []);
 } finally {
   writeFileSync("world-browser-metrics.json", JSON.stringify(metrics, null, 2));
