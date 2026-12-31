@@ -9,6 +9,7 @@ Este é um registro incremental, não uma certificação. Sistemas devem comunic
 | Água | Pavimento e nível viário | GeoWorldSession.vehicleRoadAt / levelVehicleAt / profundidade e movimento | road-levels-integration.test.ts, geoworld.test.ts | retenção subcélula, água em portais |
 | Vias | Navegação multinível | LevelRoadNetwork.route / IDs e mão única | road-levels.test.ts | integração ECS e agentes |
 | Infraestrutura | Veículos | vehicleRoadAt / fase, perfil, velocidade, aderência | road-infrastructure.test.ts | controlador, parada e suspensão |
+| ECS / Runtime | Sistemas e Player | Scheduler ordenado, snapshots de passo, query por ID; stop/falha impedem novos passos e callbacks obsoletos | world.test.ts, runtime.test.ts, player.test.ts | jobs, persistência, fases e stress |
 | Núcleo / eventos | Observadores de desastre | EventBus.emitIsolated, notificações após tick de água, vias, clima, vegetação, construções e agentes; erro diagnosticado sem abortar tick | event-bus.test.ts, disaster.test.ts, geoworld.test.ts | outros produtores, persistência, versão de contratos |
 | Desastre | Vias / água / vegetação | estado compartilhado em GeoWorld; impactos | disaster.test.ts, geoworld.test.ts | dano estrutural por nível |
 | Vias, terreno | Construções e postes | StreetLightingNetwork / posição adjacente a via; colisão por célula | street-lighting.test.ts, geoworld.test.ts | lotes, aclives, acessos, geração e colisão de volume |
@@ -19,6 +20,7 @@ Este é um registro incremental, não uma certificação. Sistemas devem comunic
 | Relógio e energia | Iluminação e veículos | GeoWorldSession / hora explícita e circuitos de iluminação | street-lighting.test.ts, geoworld.test.ts | relógio global, rede elétrica e veículos |
 | Água e desastres | Iluminação | leitura de profundidade/perigo; desligamento temporário | street-lighting.test.ts, geoworld.test.ts | dano permanente e recuperação |
 | Postes | Vegetação e evacuação | célula reservada / bloqueio de navegação | geoworld.test.ts | colisores precisos e agentes de trânsito |
-| Pessoas, animais | Desastres e navegação | evacuação e replanejamento | — | agentes integrados |
+| Água, clima, vias, vegetação e desastres | Navegação de pessoas | SurfaceImpact: custo relativo do A* e velocidade; mesma ocupação para varredura contínua | path.test.ts, disaster-routing.test.ts, disaster-scenario.test.ts | agentes dinâmicos, travessias, carga e níveis |
+| Pessoas, animais | Desastres e navegação | evacuação e replanejamento | desastre: agentes humanos parciais | agentes integrados, fauna |
 
 Ordem atual: o runtime é autoridade do tempo, RoadNetwork é autoridade de condição e infraestrutura viária, GeoWorldSession compõe consultas; renderizadores só consomem estado. Unidades de nível: metros; fixtures: célula global e deslocamento em metros; velocidade de consulta: km/h; duração: segundos. O projeto v1 admite módulos opcionais ausentes. Importação inválida não deve substituir a sessão válida. Matriz deve ser ampliada em cada entrega; confirmar CI da branch atual, testes visuais, dispositivo real, persistência e orçamento de frame antes de H.

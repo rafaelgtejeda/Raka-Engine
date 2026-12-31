@@ -45,3 +45,11 @@ it("never enters a newly hazardous cell during the integrated evacuation step",(
  }
  expect(transitions).toBeGreaterThan(0);
 });
+
+it("preserves the six-agent Studio/Playground flood acceptance scenario",()=>{
+ const {world}=createDisasterScenario();
+ world.schedule({kind:"flood",x:6,y:6,radius:6,intensity:.85,duration:24,delay:0,cascade:true});
+ world.advance(5);world.advance(5);
+ expect(world.citizens().filter(c=>c.state==="sheltered")).toHaveLength(6);
+ expect(world.citizens().filter(c=>c.state==="stranded")).toHaveLength(0);
+});

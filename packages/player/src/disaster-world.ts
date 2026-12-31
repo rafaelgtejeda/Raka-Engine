@@ -123,7 +123,14 @@ export class DisasterWorldSession{
    if(!a.route.length&&budget>0&&a.retry<=this.director.elapsedSeconds){
     budget--;const candidates=this.shelters.filter(p=>!this.blocked(p.x,p.y)&&this.director.cell(p.x,p.y)!.hazard<.2);
     const target=candidates.length?candidates[a.target++%candidates.length]:undefined;
-    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.blocked(px,py)}):null;
+    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.blocked(px,py),
+      costAt:(px,py)=>{
+       const impact=this.surfaceAt(px,py)!;
+       // Relative walking cost from the same authoritative state used by
+       // movement. Risk and speed are game-tuned, not a human safety model.
+       const risk=Math.max(impact.disaster.hazard,clamp(impact.water.depth/.3));
+       return (1+2*risk)/Math.max(.15,Math.min(1,impact.speedFactor));
+      }}):null;
     // Route from exact rounded cell to maintain collision consistency.
     if(path){a.route=path.slice(a.x===x&&a.y===y?1:0);a.state="evacuating";}
     else{a.state="stranded";a.retry=this.director.elapsedSeconds+1;}

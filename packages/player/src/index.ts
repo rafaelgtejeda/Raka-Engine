@@ -13,12 +13,25 @@ export class Player {
   const loop=(now:number)=>{
    if(generation!==this.generation)return;
    const intervalMs=Math.max(0,now-last);last=now;
-   if(this.observe){
-     const tickStart=this.driver.now(),alpha=this.runtime.tick(intervalMs/1000),renderStart=this.driver.now();
-     this.render(alpha);
-     if(generation===this.generation)this.observe({intervalMs,tickMs:Math.max(0,renderStart-tickStart),renderCallbackMs:Math.max(0,this.driver.now()-renderStart)});
-   }else this.render(this.runtime.tick(intervalMs/1000));
-   if(generation===this.generation)this.frame=this.driver.request(loop);
+   try{
+    const observer=this.observe;
+    const tickStart=observer?this.driver.now():0;
+    const alpha=this.runtime.tick(intervalMs/1000);
+    if(generation!==this.generation)return;
+    if(!this.runtime.isRunning){this.stop();return;}
+    if(observer&&this.observe===observer){
+      const renderStart=this.driver.now();
+      this.render(alpha);
+      if(generation===this.generation&&this.runtime.isRunning&&this.observe===observer)observer({intervalMs,tickMs:Math.max(0,renderStart-tickStart),renderCallbackMs:Math.max(0,this.driver.now()-renderStart)});
+    }else this.render(alpha);
+    if(generation===this.generation){
+      if(this.runtime.isRunning)this.frame=this.driver.request(loop);
+      else this.stop();
+    }
+   }catch(error){
+    if(generation===this.generation)this.stop();
+    throw error;
+   }
   };
   this.frame=this.driver.request(loop);
  }

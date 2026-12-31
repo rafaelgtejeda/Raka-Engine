@@ -77,3 +77,9 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - FND01/FND03: corrigido passo decimal, proteção de backlog, entrega isolada em ordem determinística e notificações de desastre após o tick integrado. Erro de observador diagnosticado sem interromper a simulação já concluída. [Aceitação](acceptance/core-event-consistency.md).
 - E2/E3 local: 296 testes/92 arquivos (7 novos) e typecheck aprovados. E6 pendente. Não alterar a direção 2D/2.5D.
 - PR #15 integrado à main em `e3b9f01411580e30836556b7827ef7406c3d252e`, head `ebb3a028b39b0c4beed4a386abfc17005b0bbfa0`: 22/22 workflows push/PR concluídos com sucesso. Builds Studio e Playground também aprovados localmente no recorte de core/eventos.
+
+
+## Continuidade — integração P0 de quatro PRs (2026-12-31)
+- main `8c0ecfa3fe0b89a451aef3a46344201918b67622`: Actions voltou a executar (22 execuções push concluídas success, 11 workflows distintos consultados); PR #19: 11/11 push success; PR #20: 11/11 push success, [Quality](https://github.com/rafaelgtejeda/Raka-Engine/actions/runs/52668817982) confirma 313 testes em 94 arquivos, typecheck e builds.
+- #17/#18 (ECS/scheduler e A* ponderado) divergem de #19/#20 (lifecycle/colisão); compor com ambos os pais, sem sobrescrever main, desativar gates ou descartar histórico. Decisão: falhas críticas interrompem Runtime e Player; nova partida exige start explícito, sem rollback de componentes. Dois testes adicionais de restart durante passo e stop durante render; casos de falha do #19 reforçados para a política de retomada.
+- 33 cenários locais focados passaram usando Node 24 e adaptador de assertions; não substitui Vitest, typecheck, build ou browser. Evidência: [integração P0](acceptance/integrated-p0-stability.md). Próximo: CI do merge candidato, revisão, E4/E5 em dispositivos físicos; depois volumes/níveis e vias contínuas. Nenhum E6.
