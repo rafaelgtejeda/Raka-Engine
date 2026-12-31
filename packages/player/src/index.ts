@@ -40,7 +40,7 @@ export class Player {
 export const browserDriver:FrameDriver={request:callback=>requestAnimationFrame(callback),cancel:id=>cancelAnimationFrame(id),now:()=>performance.now()};
 export { SceneSession } from "./scene";
 
-export { GeoWorldSession, type GeoWorldInfo, type ActiveRoadCell, type VehicleRoadSample, type LevelVehicleSample } from "./geoworld";
+export { GeoWorldSession, type GeoWorldInfo, type ActiveRoadCell, type VehicleRoadSample, type LevelVehicleSample, type LevelBodyMotion } from "./geoworld";
 
 export { advanceSurfaceClimate, waterClimateFromWeather, surfaceMovementFactor, surfaceRoadCondition } from "./surface-climate";
 export { DisasterWorldSession, type DisasterWorldOptions, type CitizenFootprintMeters, type SurfaceImpact, type BuildingStatus, type CitizenStatus } from "./disaster-world";

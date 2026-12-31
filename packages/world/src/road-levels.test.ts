@@ -39,3 +39,48 @@ describe("multilevel road network",()=>{
   expect(g.route("a","d")?.map(x=>x.id)).toEqual(["s0","s1","s2"]);
  });
 });
+
+
+describe("finite bodies in level roads",()=>{
+ const car={width:1.8,length:4.5,height:1.6},truck={width:2.5,length:12,height:5.5};
+ it("keeps a long sweep below a bridge clear only when the full body fits",()=>{
+   const g=new LevelRoadNetwork(config);
+   expect(g.sweepBody("ground",0,80,car)).toEqual({kind:"clear"});
+   expect(g.sweepBody("ground",0,80,truck)).toEqual({kind:"blocked",reason:"deck",obstacleId:"viaduct"});
+   expect(g.sweepBody("ground",0,29,truck)).toEqual({kind:"clear"});
+   expect(g.sweepBody("ground",0,31,truck)).toEqual({kind:"blocked",reason:"deck",obstacleId:"viaduct"});
+   expect(g.sweepBody("viaduct",0,80,truck)).toEqual({kind:"clear"});
+   expect(g.sweepBody("tunnel",0,80,truck)).toEqual({kind:"blocked",reason:"clearance",obstacleId:"tunnel"});
+   expect(g.sweepBody("tunnel",0,80,car)).toEqual({kind:"clear"});
+ });
+ it("uses the same geometry in planning; never creates an XY junction",()=>{
+   const g=new LevelRoadNetwork(config);
+   expect(g.route("west","east",car)?.map(s=>s.id)).toEqual(["ground"]);
+   expect(g.route("west","east",truck)).toBeNull();
+   expect(g.route("t-west","t-east",truck)).toBeNull();
+   expect(g.route("west","south",car)).toBeNull();
+   expect(g.route("ramp-bottom","south",car)?.map(s=>s.id)).toEqual(["ramp","viaduct"]);
+   expect(g.route("south","ramp-bottom",car)).toBeNull();
+   expect(g.sweepBody("ramp",1,0,car)).toEqual({kind:"blocked",reason:"direction",obstacleId:"ramp"});
+ });
+ it("reroutes a tall or wide body around the obstructed short edge",()=>{
+   const g=new LevelRoadNetwork({nodes:[...config.nodes,n("outer-west",-40,50,0),n("outer-east",40,50,0)],segments:[...config.segments,
+      ...[["around-1","west","outer-west"],["around-2","outer-west","outer-east"],["around-3","outer-east","east"]].map(([id,from,to])=>({id,from,to,kind:"ground",width:12,surface:"asphalt"}))]});
+   expect(g.route("west","east",truck)?.map(x=>x.id)).toEqual(["around-1","around-2","around-3"]);
+   expect(g.sweepBody("ground",0,80,{...truck,width:9})).toEqual({kind:"blocked",reason:"width",obstacleId:"ground"});
+   expect(g.route("west","east",{...truck,width:9})?.map(x=>x.id)).toEqual(["around-1","around-2","around-3"]);
+ });
+ it("does not ignore an entire overhead ramp merely because an endpoint is shared",()=>{
+   const g=new LevelRoadNetwork({nodes:[n("a",0,0,0),n("b",60,0,0),n("c",60,0,6)],segments:[
+     {id:"ground",from:"a",to:"b",kind:"ground",width:6,surface:"asphalt"},
+     {id:"rise",from:"a",to:"c",kind:"ramp",width:6,surface:"asphalt"}]});
+   expect(g.sweepBody("ground",0,1,car)).toEqual({kind:"clear"});
+   expect(g.sweepBody("ground",0,60,truck)).toEqual({kind:"blocked",reason:"deck",obstacleId:"rise"});
+ });
+ it("rejects invalid distances and sizes",()=>{
+   const g=new LevelRoadNetwork(config);
+   expect(()=>g.sweepBody("ground",0,81,car)).toThrow();
+   expect(()=>g.sweepBody("missing",0,1,car)).toThrow();
+   expect(()=>g.route("west","east",{...car,height:0})).toThrow();
+ });
+});

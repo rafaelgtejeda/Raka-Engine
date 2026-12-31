@@ -1,3 +1,4 @@
+import { intersectsSlopedDeck, validateMetricBody, type MetricBody } from "../../physics/src/index";
 import { updateRoadCondition, type RoadCondition, type RoadWeather } from "./road-weather";
 import type { RoadSurface } from "./roads";
 
@@ -18,6 +19,7 @@ export interface LevelRoadSample {
   readonly lateralDistance:number; readonly condition:RoadCondition; readonly headroom:number;
 }
 export interface LevelRoadLeg { readonly id:string; readonly from:string; readonly to:string; readonly length:number }
+export type LevelBodySweep = {readonly kind:"clear"} | {readonly kind:"blocked";readonly reason:"width"|"clearance"|"direction"|"deck";readonly obstacleId:string} | {readonly kind:"budget"};
 interface Indexed { segment:LevelRoadSegment; a:LevelRoadNode; b:LevelRoadNode; horizontal:number; length:number }
 const surfaces:readonly RoadSurface[]=["asphalt","cobblestone","gravel","dirt","concrete"];
 const kinds:readonly LevelRoadKind[]=["ground","bridge","viaduct","tunnel","ramp"];
@@ -68,17 +70,77 @@ export class LevelRoadNetwork {
     this.config=Object.freeze({nodes:Object.freeze([...this.nodes.values()]),segments:Object.freeze([...this.segments.values()].map(s=>s.segment))});
   }
   /** Deterministic minimum-hop route; graph connectivity is explicit. */
-  route(from:string,to:string):readonly LevelRoadLeg[]|null {
+  route(from:string,to:string,body?:MetricBody):readonly LevelRoadLeg[]|null {
+    if(body)validateMetricBody(body);
+    const checked=new Map<string,boolean>(),budget={remaining:100000};
     if(!this.nodes.has(from)||!this.nodes.has(to))return null;
     const queue=[from],prev=new Map<string,LevelRoadLeg|null>([[from,null]]);
     for(let i=0;i<queue.length;i++){
       const n=queue[i]!;if(n===to)break;
-      for(const e of this.adjacent.get(n)??[])if(!prev.has(e.to)){prev.set(e.to,e);queue.push(e.to);}
+      for(const e of this.adjacent.get(n)??[])if(!prev.has(e.to)){
+        if(body){
+          // Geometry is identical in either permitted direction; each edge is checked once.
+          if(!checked.has(e.id)){
+            const result=this.sweepBodyInternal(this.segments.get(e.id)!,0,e.length,body,budget);
+            if(result.kind==="budget")return null;
+            checked.set(e.id,result.kind==="clear");
+          }
+          if(!checked.get(e.id))continue;
+        }
+        prev.set(e.to,e);queue.push(e.to);
+      }
     }
     if(!prev.has(to))return null;
     const result:LevelRoadLeg[]=[];let cursor=to;
     while(cursor!==from){const e=prev.get(cursor)!;result.push(e);cursor=e.from;}
     return result.reverse();
+  }
+  /** Continuous metric occupancy along an explicit road. Unknown IDs or
+   * invalid distances reject; callers never silently fall back to XY.
+   * Body width, length and height are full dimensions in metres. */
+  sweepBody(id:string,fromDistance:number,toDistance:number,body:MetricBody):LevelBodySweep {
+    validateMetricBody(body);
+    const s=this.segments.get(id);
+    if(!s)throw new RangeError("Unknown level road");
+    if(![fromDistance,toDistance].every(d=>Number.isFinite(d)&&d>=0&&d<=s.length+1e-8))
+      throw new RangeError("Invalid segment distance");
+    return this.sweepBodyInternal(s,Math.min(fromDistance,s.length),Math.min(toDistance,s.length),body,{remaining:100000});
+  }
+  private sweepBodyInternal(s:Indexed,from:number,to:number,body:MetricBody,budget:{remaining:number}):LevelBodySweep {
+    const id=s.segment.id,blocked=(reason:"width"|"clearance"|"direction"|"deck",obstacleId=id):LevelBodySweep=>({kind:"blocked",reason,obstacleId});
+    if(--budget.remaining<0)return {kind:"budget"};
+    if(to<from&&s.segment.oneWay)return blocked("direction");
+    if(body.width>s.segment.width)return blocked("width");
+    if(body.height>(s.segment.clearance??Infinity))return blocked("clearance");
+    const point=(d:number)=>({x:s.a.x+(s.b.x-s.a.x)*d/s.length,y:s.a.y+(s.b.y-s.a.y)*d/s.length,z:s.a.z+(s.b.z-s.a.z)*d/s.length});
+    const a=point(from),b=point(to),radius=Math.hypot(body.length,body.width)/2;
+    // Cap extension of a conservative deck footprint may reach past indexed
+    // capsule bounds by at most half of the maximum authored width (20 m).
+    const pad=radius+20,l=bin(Math.min(a.x,b.x)-pad),r=bin(Math.max(a.x,b.x)+pad),
+      t=bin(Math.min(a.y,b.y)-pad),u=bin(Math.max(a.y,b.y)+pad);
+    budget.remaining-=(r-l+1)*(u-t+1);
+    if(budget.remaining<0)return {kind:"budget"};
+    const candidates=new Set<Indexed>();
+    for(let y=t;y<=u;y++)for(let x=l;x<=r;x++){
+      const list=this.bins.get(key(x,y))??[];
+      budget.remaining-=list.length;
+      if(budget.remaining<0)return {kind:"budget"};
+      for(const other of list)if(other!==s&&other.segment.deckThickness!==undefined)candidates.add(other);
+    }
+    for(const other of [...candidates].sort((a,b)=>a.segment.id<b.segment.id?-1:a.segment.id>b.segment.id?1:0)){
+      let lo=Math.min(from,to),hi=Math.max(from,to);
+      // Authored adjoining surfaces share support at the joint. Ignore only
+      // the local seam, never an entire connected segment (which may overlap
+      // again or rise above the body farther from the endpoint).
+      const seam=(radius+other.segment.width/2)*s.length/s.horizontal;
+      if(s.a.id===other.a.id||s.a.id===other.b.id){if(hi<=seam)continue;lo=Math.max(lo,seam);}
+      if(s.b.id===other.a.id||s.b.id===other.b.id){if(lo>=s.length-seam)continue;hi=Math.min(hi,s.length-seam);}
+      if(lo>hi)continue;
+      if(intersectsSlopedDeck(point(lo),point(hi),{x:s.b.x-s.a.x,y:s.b.y-s.a.y},body,
+        {a:other.a,b:other.b,width:other.segment.width,thickness:other.segment.deckThickness!}))
+        return blocked("deck",other.segment.id);
+    }
+    return {kind:"clear"};
   }
   private project(s:Indexed,x:number,y:number):{t:number;lateralDistance:number} {
     const t=Math.max(0,Math.min(1,((x-s.a.x)*(s.b.x-s.a.x)+(y-s.a.y)*(s.b.y-s.a.y))/(s.horizontal*s.horizontal)));

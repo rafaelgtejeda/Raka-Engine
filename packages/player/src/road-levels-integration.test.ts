@@ -34,3 +34,30 @@ describe("GeoWorld level integration",()=>{
   expect(()=>s.replaceJSON(JSON.stringify(bad))).toThrow();expect(s.levelRoadsAt(20,0)).toHaveLength(3);
  });
 });
+
+
+describe("GeoWorld metric body integration",()=>{
+ const car={width:1.8,length:4.5,height:1.6},truck={width:2.5,length:10,height:5.6};
+ it("rejects a long step through a low deck even when both endpoint samples are clear",()=>{
+   const s=new GeoWorldSession();s.replaceJSON(json);
+   expect(s.levelBodyAt("road",0,truck)?.blocked).toBe(false);
+   expect(s.levelBodyAt("road",40,truck)?.blocked).toBe(false);
+   expect(s.levelRoute("a","b",truck)).toBeNull();
+   expect(s.moveLevelBody("road",0,40,20,2,truck)?.distance).toBe(0);
+   expect(s.moveLevelBody("road",0,40,20,2,truck)?.sweep).toEqual({kind:"blocked",reason:"deck",obstacleId:"bridge"});
+   expect(s.moveLevelBody("road",0,40,20,2,car)?.distance).toBe(40);
+   expect(s.moveLevelBody("bridge",0,40,20,2,truck)?.distance).toBe(40);
+ });
+ it("uses climate and the same elevation-specific water, not a second simulation",()=>{
+   const s=new GeoWorldSession();s.replaceJSON(json);
+   s.attachWater({version:1,width:5,height:5,cellMeters:10,preset:"urban",flowRate:1,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:25},()=>({elevation:0,depth:.2,infiltration:0,drain:0,boundary:"none",level:0}))},0,-2);
+   const ground=s.moveLevelBody("road",0,40,10,1,car)!;
+   const bridge=s.moveLevelBody("bridge",0,40,10,1,car)!;
+   expect(ground.distance).toBeLessThan(bridge.distance);
+   expect(s.levelBodyAt("tube",20,car)?.waterDepth).toBe(0);
+   s.advanceClimate({rain:1,sun:0,temperatureC:20},30);
+   expect(s.levelBodyAt("bridge",20,car)?.condition.wetness).toBeCloseTo(.25);
+   expect(s.levelBodyAt("tube",20,car)?.condition.wetness).toBe(0);
+   s.clear();expect(s.levelConfig()).toBe(undefined);
+ });
+});
