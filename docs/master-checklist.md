@@ -22,10 +22,10 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | CORE-004 | Input | Alta (P0) | F | — |
 | CORE-005 | Câmera | Alta (P0) | I | — |
 | CORE-006 | Projeção isométrica | Alta (P0) | I | — |
-| CORE-007 | Colisões | Alta (P0) | I | [Varredura por volume 2.5D](acceptance/grid-volume-collision.md); integração multinível e corpos móveis pendentes |
+| CORE-007 | Colisões | Alta (P0) | I | [Varredura por volume 2.5D](acceptance/grid-volume-collision.md); [sweep multinível](acceptance/level-body-collision.md); corpos móveis pendentes |
 | CORE-008 | Física | Alta (P0) | A | [Ocupação e volume contínuo](acceptance/grid-volume-collision.md); massa, forças, rotação e restrições pendentes |
 | CORE-009 | Movimentação | Alta (P0) | I | [Runtime, volume e evacuação](acceptance/grid-volume-collision.md); demais agentes e validação humana pendentes |
-| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação](acceptance/weighted-pathfinding.md); [ocupação por volume](acceptance/grid-volume-collision.md); níveis, agentes e stress pendentes |
+| CORE-010 | Pathfinding | Alta (P0) | A | [A* ponderado e evacuação](acceptance/weighted-pathfinding.md); [ocupação por volume](acceptance/grid-volume-collision.md); [rota por volume multinível](acceptance/level-body-collision.md); agentes e stress pendentes |
 | CORE-011 | Profundidade | Alta (P0) | A | — |
 | CORE-012 | Cenas | Alta (P0) | A | Contrato v1, hidratação ECS e teste de integração; [aceitação](acceptance/scene-pipeline.md) |
 
@@ -64,9 +64,9 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | GEO-008 | Cidade real | Média (P1) | P | — |
 | GEO-009 | Terreno | Média (P1) | A | — |
 | GEO-010 | Elevação | Média (P1) | A | — |
-| GEO-011 | Rampas | Média (P1) | A | Grafo autorado e interpolação; integração ECS/colisão e visual 2.5D pendentes; [níveis](design/road-multilevel.md) |
+| GEO-011 | Rampas | Média (P1) | A | Grafo autorado, interpolação e [sweep por volume](acceptance/level-body-collision.md); agentes e visual 2.5D pendentes; [níveis](design/road-multilevel.md) |
 | GEO-012 | Escadas | Média (P1) | P | — |
-| GEO-013 | Pontes, viadutos e túneis | Média (P1) | A | Topologia por nível, vão e água/clima; drenagem, estruturas e visual 2.5D pendentes; [níveis](design/road-multilevel.md) |
+| GEO-013 | Pontes, viadutos e túneis | Média (P1) | A | Topologia por nível, [volume, rota e movimento](acceptance/level-body-collision.md), água/clima; drenagem, estruturas e visual 2.5D pendentes; [níveis](design/road-multilevel.md) |
 | GEO-014 | Vegetação procedural | Média (P1) | I | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 | GEO-015 | Interação com vegetação | Média (P1) | A | [RAKA Biome](acceptance/biome-system.md); homologação pendente |
 

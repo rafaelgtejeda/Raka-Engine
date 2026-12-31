@@ -3,9 +3,11 @@ import { Runtime } from "../../runtime/src/index";
 import {
   openGeoWorldProject, type GeoWorldPrepared, type GeoPoint, type RoadCell,
   type RoadCondition, type RoadWeather, type GeoProvenance, type ChunkCoordinate,
-  type StreetLampSample, type StreetLampBounds, type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg,
+  type StreetLampSample, type StreetLampBounds, type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg, type LevelRoadConfig, type LevelBodySweep,
 } from "../../world/src/index";
 
+import { moveTowards } from "../../movement/src/index";
+import { validateMetricBody, type MetricBody } from "../../physics/src/index";
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
 import { DisasterWorldSession, type DisasterWorldOptions, type SurfaceImpact } from "./disaster-world";
 import {VegetationRegion,validateBiomeConfig} from "../../biome/src/index";
@@ -22,6 +24,12 @@ export interface VehicleRoadSample extends RoadFixtureSample {
 }
 export interface LevelVehicleSample extends LevelRoadSample {
   readonly waterDepth:number; readonly movementFactor:number; readonly blocked:boolean;
+}
+export interface LevelBodyMotion {
+  readonly distance:number;
+  readonly sweep:LevelBodySweep;
+  readonly blocked:boolean;
+  readonly sample:LevelVehicleSample;
 }
 export interface GeoWorldInfo {
   format: "geojson" | "overpass";
@@ -191,17 +199,52 @@ export class GeoWorldSession {
 
   /** Explicit road graph APIs use global metres relative to GeoWorld origin. */
   levelRoadsAt(x:number,y:number):readonly LevelRoadSample[] {return this.prepared?.network.levels.at(x,y)??[];}
-  levelRoute(from:string,to:string):readonly LevelRoadLeg[]|null {return this.prepared?.network.levels.route(from,to)??null;}
+  levelConfig():LevelRoadConfig|undefined {return this.prepared?.network.levels.config;}
+  levelRoute(from:string,to:string,body?:MetricBody):readonly LevelRoadLeg[]|null {return this.prepared?.network.levels.route(from,to,body)??null;}
+  levelBodySweep(id:string,from:number,to:number,body:MetricBody):LevelBodySweep|undefined {
+    return this.prepared?.network.levels.sweepBody(id,from,to,body);
+  }
+  /** Full-dimensional road follower; static clearance shared with route search.
+   * Local water/grip is sampled at the same road elevation as the legacy vehicle. */
+  levelBodyAt(id:string,distance:number,body:MetricBody):LevelVehicleSample|undefined {
+    validateMetricBody(body);
+    const network=this.prepared?.network,sample=network?.levels.sample(id,distance);
+    if(!sample||!network)return;
+    const sweep=network.levels.sweepBody(id,distance,distance,body);
+    return this.levelSurfaceSample(sample,sweep.kind!=="clear");
+  }
+  /** Atomic kinematic step along ONE identified road. Caller owns route cursor
+   * and advances across explicit graph joints. Local grip/depth affects speed;
+   * only static geometry is swept continuously (not hydraulic hazards). */
+  moveLevelBody(id:string,from:number,to:number,speed:number,dt:number,body:MetricBody):LevelBodyMotion|undefined {
+    validateMetricBody(body);
+    const levels=this.prepared?.network.levels;
+    if(!levels)return;
+    const start=this.levelBodyAt(id,from,body);
+    if(!start)return;
+    if(![speed,dt].every(Number.isFinite)||speed<0||speed>100||dt<0||dt>60)
+      throw new RangeError("Invalid level movement interval");
+    // Validate target even when stationary; do not cross unknown segment endpoints.
+    levels.sample(id,to);
+    const candidate=moveTowards({x:from,y:0},{x:to,y:0},speed*start.movementFactor,dt).x;
+    const sweep=levels.sweepBody(id,from,candidate,body);
+    const end=sweep.kind==="clear"?this.levelBodyAt(id,candidate,body)!:start;
+    const accepted=sweep.kind==="clear"&&!start.blocked&&!end.blocked;
+    return {distance:accepted?candidate:from,sweep,blocked:!accepted,sample:accepted?end:start};
+  }
   levelVehicleAt(id:string,distance:number,vehicleHeight=2):LevelVehicleSample|undefined {
     if(!Number.isFinite(vehicleHeight)||vehicleHeight<=0||vehicleHeight>20)throw new RangeError("Invalid vehicle height");
     const network=this.prepared?.network,sample=network?.levels.sample(id,distance);
     if(!network||!sample)return;
+    return this.levelSurfaceSample(sample,vehicleHeight>sample.headroom);
+  }
+  private levelSurfaceSample(sample:LevelRoadSample,blockedByHeight:boolean):LevelVehicleSample {
+    const network=this.prepared!.network;
     const water=this.waterAt(Math.round(sample.x/network.metersPerTile),Math.round(sample.y/network.metersPerTile));
     // Compare elevations in the same authored datum. Surface water does not
     // magically enter a tunnel; portal flow is a future hydraulic connection.
     const depth=sample.kind==="tunnel"||!water||water.depth<=0?0:Math.max(0,Math.min(water.depth,water.elevation+water.depth-sample.z));
     const localWater=water&&depth>0?{...water,depth}:undefined;
-    const blockedByHeight=vehicleHeight>sample.headroom;
     const movementFactor=blockedByHeight?0:surfaceMovementFactor(localWater,sample.condition);
     return {...sample,condition:surfaceRoadCondition(sample.condition,localWater),waterDepth:depth,movementFactor,blocked:blockedByHeight||movementFactor===0};
   }

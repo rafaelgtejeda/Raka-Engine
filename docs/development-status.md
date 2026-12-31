@@ -88,3 +88,8 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 - PR #21 `ccd07166487884f9877213a6fa264ffd030f5fe4`: 22/22 workflows push/PR concluídos success (330 testes/95 arquivos); main preservada. Water Browser validado.
 - Recorte FND04/GAM05: [colisão por volume, altura e ocupação compartilhada](acceptance/grid-volume-collision.md), API de movimento atômico, cidadão métrico opcional integrado a água/vias/vegetação/desastres, diagnóstico de ponto versus volume no Playground. 13 casos novos; 46 cenários focados locais aprovados via Node/assert, não Vitest. Microbenchmark descrito; CI próprio e inspeção pendentes.
 - Próximo: integrar níveis/portais do grafo viário, colisores móveis e stress/hardware. Sem E6. Manter 2D/2.5D.
+
+## 2026-12-31 — FND04/GAM05/URB03: colisão contínua por nível
+
+- Base PR #22, head `9e833e8549721286fa3433d29b098a8ffefd7b00`: 343 testes, 22/22 workflows aprovados.
+- [Novo recorte](acceptance/level-body-collision.md): sweep métrico de tabuleiro inclinado + filtros de largura/teto/sentido; mesma consulta no grafo e no movimento GeoWorld. Painel de diagnóstico e regressão browser. 11 novos testes, 52 casos focados Node/assert aprovados; 20.000 sweeps/lote, mediana 17,28 ms. CI próprio, evidência browser, agentes ECS, portais, oclusão e hardware pendentes.

@@ -57,6 +57,34 @@ async function main(): Promise<void> {
   for(const p of BIOMES)biomePreset.append(new Option(p.label,p.id));
   let atlas=false;
   const session = new GeoWorldSession();
+  const levelPanel=document.querySelector<HTMLDetailsElement>("#geo-level-panel")!;
+  const levelSelect=document.querySelector<HTMLSelectElement>("#geo-level-segment")!;
+  const levelResult=document.querySelector<HTMLOutputElement>("#geo-level-result")!;
+  const bodyInput=(name:string)=>document.querySelector<HTMLInputElement>("#geo-level-"+name)!;
+  function resetLevels():void {
+    const config=session.levelConfig();
+    levelSelect.replaceChildren(...(config?.segments??[]).map(s=>new Option(s.id+" · "+s.kind,s.id)));
+    levelPanel.hidden=!config?.segments.length;
+    levelResult.textContent="Selecione um trecho e informe o volume.";
+    delete levelResult.dataset.sweep;delete levelResult.dataset.route;
+  }
+  document.querySelector<HTMLButtonElement>("#geo-level-check")!.addEventListener("click",()=>{
+    delete levelResult.dataset.sweep;delete levelResult.dataset.route;
+    try{
+      const config=session.levelConfig(),segment=config?.segments.find(s=>s.id===levelSelect.value);
+      if(!config||!segment)return;
+      const a=config.nodes.find(n=>n.id===segment.from)!,b=config.nodes.find(n=>n.id===segment.to)!;
+      const length=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+      const body={width:bodyInput("width").valueAsNumber,length:bodyInput("length").valueAsNumber,height:bodyInput("height").valueAsNumber};
+      const result=session.levelBodySweep(segment.id,0,length,body)!;
+      const route=session.levelRoute(segment.from,segment.to,body);
+      levelResult.dataset.sweep=result.kind;
+      levelResult.dataset.route=route?.map(leg=>leg.id).join(",")??"none";
+      const reasons={width:"largura insuficiente",clearance:"altura livre insuficiente",direction:"sentido proibido",deck:"volume intersecta tabuleiro"};
+      levelResult.textContent=(result.kind==="clear"?"Travessia livre.":result.kind==="blocked"?("Travessia bloqueada: "+reasons[result.reason]+" ("+result.obstacleId+")."):"Orçamento geométrico excedido.")+
+         (route?" Rota: "+route.map(leg=>leg.id).join(" → ")+".":" Sem rota geométrica confirmada.");
+    }catch(cause){levelResult.textContent="Diagnóstico rejeitado: "+String(cause);}
+  });
   let dirty = true, generation = 0, waterGeneration=0, elapsed = 0;
   let weather:RoadWeather={rain:0,sun:1,temperatureC:20};
   let tiles: Tile[] = [], roadCells = new Map<string, ActiveRoadCell>();
@@ -238,7 +266,7 @@ async function main(): Promise<void> {
       if (selectedFile.size > MAX_GEO_PROJECT_FILE) throw new RangeError("Arquivo excede 32 MiB");
       const json = await selectedFile.text();
       if (id !== generation) return;
-      session.replaceJSON(json);
+      session.replaceJSON(json);resetLevels();
       selected = undefined;lampClock.value="12";lampPower.checked=true;
       elapsed = 0;disasters=null;region=null;weather={rain:0,sun:1,temperatureC:20};
       error.textContent = "";
@@ -313,3 +341,4 @@ async function main(): Promise<void> {
   }, { once: true });
 }
 void main().catch(cause => { document.querySelector("#geo-error")!.textContent = String(cause); });
+

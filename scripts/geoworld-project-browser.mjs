@@ -258,9 +258,35 @@ try {
   evidence.cases.push({name:"geoworld-camera-profile-and-reset",report,pixelDiff});
   writeFileSync("geoworld-project-profile.png",movingCamera);
   await page.screenshot({path:"geoworld-project-profile-result.png",fullPage:true});
+  // Authored stacked road project: the existing player imports and checks
+  // the same data used by the engine, not hardcoded UI verdicts.
+  const levels={nodes:[{id:"a",x:0,y:0,z:0},{id:"b",x:40,y:0,z:0},{id:"c",x:20,y:-20,z:6},{id:"d",x:20,y:20,z:6},
+    {id:"e",x:0,y:0,z:-5},{id:"f",x:40,y:0,z:-5}],
+    segments:[{id:"road",from:"a",to:"b",kind:"ground",width:6,surface:"asphalt"},{id:"bridge",from:"c",to:"d",kind:"bridge",width:6,surface:"asphalt"},
+    {id:"tunnel",from:"e",to:"f",kind:"tunnel",width:6,surface:"asphalt",clearance:4}]};
+  await input.setInputFiles({name:"levels.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...project,options:{...project.options,levels}}))});
+  await page.waitForFunction(()=>!document.querySelector("#geo-level-panel")?.hidden);
+  await page.getByText("Colisão em pontes, rampas e túneis",{exact:true}).click();
+  const result=page.locator("#geo-level-result"),verify=page.getByRole("button",{name:"Verificar travessia"});
+  await page.getByLabel("Trecho",{exact:true}).selectOption("road");
+  await verify.click();assert.equal(await result.getAttribute("data-sweep"),"clear");assert.equal(await result.getAttribute("data-route"),"road");
+  await page.getByLabel("Altura (m)",{exact:true}).fill("5.6");
+  await page.getByLabel("Comprimento (m)",{exact:true}).fill("10");
+  await verify.click();assert.equal(await result.getAttribute("data-sweep"),"blocked");assert.equal(await result.getAttribute("data-route"),"none");
+  assert.match(await result.textContent(),/tabuleiro/);
+  await page.screenshot({path:"geoworld-project-levels-blocked.png",fullPage:true});
+  await page.getByLabel("Trecho",{exact:true}).selectOption("bridge");
+  await verify.click();assert.equal(await result.getAttribute("data-sweep"),"clear");
+  await page.getByLabel("Trecho",{exact:true}).selectOption("tunnel");
+  await verify.click();assert.equal(await result.getAttribute("data-sweep"),"blocked");assert.match(await result.textContent(),/altura livre/);
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  await page.screenshot({path:"geoworld-project-levels-mobile.png",fullPage:true});
+  evidence.cases.push({name:"authored-level-body-sweep-route",carGround:"clear",truckGround:"blocked",truckBridge:"clear",truckTunnel:"blocked",mobileOverflow:false});
   assert.deepEqual(evidence.errors, []);
 } finally {
   writeFileSync("geoworld-project-metrics.json", JSON.stringify(evidence, null, 2));
   await browser.close();
   rmSync(temp, { recursive: true, force: true });
 }
+

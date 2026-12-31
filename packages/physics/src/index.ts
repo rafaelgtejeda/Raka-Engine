@@ -11,3 +11,5 @@ export { sweepGrid, type GridPoint, type GridSweepOptions, type GridSweepResult 
 
 export { sweepGridVolume, canOccupyGridVolume, validateGridVolume, validateHeightSpan,
   heightSpansOverlap, HeightCollisionGrid, type GridVolume, type GridVolumeOptions, type HeightSpan } from "./volume";
+
+export { intersectsSlopedDeck, validateMetricBody, type MetricBody, type MetricPoint, type SlopedDeck } from "./sloped-deck";
