@@ -42,10 +42,13 @@ async function main(){
   }}
   for(const p of world.safePoints()){const t=terrainTiles[p.y*DISASTER_WIDTH+p.x]!;tiles.push({x:p.x,y:p.y,z:t.z+6,height:6,color:0x44d1a0});}
   const agents=world.citizens(),evacuating=agents.filter(a=>a.state==="evacuating").length,sheltered=agents.filter(a=>a.state==="sheltered").length,stranded=agents.filter(a=>a.state==="stranded").length;
-  for(const [index,a] of agents.entries()){
+  const occupancy=world.citizenOccupancy();
+  // An interior is abstract: do not draw several physical agents on the
+  // entrance or invent displaced sprite positions. Total remains in the HUD.
+  for(const a of agents){
+   if(a.insideShelter)continue;
    const t=terrainTiles[Math.round(a.y)*DISASTER_WIDTH+Math.round(a.x)]!;
-   const shelterOffset=a.state==="sheltered"?.22:0,angle=index*2.39996323;
-   tiles.push({x:a.x+Math.cos(angle)*shelterOffset,y:a.y+Math.sin(angle)*shelterOffset,z:t.z+(a.state==="sheltered"?10:5),color:a.state==="sheltered"?0x44d1a0:a.state==="stranded"?0xe86b62:0xf9de83,billboard:{width:13,height:19}});
+   tiles.push({x:a.x,y:a.y,z:t.z+5,color:a.state==="stranded"?0xe86b62:0xf9de83,billboard:{width:13,height:19}});
   }
   const kind:WeatherMode=wx.smoke>.2?"smoke":wx.snow>.1?"snow":world.climate().rain>.15?(wx.wind>.25?"storm":"rain"):"clear";
   const fx=weatherFrame({mode:kind,intensity:Math.max(wx.smoke,wx.snow,world.climate().rain,wx.wind),wind:wx.wind*6,hour:12,reduceFlashing:true},time,64,DISASTER_WIDTH,DISASTER_HEIGHT);
@@ -57,8 +60,8 @@ async function main(){
   const ledger=world.water.ledger(),active=world.director.active().length;
   el("stored").textContent=ledger.stored.toFixed(2)+" m³";el("damage").textContent=String(damage);el("evacuating").textContent=String(evacuating);el("sheltered").textContent=String(sheltered);
   const extra=ledger.surfaceInflow-ledger.surfaceOutflow;
-  status.value=`${time.toFixed(2)} s · ${active} ativos / ${world.director.pendingCount} na fila · ${stranded} sem rota · ${blocked} tiles bloqueados · troca hidráulica ${extra.toFixed(2)} m³ · balanço ${ledger.error.toExponential(1)} m³`;
-  Object.assign(status.dataset,{elapsed:String(time),active:String(active),pending:String(world.director.pendingCount),stored:String(ledger.stored),balance:String(ledger.error),surfaceInflow:String(ledger.surfaceInflow),surfaceOutflow:String(ledger.surfaceOutflow),damage:String(damage),evacuating:String(evacuating),sheltered:String(sheltered),stranded:String(stranded),blocked:String(blocked),fire:String(fire),ice:String(ice),debris:String(debris),depth:String(depth),rain:String(world.climate().rain),rendered:String(tiles.length)});
+  status.value=`${time.toFixed(2)} s · ${active} ativos / ${world.director.pendingCount} na fila · ${stranded} sem rota · ${blocked} tiles bloqueados · ${occupancy.outside} no exterior / ${occupancy.inside} no interior${occupancy.waitingExit?(" ("+occupancy.waitingExit+" aguardando saída)"):""} · troca hidráulica ${extra.toFixed(2)} m³ · balanço ${ledger.error.toExponential(1)} m³`;
+  Object.assign(status.dataset,{elapsed:String(time),active:String(active),pending:String(world.director.pendingCount),stored:String(ledger.stored),balance:String(ledger.error),surfaceInflow:String(ledger.surfaceInflow),surfaceOutflow:String(ledger.surfaceOutflow),damage:String(damage),evacuating:String(evacuating),sheltered:String(sheltered),stranded:String(stranded),blocked:String(blocked),fire:String(fire),ice:String(ice),debris:String(debris),depth:String(depth),rain:String(world.climate().rain),rendered:String(tiles.length),outside:String(occupancy.outside),inside:String(occupancy.inside),waitingExit:String(occupancy.waitingExit),bodyConflicts:String(occupancy.bodyConflicts),bodyBudgetRejects:String(occupancy.budgetRejects),renderedCitizens:String(agents.filter(a=>!a.insideShelter).length)});
   dirty=false;
  }
  function act(fn:()=>void){try{fn();err.value="";dirty=true;render();}catch(e){err.value=String(e);}}
@@ -79,3 +82,4 @@ async function main(){
  window.addEventListener("pagehide",()=>{disposed=true;generation++;cancelAnimationFrame(raf);resize.disconnect();unsubscribe.forEach(f=>f());renderer.dispose();},{once:true});
 }
 void main().catch(e=>{el<HTMLOutputElement>("disaster-error").value=String(e);});
+

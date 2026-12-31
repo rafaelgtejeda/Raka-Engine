@@ -93,3 +93,8 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 
 - Base PR #22, head `9e833e8549721286fa3433d29b098a8ffefd7b00`: 343 testes, 22/22 workflows aprovados.
 - [Novo recorte](acceptance/level-body-collision.md): sweep métrico de tabuleiro inclinado + filtros de largura/teto/sentido; mesma consulta no grafo e no movimento GeoWorld. Painel de diagnóstico e regressão browser. 11 novos testes, 52 casos focados Node/assert aprovados; 20.000 sweeps/lote, mediana 17,28 ms. CI próprio, evidência browser, agentes ECS, portais, oclusão e hardware pendentes.
+
+## 2026-12-31 — FND04: colisão entre entidades móveis
+
+- Base PR #23 head `e42a5e343c09f822467b979591458a0ca2129488`: 354 testes, 22/22 workflows aprovados.
+- [Colisão dinâmica](acceptance/dynamic-body-collision.md): varredura relativa, reservas por tick, índice limitado, ECS, A* e fila de evacuação; Playground crossing/stacked e contagem do interior. 17 novos testes, 84 focados Node/assert aprovados, typecheck dos módulos centrais aprovado. Benchmark esparso 32/100/256 corpos: 0,065/0,198/0,544 ms por tick. CI próprio, oclusão, trânsito, interiores, hardware, deadlock e aceitação humana pendentes.

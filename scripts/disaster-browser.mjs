@@ -22,8 +22,10 @@ try{
  await page.locator("#advance").click();await page.locator("#advance").click();const flood=await read();
  assert.ok(Number(flood.rain)>0&&Number(flood.surfaceInflow)>0&&Math.abs(Number(flood.balance))<1e-6);
  assert.equal(Number(flood.sheltered),6);assert.equal(Number(flood.stranded),0);
+ assert.equal(Number(flood.outside),0);assert.equal(Number(flood.inside),6);
+ assert.equal(Number(flood.renderedCitizens),0);assert.equal(Number(flood.bodyBudgetRejects),0);
  const flooded=await canvas.screenshot({path:"disaster-browser-flood.png"});assert.notDeepEqual(before,flooded);
- evidence.samples.push({phase:"flood",...flood});evidence.checks.push("flood-water-weather-road-evacuation");
+ evidence.samples.push({phase:"flood",...flood});evidence.checks.push("flood-water-weather-road-evacuation","physical-queue-and-interior-occupancy");
  await page.locator("#disaster-import").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...plan,version:999}))});
  await page.waitForFunction(()=>document.querySelector("#disaster-error")?.textContent.includes("Invalid"));assert.equal((await read()).pending,flood.pending);
  evidence.checks.push("invalid-plan-preserves-state");
@@ -37,3 +39,4 @@ try{
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:"disaster-browser-mobile.png",fullPage:true});evidence.checks.push("mobile-viewport");
  assert.deepEqual(evidence.errors,[]);
 }finally{writeFileSync("disaster-browser-metrics.json",JSON.stringify(evidence,null,2));await browser.close();}
+

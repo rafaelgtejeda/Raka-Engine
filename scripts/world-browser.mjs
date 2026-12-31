@@ -70,6 +70,15 @@ try {
   assert.deepEqual(pointArrived,{x:1.35,y:5});
   metrics.volumeComparison={sideStopped,pointArrived,halfWidth:.22,halfDepth:.23};
   await page.screenshot({path:"world-browser-point-side.png",fullPage:true});
+  const dyn=page.locator("#dynamic-collision-status"),run=page.getByRole("button",{name:"Testar cruzamento de corpos"});
+  await run.click();await page.waitForFunction(()=>document.querySelector("#dynamic-collision-status")?.dataset.state==="blocked");
+  const crossing=await dyn.evaluate(el=>({...el.dataset}));assert.equal(crossing.aX,"2");assert.equal(crossing.bY,"1");
+  await page.screenshot({path:"world-browser-dynamic-crossing.png",fullPage:true});
+  await page.getByLabel("Nível das entidades").selectOption("stacked");await run.click();
+  await page.waitForFunction(()=>document.querySelector("#dynamic-collision-status")?.dataset.state==="clear");
+  const stacked=await dyn.evaluate(el=>({...el.dataset}));assert.equal(stacked.aX,"2");assert.equal(stacked.bY,"3");
+  await page.screenshot({path:"world-browser-dynamic-stacked.png",fullPage:true});
+  metrics.dynamic={crossing,stacked};
   assert.deepEqual(metrics.errors, []);
 } finally {
   writeFileSync("world-browser-metrics.json", JSON.stringify(metrics, null, 2));
