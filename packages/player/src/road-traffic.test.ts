@@ -72,6 +72,60 @@ describe("authored traffic controller",()=>{
   for(let i=0;i<60;i++){justStop.step(.25);const v=at(justStop,"one");if(v.speedMps===0&&v.distanceMeters>40&&v.distanceMeters<43)dwell+=.25;}
   expect(dwell>=.75).toBe(true);
  });
+ it("keeps a blocked exit free for cross traffic, then releases after reopening",()=>{
+  let closed=true;
+  const {traffic}=make([],{blocked:(x,y)=>closed&&x===7&&y===5});
+  spawn(traffic,"first","east",35);
+  for(let i=0;i<32;i++)traffic.step(.25);
+  const stopped=at(traffic,"first");
+  expect(stopped.distanceMeters).toBeCloseTo(42.55);
+  expect(stopped.speedMps).toBe(0);
+  expect(stopped.reason).toBe("closure");
+  spawn(traffic,"cross","south",20);
+  for(let i=0;i<60;i++){
+   traffic.step(.25);
+   expect(at(traffic,"first").distanceMeters).toBe(stopped.distanceMeters);
+  }
+  expect(at(traffic,"cross").arrived).toBe(true);
+  closed=false;
+  for(let i=0;i<60;i++)traffic.step(.25);
+  expect(at(traffic,"first").arrived).toBe(true);
+ });
+ it("uses the full vehicle length when a flooded exit has only one free tile",()=>{
+  const water=new WaterSimulation({version:1,preset:"urban",width:13,height:11,cellMeters:m,flowRate:0,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:143},(_,i)=>cellConfig(0,i===5*13+8?.4:0))});
+  for(const [classId,expected] of [["bus",39.25],["car",62.55]] as const){
+   const {traffic}=make([],{waterAt:(x,y)=>water.cell(x,y)});
+   spawn(traffic,"v","east",20,classId);
+   for(let i=0;i<80;i++)traffic.step(.25);
+   expect(at(traffic,"v").distanceMeters).toBeCloseTo(expected);
+   expect(at(traffic,"v").speedMps).toBe(0);
+  }
+ });
+ it("propagates a blocked exit across adjacent gates in reverse travel",()=>{
+  const crossing:RoadFixture={id:"zebra",x:5,y:5,axis:"x",kind:"crosswalk",provenance:"manual"};
+  const {roads}=make([crossing]);
+  const east=lanes[0]!;
+  const traffic=new RoadTrafficSession(roads,demoVehicleCatalog,[{...east,id:"west",from:east.to,to:east.from}],
+   {blocked:(x,y)=>x===4&&y===5});
+  spawn(traffic,"v","west",20);
+  for(let i=0;i<50;i++)traffic.step(.25);
+  expect(at(traffic,"v").distanceMeters).toBeCloseTo(42.55);
+  expect(at(traffic,"v").speedMps).toBe(0);
+ });
+ it("never backs a committed vehicle up when a closure appears mid-crossing",()=>{
+  let closed=false;
+  const {traffic}=make([],{blocked:(x,y)=>closed&&x===7&&y===5});
+  spawn(traffic,"v","east",42);
+  for(let i=0;i<6;i++)traffic.step(.25);
+  const entered=at(traffic,"v").distanceMeters;
+  expect(entered).toBeGreaterThan(42.55);
+  closed=true;
+  for(let i=0;i<24;i++)traffic.step(.25);
+  expect(at(traffic,"v").distanceMeters).toBeCloseTo(52.55);
+  closed=false;
+  for(let i=0;i<60;i++)traffic.step(.25);
+  expect(at(traffic,"v").arrived).toBe(true);
+ });
  it("persistent speed sign limits and road irregularities use authoritative fixtures",()=>{
   const fixtures:RoadFixture[]=[{id:"slow",x:3,y:5,axis:"x",kind:"speed-limit",kmh:18,provenance:"manual"},
    {id:"bump",x:4,y:5,axis:"x",kind:"speed-bump",lengthMeters:3,heightMeters:.1,provenance:"manual"}];

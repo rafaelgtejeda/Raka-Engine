@@ -12,6 +12,7 @@ async function mount(){
  const host=document.querySelector<HTMLElement>("#traffic-scene")!,status=document.querySelector<HTMLOutputElement>("#traffic-status")!,list=document.querySelector<HTMLElement>("#traffic-list")!;
  const notice=document.querySelector<HTMLElement>("#notice")!,run=document.querySelector<HTMLButtonElement>("#run")!;
  const rain=document.querySelector<HTMLInputElement>("#rain")!,crossing=document.querySelector<HTMLInputElement>("#crossing")!,closed=document.querySelector<HTMLInputElement>("#closed")!;
+ const exitClosed=document.querySelector<HTMLInputElement>("#exit-closed")!;
  const renderer=await PixiTileRenderer.mount(host,qualityProfiles.medium);
  let scene=createTrafficScenario(),running=false,last=0,accumulator=0,frame=0;
  const environment:Environment={ambient:.95,fog:0,fogColor:0x263743,lights:[]};
@@ -22,7 +23,7 @@ async function mount(){
    const cell=roads.cellAt(x,y),links=roads.connectionsAt(x,y),wet=water.cell(x,y);
    const condition=cell?roads.condition(cell.roadId):undefined;
    const fixtures=roads.infrastructure.at(x,y);
-   tiles.push({x,y,z:0,color:scene.closed&&x===8&&y===5?0x9e4944:cell&&condition?roadColor(cell,condition):0x436951,
+   tiles.push({x,y,z:0,color:scene.blocked(x,y)?0x9e4944:cell&&condition?roadColor(cell,condition):0x436951,
     ...(cell&&condition&&links?{surfaceDetails:roadArtwork(cell,condition,links,fixtures,trafficMeters,{x:roads.infrastructure.signalAt(x,y,"x"),y:roads.infrastructure.signalAt(x,y,"y")})}:{}),
     ...(wet&&wet.depth>.0005?{water:tileWaterStyle(wet,scene.elapsed,scene.rain?1:0,scene.rain?0:1,"urban")}: {})});
   }
@@ -31,7 +32,9 @@ async function mount(){
   if(scene.crossing)tiles.push({renderLayer:1,x:6,y:5,z:8,height:8,footprint:{halfWidth:.035,halfDepth:.035},color:0xffe478});
   if(host.clientWidth&&host.clientHeight)renderer.render(tiles,environment,fitView(tiles,host.clientWidth,host.clientHeight));
   const arrived=vehicles.filter(v=>v.arrived).length,south=vehicles.find(v=>v.id==="south-car")!;
-  Object.assign(status.dataset,{rendered:String(tiles.length),elapsed:String(scene.elapsed),active:String(vehicles.length-arrived),arrived:String(arrived),signalX,signalY,southDistance:String(south.distanceMeters),southSpeed:String(south.speedMps),wetness:String(roads.condition("south")?.wetness??0)});
+  const east=vehicles.find(v=>v.id==="east-car")!;
+  Object.assign(status.dataset,{eastDistance:String(east.distanceMeters),eastSpeed:String(east.speedMps),eastReason:east.reason,
+   rendered:String(tiles.length),elapsed:String(scene.elapsed),active:String(vehicles.length-arrived),arrived:String(arrived),signalX,signalY,southDistance:String(south.distanceMeters),southSpeed:String(south.speedMps),wetness:String(roads.condition("south")?.wetness??0)});
   const phase=(s:string|null)=>s==="green"?"verde":s==="amber"?"amarelo":"vermelho";
   status.textContent=`Tempo: ${scene.elapsed.toFixed(2)} s · Semáforo X: ${phase(signalX)} · Y: ${phase(signalY)} · Ativos: ${vehicles.length-arrived} · Chegadas: ${arrived}`;
   list.replaceChildren(...vehicles.map(v=>{const li=document.createElement("li");li.style.borderLeft="4px solid #"+(colors[v.id]??0xffffff).toString(16).padStart(6,"0");li.textContent=`${names[v.id]??v.id}: ${labels[v.reason]} · ${(v.speedMps*3.6).toFixed(1)} km/h`;return li;}));
@@ -48,8 +51,9 @@ async function mount(){
  const step=(s:number)=>{stop();scene.advance(s);draw();};
  document.querySelector<HTMLButtonElement>("#step-one")!.onclick=()=>step(1);
  document.querySelector<HTMLButtonElement>("#step-five")!.onclick=()=>step(5);
- document.querySelector<HTMLButtonElement>("#reset")!.onclick=()=>{stop();scene.dispose();scene=createTrafficScenario();rain.checked=crossing.checked=closed.checked=false;notice.textContent="";draw();};
+ document.querySelector<HTMLButtonElement>("#reset")!.onclick=()=>{stop();scene.dispose();scene=createTrafficScenario();rain.checked=crossing.checked=closed.checked=exitClosed.checked=false;notice.textContent="";draw();};
  rain.onchange=()=>{scene.setRain(rain.checked);draw();};
+ exitClosed.onchange=()=>{scene.setExitClosed(exitClosed.checked);draw();};
  closed.onchange=()=>{scene.setClosed(closed.checked);draw();};
  crossing.onchange=()=>{if(!scene.setCrossing(crossing.checked)){crossing.checked=scene.crossing;notice.textContent="A travessia está ocupada por um veículo.";}else notice.textContent="";draw();};
  const resize=new ResizeObserver(draw);resize.observe(host);

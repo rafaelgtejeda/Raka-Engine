@@ -95,6 +95,21 @@ export class RoadTrafficSession {
  private closed(x:number,y:number):boolean{return !this.roads.cellAt(x,y)||!!this.environment.blocked?.(x,y)||(this.environment.waterAt?.(x,y)?.depth??0)>=this.rules.floodClosureMeters;}
  private stopAt(cell:LaneCell,c:RoadVehicleClass){return cell.distance-this.roads.metersPerTile/2-c.length/2-this.rules.stopMarginMeters;}
  private exitAt(cell:LaneCell,c:RoadVehicleClass){return cell.distance+this.roads.metersPerTile/2+c.length/2;}
+ /** Work backwards from the first closure. If the rear cannot clear a
+  * gate, its stop line becomes the new boundary for the previous gate.
+  * Never pull a committed vehicle back across a line. */
+ private closureStop(l:Lane,c:RoadVehicleClass,s:number,blockedIndex:number):number{
+  let stop=this.stopAt(l.cells[blockedIndex]!,c);
+  for(let i=blockedIndex-1;i>=0;i--){
+   const cell=l.cells[i]!;
+   if(this.exitAt(cell,c)<=stop+EPS)break;
+   if(!cell.gate)continue;
+   const line=this.stopAt(cell,c);
+   if(s>line+EPS)break;
+   stop=line;
+  }
+  return stop;
+ }
  spawn(spec:VehicleSpawn):Entity{
   if(this.stepping||this.disposed)throw new Error("Traffic lifecycle unavailable");this.prune();
   if(!spec||typeof spec.id!=="string"||!spec.id.trim()||spec.id.length>96||this.byId.has(spec.id)||this.byId.size>=MAX_VEHICLES)throw new RangeError("Invalid vehicle spawn");
@@ -158,7 +173,9 @@ export class RoadTrafficSession {
      const bound=Math.max(s,d);if(bound<maxDistance){maxDistance=bound;reason=why;}
      target=Math.min(target,brakingSpeed(speed,brake,Math.max(0,bound-s)));
     };
-    for(const p of l.cells){
+    let foundClosure=false;
+    for(let i=0;i<l.cells.length;i++){
+     const p=l.cells[i]!;
      if(p.limit!==null){
       if(p.distance<=s+EPS)limit=p.limit/3.6;
       else target=Math.min(target,brakingSpeed(p.limit/3.6,brake,Math.max(0,p.distance-s-old.speedMps*dt-.5*c.accelerationMps2*dt*dt)));
@@ -166,7 +183,10 @@ export class RoadTrafficSession {
      if(p.roughnessLimit!==null&&p.distance+m/2>=s)target=Math.min(target,brakingSpeed(Math.sqrt(c.maxVerticalAcceleration/p.roughnessLimit),brake,Math.max(0,p.distance-m/2-s)));
      // Closures stop the front before entering the blocked cell; if a
      // hazard appears underneath, remain stationary until reopened.
-     if(p.distance+m/2+c.length/2>=s&&closed(p.x,p.y))cap(this.stopAt(p,c),"closure");
+     if(!foundClosure&&this.exitAt(p,c)>=s&&closed(p.x,p.y)){
+      foundClosure=true;
+      cap(this.closureStop(l,c,s,i),"closure");
+     }
      if(!p.gate)continue;
      const line=this.stopAt(p,c);
      if(s>line+EPS||this.exitAt(p,c)<=s)continue; // already committed or passed

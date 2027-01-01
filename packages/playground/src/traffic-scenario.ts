@@ -25,15 +25,19 @@ export function createTrafficScenario(){
   {id:"south",points:[point(6,0),point(6,10)],highway:"residential",surface:"asphalt",wear:0}
  ],{lat:0,lon:0},trafficMeters,317,fixtures);
  const water=new WaterSimulation({version:1,preset:"urban",width:trafficWidth,height:trafficHeight,cellMeters:trafficMeters,flowRate:0,tideAmplitude:0,tidePeriod:120,cells:Array.from({length:trafficWidth*trafficHeight},()=>cellConfig(0,0))});
- let rain=false,closed=false,crossing=false,elapsed=0;
- const traffic=new RoadTrafficSession(roads,demoVehicleCatalog,laneSpecs,{waterAt:(x,y)=>water.cell(x,y),blocked:(x,y)=>closed&&x===8&&y===5,externalBodies:()=>crossing?[pedestrian]:[]});
+ let rain=false,closed=false,exitClosed=false,crossing=false,elapsed=0;
+ // The first tile beyond the junction leaves no room to clear it. The
+ // original closure is one tile farther away, enough for a car but not a bus.
+ const blocked=(x:number,y:number)=>y===5&&((exitClosed&&x===7)||(closed&&x===8));
+ const traffic=new RoadTrafficSession(roads,demoVehicleCatalog,laneSpecs,{waterAt:(x,y)=>water.cell(x,y),blocked,externalBodies:()=>crossing?[pedestrian]:[]});
  for(const [id,laneId,distanceMeters,classId] of [
   ["east-car","east",15,"car"],["east-bus","east",2,"bus"],["south-car","south",22,"car"],["south-truck","south",5,"truck"]
  ] as const)traffic.spawn({id,laneId,distanceMeters,classId,occupants:1,cargoKg:0});
- return {roads,water,traffic,
+ return {roads,water,traffic,blocked,
   get elapsed(){return elapsed;}, get rain(){return rain;},get closed(){return closed;},get crossing(){return crossing;},
   setRain(value:boolean){rain=value;},
   setClosed(value:boolean){closed=value;},
+  setExitClosed(value:boolean){exitClosed=value;},
   setCrossing(value:boolean){
    if(value&&traffic.vehicles().some(v=>!v.arrived&&movingVolumeContact({id:v.id,position:v,volume:v.volume},v,pedestrian,pedestrian.position)!==null))return false;
    crossing=value;return true;

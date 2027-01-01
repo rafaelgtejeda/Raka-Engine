@@ -99,6 +99,23 @@ try {
   const trafficEnd=await traffic.evaluate(el=>({...el.dataset}));assert.equal(trafficEnd.arrived,"4");assert.equal(trafficEnd.active,"0");
   metrics.traffic={trafficRed,trafficGreen,trafficEnd};
   await page.getByRole("button",{name:"Reiniciar"}).click();assert.equal(await traffic.getAttribute("data-active"),"4");
+  // A green light does not imply enough space after the junction.
+  const exitSwitch=page.getByLabel("Bloquear saída leste");
+  await exitSwitch.check();
+  for(let i=0;i<6;i++)await five.click();
+  const blockedExit=await traffic.evaluate(el=>({...el.dataset}));
+  assert.equal(blockedExit.signalX,"green");
+  assert.equal(blockedExit.eastReason,"closure");
+  assert.ok(Math.abs(Number(blockedExit.eastDistance)-42.55)<1e-6);
+  assert.equal(blockedExit.eastSpeed,"0");
+  assert.equal(blockedExit.arrived,"2");
+  await page.screenshot({path:"world-browser-traffic-blocked-exit.png",fullPage:true});
+  await exitSwitch.uncheck();
+  for(let i=0;i<12;i++)await five.click();
+  const reopened=await traffic.evaluate(el=>({...el.dataset}));
+  assert.equal(reopened.arrived,"4");assert.equal(reopened.active,"0");
+  metrics.traffic.exitClosure={blockedExit,reopened};
+  await page.getByRole("button",{name:"Reiniciar"}).click();
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:"world-browser-traffic-mobile.png",fullPage:true});
   assert.deepEqual(metrics.errors, []);

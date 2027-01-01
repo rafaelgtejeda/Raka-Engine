@@ -84,7 +84,7 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ROAD-008 | Postes e iluminação pública brasileira | Média (P1) | A | Catálogo autorado 2.5D, validação de posição, circuitos, água/desastres/colisão, Studio e Playground; PR #13 mesclado, 273 testes/22 workflows e captura noturna diagnóstica; geração, rede elétrica, fotometria e visual/hardware pendentes; [design](design/brazilian-street-lighting.md) |
 | ROAD-009 | Buracos | Média (P1) | A | Perfil cinemático e marca de superfície parcial; suspensão, retenção hidráulica e validação visual pendentes |
 | ROAD-010 | Lombadas | Média (P1) | A | Perfil cinemático e bandas projetadas de acordo com comprimento; suspensão, colisão e validação visual pendentes |
-| ROAD-011 | Trânsito | Média (P1) | A | [Fundação de agentes em faixas retas, filas e semáforos](acceptance/road-traffic-foundation.md); regras/rotas completas pendentes |
+| ROAD-011 | Trânsito | Média (P1) | A | [Faixas retas, filas, semáforos e retenção antes de saída bloqueada](acceptance/road-traffic-foundation.md); regras/rotas completas pendentes |
 | ROAD-012 | Pedestres | Média (P1) | A | [Ocupação de travessia por snapshot externo](acceptance/road-traffic-foundation.md); agentes móveis, fase pedonal e visual pendentes |
 
 ## URBAN
