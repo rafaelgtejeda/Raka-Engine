@@ -6,6 +6,8 @@ import {
   type StreetLampSample, type StreetLampBounds, type RoadAxis, type RoadConnections, type RoadFixture, type RoadFixtureSample, type LevelRoadSample, type LevelRoadLeg, type LevelRoadConfig, type LevelBodySweep,
 } from "../../world/src/index";
 
+import {RoadTrafficSession,type RoadLaneSpec,type TrafficRules,type TrafficEnvironment} from "./road-traffic";
+import type {VehicleCatalog} from "../../vehicle/src/index";
 import { moveTowards } from "../../movement/src/index";
 import { validateMetricBody, type MetricBody } from "../../physics/src/index";
 import { WaterSimulation, type WaterCellState, type WaterLedger } from "../../water/src/index";
@@ -61,6 +63,7 @@ export class GeoWorldSession {
   private disasters:DisasterWorldSession|null=null;
   private vegetation:VegetationRegion|null=null;
   private vegetationSurface:VegetationSurface|null=null;
+  private traffic:RoadTrafficSession|null=null;
   private waterRegion: {x:number;y:number;simulation:WaterSimulation}|null=null;
 
   constructor(readonly runtime = new Runtime()) {}
@@ -72,6 +75,7 @@ export class GeoWorldSession {
     if (!chunk) throw new Error("GeoWorld project has no occupied chunks");
     // All format and geometry validation precedes any change to the ECS.
     this.replaceEntities(chunk.cells);
+    this.disableRoadTraffic();
     this.prepared = next;this.lightingHour=12;this.roadDrainsEnabled=true;
     this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;
     this.selected = initial;
@@ -197,6 +201,22 @@ export class GeoWorldSession {
     return condition&&surfaceRoadCondition(condition,this.waterAt(x,y));
   }
 
+  /** Optional ground traffic consumes this same map, water, vegetation and
+   * disaster state. Caller steps climate/signals first, then traffic, once
+   * per fixed tick. External bodies must be a stationary snapshot.
+   * A successful map replacement disposes the old traffic region. */
+  enableRoadTraffic(catalog:VehicleCatalog,lanes:readonly RoadLaneSpec[],rules:Partial<TrafficRules>={},externalBodies?:TrafficEnvironment["externalBodies"]):RoadTrafficSession{
+    if(!this.prepared||this.traffic)throw new Error("Traffic region unavailable");
+    const next=new RoadTrafficSession(this.prepared.network,catalog,lanes,{
+      waterAt:(x,y)=>this.waterAt(x,y),
+      blocked:(x,y)=>!!this.disasterAt(x,y)?.blocked||!!this.vegetation?.isBlocked(x-this.vegetation.originX,y-this.vegetation.originY),
+      ...(externalBodies?{externalBodies}: {})
+    },rules,this.runtime.world);
+    this.traffic=next;return next;
+  }
+  roadTraffic():RoadTrafficSession|null{return this.traffic;}
+  disableRoadTraffic():void{this.traffic?.dispose();this.traffic=null;}
+
   /** Explicit road graph APIs use global metres relative to GeoWorld origin. */
   levelRoadsAt(x:number,y:number):readonly LevelRoadSample[] {return this.prepared?.network.levels.at(x,y)??[];}
   levelConfig():LevelRoadConfig|undefined {return this.prepared?.network.levels.config;}
@@ -304,6 +324,7 @@ export class GeoWorldSession {
   }
 
   clear(): void {
+    this.disableRoadTraffic();
     this.replaceEntities([]);
     this.prepared = null;this.lightingHour=12;this.roadDrainsEnabled=true;
     this.waterRegion = null;this.disasters=null;this.vegetation=null;this.vegetationSurface=null;

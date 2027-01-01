@@ -98,3 +98,14 @@ Atualizar este arquivo ao encerrar cada etapa; registrar último commit funciona
 
 - Base PR #23 head `e42a5e343c09f822467b979591458a0ca2129488`: 354 testes, 22/22 workflows aprovados.
 - [Colisão dinâmica](acceptance/dynamic-body-collision.md): varredura relativa, reservas por tick, índice limitado, ECS, A* e fila de evacuação; Playground crossing/stacked e contagem do interior. 17 novos testes, 84 focados Node/assert aprovados, typecheck dos módulos centrais aprovado. Benchmark esparso 32/100/256 corpos: 0,065/0,198/0,544 ms por tick. CI próprio, oclusão, trânsito, interiores, hardware, deadlock e aceitação humana pendentes.
+
+## 2026-12-31 — fundação de veículos e trânsito
+- PR #24 head `14253c88ed90bcced9e9f640ee39dea9ac26f03c`: 371 testes; 22/22 workflows concluídos success. Main preservada.
+- [Fundação de trânsito](acceptance/road-traffic-foundation.md): catálogo de seis classes, ECS, faixas retas, limites, reservas, sinais, filas, travessia por snapshot, clima/água/interdição e playground. 11 novos testes; 382/382 Vitest locais, 105 arquivos, typecheck e build Playground aprovados. Microbenchmark sintético de quatro veículos + água/clima: 0,050 ms/tick. Chromium local indisponível; workflow CI e visual pendentes ao commit.
+- Próximo: trajetórias de curvas e transições no grafo, reserva conjunta com pedestres móveis, rotas/replanejamento e visual final. Continuar 2D/2.5D, sem H.
+- Inspeção do primeiro commit da branch (382/382 Vitest e World Browser): verificadas parada, retomada, 4 chegadas e 0 erros. Corrigido artefato de oclusão por piso no cenário plano via camada opt-in e viewport móvel; teste adicional e novos workflows necessários. Sem homologação visual final.
+
+## 2027-01-01 — saída de cruzamento bloqueada na PR #25
+
+- A revisão `ec3befbd` encerrou 22/22 execuções com sucesso. A auditoria reproduziu duas falhas de entrada com interdição e alagamento.
+- [ROAD-011 / VEH-004 / VEH-007](acceptance/road-traffic-foundation.md) agora verificam espaço para o veículo inteiro antes da entrada. Cinco novas regressões, 388/388 testes locais, typecheck, ambos os builds e cenário Chromium aprovados. A validação de tráfego continua parcial.

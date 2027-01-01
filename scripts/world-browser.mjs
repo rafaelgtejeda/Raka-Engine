@@ -79,6 +79,45 @@ try {
   const stacked=await dyn.evaluate(el=>({...el.dataset}));assert.equal(stacked.aX,"6");assert.equal(stacked.aY,"4");assert.equal(stacked.bX,"5");assert.equal(stacked.bY,"5");
   await page.screenshot({path:"world-browser-dynamic-stacked.png",fullPage:true});
   metrics.dynamic={crossing,stacked};
+  // Real traffic scenario: shared signal clock, wet pavement, crossing and completion.
+  await page.goto("http://127.0.0.1:5173/trafego.html");
+  const traffic=page.locator("#traffic-status"),five=page.getByRole("button",{name:"Avançar 5 s"});
+  await page.waitForFunction(()=>Number(document.querySelector("#traffic-status")?.dataset.rendered)>100);
+  await page.getByLabel("Chuva",{exact:true}).check();
+  await page.getByLabel("Travessia ocupada").check();
+  await five.click();
+  const trafficRed=await traffic.evaluate(el=>({...el.dataset}));
+  assert.equal(trafficRed.elapsed,"5");assert.equal(trafficRed.signalY,"red");
+  assert.ok(Math.abs(Number(trafficRed.southDistance)-32.55)<1e-6);assert.equal(trafficRed.southSpeed,"0");
+  assert.ok(Number(trafficRed.wetness)>0);
+  await page.screenshot({path:"world-browser-traffic-red.png",fullPage:true});
+  await page.getByLabel("Travessia ocupada").uncheck();await five.click();
+  const trafficGreen=await traffic.evaluate(el=>({...el.dataset}));
+  assert.ok(Number(trafficGreen.southDistance)>Number(trafficRed.southDistance));
+  await page.screenshot({path:"world-browser-traffic-released.png",fullPage:true});
+  for(let i=0;i<12;i++)await five.click();
+  const trafficEnd=await traffic.evaluate(el=>({...el.dataset}));assert.equal(trafficEnd.arrived,"4");assert.equal(trafficEnd.active,"0");
+  metrics.traffic={trafficRed,trafficGreen,trafficEnd};
+  await page.getByRole("button",{name:"Reiniciar"}).click();assert.equal(await traffic.getAttribute("data-active"),"4");
+  // A green light does not imply enough space after the junction.
+  const exitSwitch=page.getByLabel("Bloquear saída leste");
+  await exitSwitch.check();
+  for(let i=0;i<6;i++)await five.click();
+  const blockedExit=await traffic.evaluate(el=>({...el.dataset}));
+  assert.equal(blockedExit.signalX,"green");
+  assert.equal(blockedExit.eastReason,"closure");
+  assert.ok(Math.abs(Number(blockedExit.eastDistance)-42.55)<1e-6);
+  assert.equal(blockedExit.eastSpeed,"0");
+  assert.equal(blockedExit.arrived,"2");
+  await page.screenshot({path:"world-browser-traffic-blocked-exit.png",fullPage:true});
+  await exitSwitch.uncheck();
+  for(let i=0;i<12;i++)await five.click();
+  const reopened=await traffic.evaluate(el=>({...el.dataset}));
+  assert.equal(reopened.arrived,"4");assert.equal(reopened.active,"0");
+  metrics.traffic.exitClosure={blockedExit,reopened};
+  await page.getByRole("button",{name:"Reiniciar"}).click();
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:"world-browser-traffic-mobile.png",fullPage:true});
   assert.deepEqual(metrics.errors, []);
 } finally {
   writeFileSync("world-browser-metrics.json", JSON.stringify(metrics, null, 2));
