@@ -16,3 +16,33 @@ it("preserves the no-observer path without per-frame clock reads",()=>{
  const player=new Player(new Runtime(),driver,()=>{});player.start();callbacks[0]!(20);
  expect(reads).toBe(1);player.stop();
 });
+
+it("never renders or schedules a stale frame if an update stops the player",()=>{
+ const callbacks:((t:number)=>void)[]=[];let renders=0;
+ const driver:FrameDriver={request:cb=>callbacks.push(cb),cancel:()=>{},now:()=>0};
+ const runtime=new Runtime(),player=new Player(runtime,driver,()=>renders++);
+ const remove=runtime.addSystem(()=>player.stop());
+ player.start();callbacks[0]!(20);expect(renders).toBe(0);expect(callbacks).toHaveLength(1);
+ remove();player.start();callbacks[1]!(20);expect(renders).toBe(1);player.stop();
+});
+
+it("stops on critical runtime error, permits explicit restart, and ignores stale callbacks",()=>{
+ const callbacks:((t:number)=>void)[]=[];let renders=0;
+ const driver:FrameDriver={request:cb=>callbacks.push(cb),cancel:()=>{},now:()=>0};
+ const runtime=new Runtime(),player=new Player(runtime,driver,()=>renders++);
+ const remove=runtime.addSystem(()=>{throw new Error("solver failed");});
+ player.start();expect(()=>callbacks[0]!(20)).toThrow("solver failed");
+ expect(runtime.isRunning).toBe(false);expect(renders).toBe(0);expect(callbacks).toHaveLength(1);
+ remove();player.start();callbacks[0]!(40);expect(renders).toBe(0);callbacks[1]!(20);
+ expect(renders).toBe(1);player.stop();
+});
+
+it("does not report partial timing when an observer is registered during a tick",()=>{
+ const callbacks:((t:number)=>void)[]=[];let clock=0,installed=false;
+ const driver:FrameDriver={request:cb=>callbacks.push(cb),cancel:()=>{},now:()=>clock};
+ const runtime=new Runtime(),samples:import("./index").PlayerFrameTiming[]=[];
+ const player=new Player(runtime,driver,()=>{clock+=3;});
+ runtime.addSystem(()=>{clock+=2;if(!installed){installed=true;player.setFrameObserver(sample=>samples.push(sample));}});
+ player.start();clock=20;callbacks[0]!(20);expect(samples).toHaveLength(0);
+ clock=40;callbacks[1]!(40);expect(samples).toEqual([{intervalMs:20,tickMs:2,renderCallbackMs:3}]);player.stop();
+});

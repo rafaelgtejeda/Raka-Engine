@@ -17,8 +17,8 @@ Referências: [README](../README.md), [roadmap](roadmap.md), [release](release-1
 | ID | Requisito | Prioridade | Estado | Evidência de homologação |
 |---|---|---|---|---|
 | CORE-001 | Core Engine | Alta (P0) | A | [Relógio e eventos pós-tick](acceptance/core-event-consistency.md); demais contratos pendentes |
-| CORE-002 | ECS | Alta (P0) | F | — |
-| CORE-003 | Runtime fixed-step | Alta (P0) | A | [Precisão e limite do acumulador](acceptance/core-event-consistency.md); lifecycle e stress pendentes |
+| CORE-002 | ECS | Alta (P0) | A | [Consultas esparsas, lifecycle e scheduler](acceptance/ecs-runtime-lifecycle.md); jobs e stress pendentes |
+| CORE-003 | Runtime fixed-step | Alta (P0) | A | [Precisão e limite do acumulador](acceptance/core-event-consistency.md); [lifecycle e scheduler](acceptance/ecs-runtime-lifecycle.md); stress pendente |
 | CORE-004 | Input | Alta (P0) | F | — |
 | CORE-005 | Câmera | Alta (P0) | I | — |
 | CORE-006 | Projeção isométrica | Alta (P0) | I | — |

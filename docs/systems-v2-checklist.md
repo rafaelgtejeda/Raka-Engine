@@ -13,8 +13,8 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confi
 
 | ID | Sistema | Estado | Prioridade | Requisitos legados relacionados | Referência localizada / candidato | Lacuna principal |
 |---|---|---|---|---|---|---|
-| FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão decimal corrigida; pause/lifecycle, jobs e stress pendentes. |
-| FND02 | ECS | A | Alta | CORE-002 | ecs; world.test.ts | Scheduler, ciclos de vida, benchmark. |
+| FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão e lifecycle corrigidos; pause dedicado, jobs e stress pendentes. |
+| FND02 | ECS | A | Alta | CORE-002 | [ECS/Runtime lifecycle](acceptance/ecs-runtime-lifecycle.md) | Jobs, fases entre domínios, memória e stress integrado. |
 | FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
 | FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; grid.test.ts | Forças, corpos, restrições, integração com níveis. |
 | FND05 | Rendering | A | Alta | GFX-001–014/016/017 | graphics, renderer, lighting, shadows; browser | Arte, regressão em movimento, GPU. |
@@ -164,8 +164,8 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confi
 
 ## Prioridade de continuidade
 
-1. E2/E3: CI da drenagem e revisão de captura. E4/E5: perfis e regressão visual, incluindo hardware físico e movimento de câmera.
-2. FND01–04/FND05: gates de estabilidade, física e eventos. TLS11/TLS17: instrumentação, regressões, evidência versionada.
+1. E2/E3: postes, drenagem, profiler e core/eventos têm verificação CI; ECS/Runtime local aguardando CI. E4/E5: ampliar regressão visual e validar dispositivos físicos; captura diagnóstica de câmera já inspecionada.
+2. FND01–04/FND05: relógio, eventos e lifecycle receberam recortes; seguir com física, estabilidade e asset pipeline. TLS11/TLS17: execução em hardware, regressões e evidência versionada.
 3. URB01/URB03/URB04/URB10/MOB06: vias contínuas, calçadas, níveis, drenagem, lotes e trânsito.
 4. NAT/SOC/MOB/ECO/GAM/TLS: seguir as dependências das fontes; nunca confundir pacote existente com completude.
 5. H/E6 somente após os gates específicos e aprovação pertinente. Nenhum requisito legado foi removido.
