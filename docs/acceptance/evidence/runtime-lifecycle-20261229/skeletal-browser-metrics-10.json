@@ -1,0 +1,495 @@
+{
+  "count": 10,
+  "fps": 59.798342817210745,
+  "heapBefore": 8216244,
+  "heapAfter": 10685584,
+  "errors": [],
+  "profiles": [
+    {
+      "count": 10,
+      "frames": 10,
+      "ikMsPerFrame": 0.05,
+      "sceneAndRenderPrepMsPerFrame": 0.4200000000186265
+    },
+    {
+      "count": 10,
+      "frames": 20,
+      "ikMsPerFrame": 0.03499999999767169,
+      "sceneAndRenderPrepMsPerFrame": 0.2950000000069849
+    },
+    {
+      "count": 10,
+      "frames": 30,
+      "ikMsPerFrame": 0.033333333329452826,
+      "sceneAndRenderPrepMsPerFrame": 0.23000000000853713
+    },
+    {
+      "count": 10,
+      "frames": 40,
+      "ikMsPerFrame": 0.024999999997089618,
+      "sceneAndRenderPrepMsPerFrame": 0.20250000000814908
+    },
+    {
+      "count": 10,
+      "frames": 50,
+      "ikMsPerFrame": 0.021999999997206032,
+      "sceneAndRenderPrepMsPerFrame": 0.1900000000046566
+    },
+    {
+      "count": 10,
+      "frames": 60,
+      "ikMsPerFrame": 0.02166666666356226,
+      "sceneAndRenderPrepMsPerFrame": 0.1733333333376019
+    },
+    {
+      "count": 10,
+      "frames": 70,
+      "ikMsPerFrame": 0.02285714285348409,
+      "sceneAndRenderPrepMsPerFrame": 0.1642857142923666
+    },
+    {
+      "count": 10,
+      "frames": 80,
+      "ikMsPerFrame": 0.023749999997380655,
+      "sceneAndRenderPrepMsPerFrame": 0.1612500000061118
+    },
+    {
+      "count": 10,
+      "frames": 90,
+      "ikMsPerFrame": 0.025555555552192445,
+      "sceneAndRenderPrepMsPerFrame": 0.15111111111602643
+    },
+    {
+      "count": 10,
+      "frames": 100,
+      "ikMsPerFrame": 0.02599999999627471,
+      "sceneAndRenderPrepMsPerFrame": 0.14300000000628643
+    },
+    {
+      "count": 10,
+      "frames": 110,
+      "ikMsPerFrame": 0.0254545454507355,
+      "sceneAndRenderPrepMsPerFrame": 0.14181818182326175
+    },
+    {
+      "count": 10,
+      "frames": 120,
+      "ikMsPerFrame": 0.024999999997089618,
+      "sceneAndRenderPrepMsPerFrame": 0.13833333333701983
+    },
+    {
+      "count": 10,
+      "frames": 130,
+      "ikMsPerFrame": 0.02461538461323541,
+      "sceneAndRenderPrepMsPerFrame": 0.13692307692701713
+    },
+    {
+      "count": 10,
+      "frames": 140,
+      "ikMsPerFrame": 0.024285714283385978,
+      "sceneAndRenderPrepMsPerFrame": 0.1350000000026609
+    },
+    {
+      "count": 10,
+      "frames": 150,
+      "ikMsPerFrame": 0.024666666665580123,
+      "sceneAndRenderPrepMsPerFrame": 0.1326666666683741
+    },
+    {
+      "count": 10,
+      "frames": 160,
+      "ikMsPerFrame": 0.023749999998835848,
+      "sceneAndRenderPrepMsPerFrame": 0.13187499999985447
+    },
+    {
+      "count": 10,
+      "frames": 170,
+      "ikMsPerFrame": 0.022352941175374914,
+      "sceneAndRenderPrepMsPerFrame": 0.13529411764774363
+    },
+    {
+      "count": 10,
+      "frames": 180,
+      "ikMsPerFrame": 0.022777777776354924,
+      "sceneAndRenderPrepMsPerFrame": 0.13388888888875955
+    },
+    {
+      "count": 10,
+      "frames": 190,
+      "ikMsPerFrame": 0.02263157894577537,
+      "sceneAndRenderPrepMsPerFrame": 0.13052631578849336
+    },
+    {
+      "count": 10,
+      "frames": 200,
+      "ikMsPerFrame": 0.023999999999068676,
+      "sceneAndRenderPrepMsPerFrame": 0.13249999999883585
+    },
+    {
+      "count": 10,
+      "frames": 210,
+      "ikMsPerFrame": 0.024285714285049054,
+      "sceneAndRenderPrepMsPerFrame": 0.13476190476212652
+    },
+    {
+      "count": 10,
+      "frames": 220,
+      "ikMsPerFrame": 0.024090909091120754,
+      "sceneAndRenderPrepMsPerFrame": 0.13272727272759022
+    },
+    {
+      "count": 10,
+      "frames": 230,
+      "ikMsPerFrame": 0.02391304347826087,
+      "sceneAndRenderPrepMsPerFrame": 0.13000000000010123
+    },
+    {
+      "count": 10,
+      "frames": 240,
+      "ikMsPerFrame": 0.024166666666375628,
+      "sceneAndRenderPrepMsPerFrame": 0.12708333333333333
+    },
+    {
+      "count": 10,
+      "frames": 250,
+      "ikMsPerFrame": 0.02440000000037253,
+      "sceneAndRenderPrepMsPerFrame": 0.124
+    },
+    {
+      "count": 10,
+      "frames": 260,
+      "ikMsPerFrame": 0.024615384615474165,
+      "sceneAndRenderPrepMsPerFrame": 0.12269230769284499
+    },
+    {
+      "count": 10,
+      "frames": 270,
+      "ikMsPerFrame": 0.023703703703789936,
+      "sceneAndRenderPrepMsPerFrame": 0.12296296296322166
+    },
+    {
+      "count": 10,
+      "frames": 280,
+      "ikMsPerFrame": 0.024642857142940296,
+      "sceneAndRenderPrepMsPerFrame": 0.12178571428646268
+    },
+    {
+      "count": 10,
+      "frames": 290,
+      "ikMsPerFrame": 0.024482758621010802,
+      "sceneAndRenderPrepMsPerFrame": 0.12137931034587131
+    },
+    {
+      "count": 10,
+      "frames": 300,
+      "ikMsPerFrame": 0.024333333333876606,
+      "sceneAndRenderPrepMsPerFrame": 0.12066666666806365
+    },
+    {
+      "count": 10,
+      "frames": 310,
+      "ikMsPerFrame": 0.02806451612963311,
+      "sceneAndRenderPrepMsPerFrame": 0.12000000000135191
+    },
+    {
+      "count": 10,
+      "frames": 320,
+      "ikMsPerFrame": 0.02750000000050932,
+      "sceneAndRenderPrepMsPerFrame": 0.11781250000094587
+    },
+    {
+      "count": 10,
+      "frames": 330,
+      "ikMsPerFrame": 0.028484848485624586,
+      "sceneAndRenderPrepMsPerFrame": 0.11636363636441246
+    },
+    {
+      "count": 10,
+      "frames": 340,
+      "ikMsPerFrame": 0.02852941176525372,
+      "sceneAndRenderPrepMsPerFrame": 0.11441176470697803
+    },
+    {
+      "count": 10,
+      "frames": 350,
+      "ikMsPerFrame": 0.027714285714817898,
+      "sceneAndRenderPrepMsPerFrame": 0.1131428571444537
+    },
+    {
+      "count": 10,
+      "frames": 360,
+      "ikMsPerFrame": 0.026944444444961847,
+      "sceneAndRenderPrepMsPerFrame": 0.11083333333469152
+    },
+    {
+      "count": 10,
+      "frames": 370,
+      "ikMsPerFrame": 0.026486486486926978,
+      "sceneAndRenderPrepMsPerFrame": 0.11027027027165467
+    },
+    {
+      "count": 10,
+      "frames": 380,
+      "ikMsPerFrame": 0.026578947368972494,
+      "sceneAndRenderPrepMsPerFrame": 0.1097368421066724
+    },
+    {
+      "count": 10,
+      "frames": 390,
+      "ikMsPerFrame": 0.02641025641067431,
+      "sceneAndRenderPrepMsPerFrame": 0.10974358974550015
+    },
+    {
+      "count": 10,
+      "frames": 400,
+      "ikMsPerFrame": 0.026250000000291037,
+      "sceneAndRenderPrepMsPerFrame": 0.10850000000209548
+    },
+    {
+      "count": 10,
+      "frames": 410,
+      "ikMsPerFrame": 0.02634146341474772,
+      "sceneAndRenderPrepMsPerFrame": 0.10707317073375168
+    },
+    {
+      "count": 10,
+      "frames": 420,
+      "ikMsPerFrame": 0.02619047619047619,
+      "sceneAndRenderPrepMsPerFrame": 0.10642857143040081
+    },
+    {
+      "count": 10,
+      "frames": 430,
+      "ikMsPerFrame": 0.026046511627798682,
+      "sceneAndRenderPrepMsPerFrame": 0.10604651162947723
+    },
+    {
+      "count": 10,
+      "frames": 440,
+      "ikMsPerFrame": 0.026363636363318867,
+      "sceneAndRenderPrepMsPerFrame": 0.10477272727426183
+    },
+    {
+      "count": 10,
+      "frames": 450,
+      "ikMsPerFrame": 0.02599999999963782,
+      "sceneAndRenderPrepMsPerFrame": 0.10444444444573794
+    },
+    {
+      "count": 10,
+      "frames": 460,
+      "ikMsPerFrame": 0.026086956521486054,
+      "sceneAndRenderPrepMsPerFrame": 0.10304347826218556
+    },
+    {
+      "count": 10,
+      "frames": 470,
+      "ikMsPerFrame": 0.02617021276556114,
+      "sceneAndRenderPrepMsPerFrame": 0.10234042553310381
+    },
+    {
+      "count": 10,
+      "frames": 480,
+      "ikMsPerFrame": 0.025833333332896776,
+      "sceneAndRenderPrepMsPerFrame": 0.1016666666677338
+    },
+    {
+      "count": 10,
+      "frames": 490,
+      "ikMsPerFrame": 0.025714285714000615,
+      "sceneAndRenderPrepMsPerFrame": 0.10102040816397806
+    },
+    {
+      "count": 10,
+      "frames": 500,
+      "ikMsPerFrame": 0.02559999999962747,
+      "sceneAndRenderPrepMsPerFrame": 0.10060000000032596
+    },
+    {
+      "count": 10,
+      "frames": 510,
+      "ikMsPerFrame": 0.025882352940628635,
+      "sceneAndRenderPrepMsPerFrame": 0.10078431372576412
+    },
+    {
+      "count": 10,
+      "frames": 520,
+      "ikMsPerFrame": 0.025384615384078085,
+      "sceneAndRenderPrepMsPerFrame": 0.1001923076924868
+    },
+    {
+      "count": 10,
+      "frames": 530,
+      "ikMsPerFrame": 0.025283018867309503,
+      "sceneAndRenderPrepMsPerFrame": 0.09905660377402421
+    },
+    {
+      "count": 10,
+      "frames": 540,
+      "ikMsPerFrame": 0.02481481481421118,
+      "sceneAndRenderPrepMsPerFrame": 0.0977777777780796
+    },
+    {
+      "count": 10,
+      "frames": 550,
+      "ikMsPerFrame": 0.025090909090358764,
+      "sceneAndRenderPrepMsPerFrame": 0.09690909090938724
+    },
+    {
+      "count": 10,
+      "frames": 560,
+      "ikMsPerFrame": 0.024821428570846495,
+      "sceneAndRenderPrepMsPerFrame": 0.09607142857192749
+    },
+    {
+      "count": 10,
+      "frames": 570,
+      "ikMsPerFrame": 0.024736842104609597,
+      "sceneAndRenderPrepMsPerFrame": 0.09578947368457816
+    },
+    {
+      "count": 10,
+      "frames": 580,
+      "ikMsPerFrame": 0.024310344826943914,
+      "sceneAndRenderPrepMsPerFrame": 0.0950000000003613
+    },
+    {
+      "count": 10,
+      "frames": 590,
+      "ikMsPerFrame": 0.02457627118565142,
+      "sceneAndRenderPrepMsPerFrame": 0.0942372881361457
+    },
+    {
+      "count": 10,
+      "frames": 600,
+      "ikMsPerFrame": 0.024333333332518425,
+      "sceneAndRenderPrepMsPerFrame": 0.09383333333399302
+    },
+    {
+      "count": 10,
+      "frames": 610,
+      "ikMsPerFrame": 0.024262295081280173,
+      "sceneAndRenderPrepMsPerFrame": 0.09327868852501002
+    },
+    {
+      "count": 10,
+      "frames": 620,
+      "ikMsPerFrame": 0.024032258063802617,
+      "sceneAndRenderPrepMsPerFrame": 0.09290322580697737
+    },
+    {
+      "count": 10,
+      "frames": 630,
+      "ikMsPerFrame": 0.023968253967662653,
+      "sceneAndRenderPrepMsPerFrame": 0.09206349206423121
+    },
+    {
+      "count": 10,
+      "frames": 640,
+      "ikMsPerFrame": 0.023906249999345163,
+      "sceneAndRenderPrepMsPerFrame": 0.09140625000072759
+    },
+    {
+      "count": 10,
+      "frames": 650,
+      "ikMsPerFrame": 0.02415384615305811,
+      "sceneAndRenderPrepMsPerFrame": 0.09061538461649504
+    },
+    {
+      "count": 10,
+      "frames": 660,
+      "ikMsPerFrame": 0.023787878787102687,
+      "sceneAndRenderPrepMsPerFrame": 0.09060606060736587
+    },
+    {
+      "count": 10,
+      "frames": 670,
+      "ikMsPerFrame": 0.023582089551439537,
+      "sceneAndRenderPrepMsPerFrame": 0.09014925373311558
+    },
+    {
+      "count": 10,
+      "frames": 680,
+      "ikMsPerFrame": 0.023382352940354716,
+      "sceneAndRenderPrepMsPerFrame": 0.09000000000181471
+    },
+    {
+      "count": 10,
+      "frames": 690,
+      "ikMsPerFrame": 0.02318840579625786,
+      "sceneAndRenderPrepMsPerFrame": 0.08927536232066273
+    },
+    {
+      "count": 10,
+      "frames": 700,
+      "ikMsPerFrame": 0.022857142856311317,
+      "sceneAndRenderPrepMsPerFrame": 0.08885714285890572
+    },
+    {
+      "count": 10,
+      "frames": 710,
+      "ikMsPerFrame": 0.022816901407729257,
+      "sceneAndRenderPrepMsPerFrame": 0.08845070422705735
+    },
+    {
+      "count": 10,
+      "frames": 720,
+      "ikMsPerFrame": 0.02305555555471478,
+      "sceneAndRenderPrepMsPerFrame": 0.08819444444589963
+    },
+    {
+      "count": 10,
+      "frames": 730,
+      "ikMsPerFrame": 0.02287671232790597,
+      "sceneAndRenderPrepMsPerFrame": 0.08808219178232096
+    },
+    {
+      "count": 10,
+      "frames": 740,
+      "ikMsPerFrame": 0.02256756756671805,
+      "sceneAndRenderPrepMsPerFrame": 0.08743243243394269
+    },
+    {
+      "count": 10,
+      "frames": 750,
+      "ikMsPerFrame": 0.022399999999130765,
+      "sceneAndRenderPrepMsPerFrame": 0.0866666666683741
+    },
+    {
+      "count": 10,
+      "frames": 760,
+      "ikMsPerFrame": 0.02210526315703694,
+      "sceneAndRenderPrepMsPerFrame": 0.08605263158050978
+    },
+    {
+      "count": 10,
+      "frames": 770,
+      "ikMsPerFrame": 0.02181818181733516,
+      "sceneAndRenderPrepMsPerFrame": 0.08532467532612674
+    },
+    {
+      "count": 10,
+      "frames": 780,
+      "ikMsPerFrame": 0.021666666665801013,
+      "sceneAndRenderPrepMsPerFrame": 0.08525641025790276
+    },
+    {
+      "count": 10,
+      "frames": 790,
+      "ikMsPerFrame": 0.021518987340887984,
+      "sceneAndRenderPrepMsPerFrame": 0.08455696202670165
+    },
+    {
+      "count": 10,
+      "frames": 800,
+      "ikMsPerFrame": 0.021249999999126884,
+      "sceneAndRenderPrepMsPerFrame": 0.08437500000130967
+    },
+    {
+      "count": 10,
+      "frames": 810,
+      "ikMsPerFrame": 0.02111111111022003,
+      "sceneAndRenderPrepMsPerFrame": 0.0838271604951494
+    }
+  ]
+}

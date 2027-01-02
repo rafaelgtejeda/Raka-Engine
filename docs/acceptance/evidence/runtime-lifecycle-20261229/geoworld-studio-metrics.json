@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "name": "geojson-and-chunks",
+      "format": "geojson",
+      "roads": 3,
+      "chunks": 3,
+      "fallbacks": 1
+    },
+    {
+      "name": "overpass-local-file",
+      "format": "overpass",
+      "roads": 1,
+      "chunks": 2,
+      "fallbacks": 0
+    },
+    {
+      "name": "invalid-document-preserves-preview"
+    },
+    {
+      "name": "existing-scene-editor-regression"
+    },
+    {
+      "name": "mobile-viewport",
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": []
+}

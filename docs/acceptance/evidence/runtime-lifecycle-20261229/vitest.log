@@ -1,0 +1,114 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> raka-engine@0.1.0-alpha test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/scratch/1d1a5c33f916/raka
+
+ ✓ packages/runtime/src/runtime.test.ts (6 tests) 7ms
+stdout | packages/biome/src/biome.test.ts > RAKA biome catalog and ecology > bounds visible sprites and culls consistently while all 4096 cells remain simulated
+4096-cell ecology mean CPU ms 1.706383199999999
+
+ ✓ packages/biome/src/biome.test.ts (6 tests) 113ms
+stdout | packages/disaster/src/disaster.test.ts > deterministic disaster director > bounds work and memory under 4096 cells and 8 simultaneous events
+Disaster director 4096 cells × 8 events, CPU step diagnostic ms { p50: 3.34522400000003, p95: 5.568429000000037 }
+
+ ✓ packages/disaster/src/disaster.test.ts (9 tests) 286ms
+ ✓ packages/brazilian-play/src/play.test.ts (18 tests) 246ms
+stdout | packages/water/src/water.test.ts > bounded shallow-water hydraulics > keeps bounded, finite depths and mass under mixed 64x64 load
+Water 4096 cells, CPU step ms (diagnostic, not a device SLA) { p50: 0.8840199999999641, p95: 1.400378000000046 }
+
+ ✓ packages/water/src/water.test.ts (18 tests) 418ms
+ ✓ packages/weather/src/storm.test.ts (12 tests) 138ms
+ ✓ packages/playground/src/disaster-scenario.test.ts (3 tests) 152ms
+ ✓ packages/playground/src/biome-scenario.test.ts (3 tests) 242ms
+ ✓ packages/player/src/geoworld.test.ts (15 tests) 228ms
+ ✓ packages/world/src/road-network.test.ts (6 tests) 95ms
+ ✓ packages/tilemap/src/scene.test.ts (9 tests) 86ms
+ ✓ packages/world/src/geo-project.test.ts (15 tests) 24ms
+ ✓ packages/world/src/street-lighting.test.ts (4 tests) 29ms
+ ✓ packages/quests/src/regression.test.ts (1 test) 2ms
+ ✓ packages/studio/src/geo-preview.test.ts (3 tests) 13ms
+ ✓ packages/world/src/road-infrastructure.test.ts (17 tests) 33ms
+ ✓ packages/graphics/src/architecture.test.ts (2 tests) 46ms
+ ✓ packages/playground/src/road-surface.test.ts (6 tests) 11ms
+ ✓ packages/events/src/event-bus.test.ts (3 tests) 10ms
+ ✓ packages/world/src/road-chunks.test.ts (4 tests) 55ms
+ ✓ packages/animation/src/skeleton-attachments.test.ts (1 test) 8ms
+ ✓ packages/graphics/src/skeletal-sprite.test.ts (1 test) 15ms
+ ✓ packages/world/src/geo-import.test.ts (7 tests) 17ms
+ ✓ packages/player/src/road-levels-integration.test.ts (2 tests) 16ms
+ ✓ packages/world/src/road-weather.test.ts (4 tests) 5ms
+ ✓ packages/graphics/src/color.test.ts (4 tests) 4ms
+ ✓ packages/graphics/src/sprite-animation-events.test.ts (1 test) 8ms
+ ✓ packages/atmosphere/src/regression.test.ts (1 test) 5ms
+ ✓ packages/animation/src/animation-events.test.ts (3 tests) 4ms
+ ✓ packages/sdk/src/protocol.test.ts (2 tests) 5ms
+ ✓ packages/graphics/src/animation-graph.test.ts (2 tests) 6ms
+ ✓ packages/playground/src/scene-preview.test.ts (4 tests) 11ms
+ ✓ packages/studio/src/scene.test.ts (2 tests) 5ms
+ ✓ packages/debugger/src/frame-probe.test.ts (5 tests) 10ms
+ ✓ packages/multiplayer/src/regression.test.ts (1 test) 4ms
+ ✓ packages/dialogue/src/regression.test.ts (1 test) 6ms
+ ✓ packages/graphics/src/disaster-fx.test.ts (1 test) 11ms
+ ✓ packages/horror-effects/src/regression.test.ts (1 test) 3ms
+ ✓ packages/economy/src/regression.test.ts (1 test) 6ms
+ ✓ packages/isometric/src/projection.test.ts (3 tests) 4ms
+ ✓ packages/world/src/road-levels.test.ts (5 tests) 14ms
+ ✓ packages/pathfinding/src/path.test.ts (2 tests) 10ms
+ ✓ packages/graphics/src/weather-fx.test.ts (2 tests) 4ms
+ ✓ packages/graphics/src/animation-blend.test.ts (2 tests) 4ms
+ ✓ packages/core/src/regression.test.ts (3 tests) 6ms
+ ✓ packages/graphics/src/character.test.ts (1 test) 4ms
+ ✓ packages/crafting/src/regression.test.ts (1 test) 3ms
+ ✓ packages/graphics/src/quality.test.ts (1 test) 4ms
+ ✓ packages/physics/src/grid.test.ts (1 test) 3ms
+ ✓ packages/lighting/src/color.test.ts (1 test) 4ms
+ ✓ packages/playground/src/road-demo.test.ts (2 tests) 14ms
+ ✓ packages/player/src/scene.test.ts (4 tests) 10ms
+ ✓ packages/inventory/src/regression.test.ts (1 test) 3ms
+ ✓ packages/building/src/regression.test.ts (1 test) 2ms
+ ✓ packages/ecs/src/world.test.ts (1 test) 5ms
+ ✓ packages/tilemap/src/tilemap.test.ts (1 test) 4ms
+ ✓ packages/shadows/src/soft.test.ts (1 test) 8ms
+ ✓ packages/world/src/roads.test.ts (4 tests) 7ms
+ ✓ packages/core/src/fixed-step-clock.test.ts (8 tests) 11ms
+ ✓ packages/player/src/surface-climate.test.ts (2 tests) 5ms
+ ✓ packages/graphics/src/animation-layers.test.ts (1 test) 5ms
+ ✓ packages/player/src/player.test.ts (3 tests) 9ms
+ ✓ packages/world/src/asphalt-material.test.ts (3 tests) 6ms
+ ✓ packages/animation/src/skeleton.test.ts (3 tests) 4ms
+ ✓ packages/particles/src/regression.test.ts (1 test) 8ms
+ ✓ packages/lighting/src/regression.test.ts (1 test) 4ms
+ ✓ packages/graphics/src/atlas.test.ts (1 test) 3ms
+ ✓ packages/world/src/index.test.ts (4 tests) 5ms
+ ✓ packages/world/src/road-geometry.test.ts (2 tests) 6ms
+ ✓ packages/post-processing/src/regression.test.ts (1 test) 2ms
+ ✓ packages/animation/src/inverse-kinematics.test.ts (2 tests) 4ms
+ ✓ packages/weather/src/regression.test.ts (1 test) 7ms
+ ✓ packages/audio-spatial/src/regression.test.ts (1 test) 4ms
+ ✓ packages/graphics/src/scene-preparation.test.ts (2 tests) 3ms
+ ✓ packages/movement/src/movement.test.ts (2 tests) 4ms
+ ✓ packages/graphics/src/normals.test.ts (1 test) 2ms
+ ✓ packages/camera/src/camera.test.ts (2 tests) 4ms
+ ✓ packages/shadows/src/regression.test.ts (1 test) 4ms
+ ✓ packages/graphics/src/material.test.ts (1 test) 4ms
+ ✓ packages/core/src/runtime-integration.test.ts (3 tests) 6ms
+ ✓ packages/renderer/src/depth.test.ts (1 test) 3ms
+ ✓ packages/graphics/src/sprite-animation.test.ts (1 test) 2ms
+ ✓ packages/graphics/src/weather-transition.test.ts (2 tests) 9ms
+ ✓ packages/relationship/src/regression.test.ts (1 test) 2ms
+ ✓ packages/animation/src/skeleton-ik.test.ts (1 test) 3ms
+ ✓ packages/localization/src/regression.test.ts (1 test) 2ms
+ ✓ packages/savegame/src/regression.test.ts (1 test) 4ms
+ ✓ packages/core/src/clock.test.ts (2 tests) 4ms
+ ✓ packages/animation/src/state-machine.test.ts (1 test) 4ms
+ ✓ packages/shadows/src/edge.test.ts (1 test) 7ms
+ ✓ packages/graphics/src/projection.test.ts (1 test) 2ms
+ ✓ packages/graphics/src/shading.test.ts (1 test) 2ms
+
+ Test Files  92 passed (92)
+      Tests  301 passed (301)
+   Start at  23:00:32
+   Duration  5.02s (transform 2.98s, setup 0ms, collect 8.75s, tests 2.65s, environment 24ms, prepare 7.36s)

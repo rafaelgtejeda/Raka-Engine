@@ -6,14 +6,14 @@ Base auditada: PR #13 head `55b41b2ffd6804bf26cf96b9a31ac31986eca450`, merge `70
 
 **Estados:** A = parcial, F = fundação, P = planejado explícito, U = não confirmado. Os 113 itens permanecem desmarcados: E6 não comprovado. E0 escopo aceito; E1 evidência localizada/parcial ou pendente; E2/E3 resultados por teste, não inferir cobertura integral; E4/E5/E6 pendentes salvo evidência específica formal. Cada nova entrega deve registrar os [gates E0–E6](scope-v2/RAKA_HOMOLOGATION_STANDARD.md).
 
-Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confirmou 289 testes; este recorte local confirma 296 testes. Não significa 296 sistemas ou aprovação E6.
+Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 registrou 289 testes; baseline local do merge #16 confirma 296 testes e o recorte de lifecycle confirma 301 testes. 11/11 equivalentes de workflow passaram localmente; CI remoto do merge #16 está bloqueado antes da execução; [incidente e regressões](acceptance/ci-blockage-runtime-lifecycle.md). Não significa 296 sistemas ou aprovação E6.
 
 
 ## Fundamentos
 
 | ID | Sistema | Estado | Prioridade | Requisitos legados relacionados | Referência localizada / candidato | Lacuna principal |
 |---|---|---|---|---|---|---|
-| FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão decimal corrigida; pause/lifecycle, jobs e stress pendentes. |
+| FND01 | Core | A | Alta | CORE-001/003 | core, runtime; fixed-step-clock.test.ts | Precisão decimal e lifecycle start/stop/tick corrigidos no recorte local; pausa explícita, jobs e stress pendentes. |
 | FND02 | ECS | A | Alta | CORE-002 | ecs; world.test.ts | Scheduler, ciclos de vida, benchmark. |
 | FND03 | Event System | A | Alta | CORE-001/QA-004 | EventBus tipado e notificações pós-tick; [aceitação](acceptance/core-event-consistency.md) | Contratos versionados, filas assíncronas, persistência e demais produtores. |
 | FND04 | Physics | A | Alta | CORE-007/008/009 | physics, movement; grid.test.ts | Forças, corpos, restrições, integração com níveis. |
@@ -160,11 +160,11 @@ Triagem atualizada: A=37, F=22, P=19, U=35. Total 113. Quality do head #15 confi
 | TLS14 | Plugin SDK | F | Média | TOOLS-010 | plugins/sdk | API versionada, instalação e compatibilidade. |
 | TLS15 | Asset Pipeline | F | Alta | GFX-004 | assets/graphics (cache e atlas) | Importação, licença, compressão e pipeline. |
 | TLS16 | Build & Export | A | Alta | QA-002/TOOLS-011–013 | CI builds Studio/Playground | Exportação de jogos, mobile, reprodução. |
-| TLS17 | Automated Testing | A | Alta | QA-001–006/011 | 11 workflows; npm test; browser scripts; comparação de pixels intra-run | Baseline aprovada, cenários amplos, métricas em hardware e evidência por ID. |
+| TLS17 | Automated Testing | A | Alta | QA-001–006/011 | 11 workflows; npm test; browser scripts; comparação de pixels intra-run | CI bloqueado por condição de cobrança/limite; baseline visual, cenários amplos, hardware e evidência por ID pendentes. |
 
 ## Prioridade de continuidade
 
-1. E2/E3: CI da drenagem e revisão de captura. E4/E5: perfis e regressão visual, incluindo hardware físico e movimento de câmera.
+1. Bloqueador TLS17/TLS16: restaurar disponibilidade do GitHub Actions, reexecutar Quality/browser e confirmar logs do merge #16 e recorte lifecycle. E2/E3: CI da drenagem e revisão de captura. E4/E5: perfis e regressão visual, incluindo hardware físico e movimento de câmera.
 2. FND01–04/FND05: gates de estabilidade, física e eventos. TLS11/TLS17: instrumentação, regressões, evidência versionada.
 3. URB01/URB03/URB04/URB10/MOB06: vias contínuas, calçadas, níveis, drenagem, lotes e trânsito.
 4. NAT/SOC/MOB/ECO/GAM/TLS: seguir as dependências das fontes; nunca confundir pacote existente com completude.
