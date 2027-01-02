@@ -1,0 +1,23 @@
+{
+  "samples": [
+    {
+      "phase": "dry",
+      "wetness": 0,
+      "mud": 0,
+      "grip": 1
+    },
+    {
+      "phase": "wet",
+      "wetness": 0.6352,
+      "mud": 0.0214,
+      "grip": 0.8327
+    },
+    {
+      "phase": "drying",
+      "wetness": 0.4715,
+      "mud": 0.0016,
+      "grip": 0.8815
+    }
+  ],
+  "errors": []
+}

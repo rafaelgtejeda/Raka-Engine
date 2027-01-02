@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ ...(process.env.RAKA_CHROMIUM_PATH ? { executablePath: process.env.RAKA_CHROMIUM_PATH } : {}), args: ["--enable-unsafe-swiftshader"] });
 const metrics = { samples: [], errors: [] };
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 760 }, deviceScaleFactor: 1 });
@@ -37,6 +37,23 @@ try {
   // Existing click-to-move must continue working with geographic road tiles.
   await page.locator("#game canvas").click({ position: { x: 450, y: 112 } });
   await page.waitForFunction(() => document.querySelector("#status")?.textContent === "Rota encontrada");
+  // Direct diagnostic uses the actual fixed-step player, not a mock animation.
+  const obstruction=page.getByLabel("Interditar passagem");
+  const movement=page.locator("#movement-status");
+  const traverse=page.getByRole("button",{name:"Testar travessia"});
+  await obstruction.check();
+  await traverse.click();
+  await page.waitForFunction(()=>document.querySelector("#movement-status")?.dataset.state==="blocked");
+  const stopped=await movement.evaluate(el=>({x:Number(el.dataset.x),y:Number(el.dataset.y)}));
+  assert.equal(stopped.x,1);assert.ok(stopped.y>=2&&stopped.y<2.5,"Agent entered blocked tile");
+  await page.screenshot({path:"world-browser-collision-blocked.png",fullPage:true});
+  await obstruction.uncheck();
+  await traverse.click();
+  await page.waitForFunction(()=>document.querySelector("#movement-status")?.dataset.state==="arrived");
+  const arrived=await movement.evaluate(el=>({x:Number(el.dataset.x),y:Number(el.dataset.y)}));
+  assert.deepEqual(arrived,{x:1,y:5});
+  metrics.collision={stopped,arrived};
+  await page.screenshot({path:"world-browser-collision-cleared.png",fullPage:true});
   assert.deepEqual(metrics.errors, []);
 } finally {
   writeFileSync("world-browser-metrics.json", JSON.stringify(metrics, null, 2));

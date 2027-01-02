@@ -1,0 +1,309 @@
+{
+  "count": 100,
+  "fps": 35.10342084327765,
+  "heapBefore": 9293472,
+  "heapAfter": 10488932,
+  "errors": [],
+  "profiles": [
+    {
+      "count": 100,
+      "frames": 10,
+      "ikMsPerFrame": 0.0900000000023283,
+      "sceneAndRenderPrepMsPerFrame": 0.9199999999953434
+    },
+    {
+      "count": 100,
+      "frames": 20,
+      "ikMsPerFrame": 0.06000000000349246,
+      "sceneAndRenderPrepMsPerFrame": 0.6350000000034924
+    },
+    {
+      "count": 100,
+      "frames": 30,
+      "ikMsPerFrame": 0.04666666666744277,
+      "sceneAndRenderPrepMsPerFrame": 0.4900000000217309
+    },
+    {
+      "count": 100,
+      "frames": 40,
+      "ikMsPerFrame": 0.04500000000116415,
+      "sceneAndRenderPrepMsPerFrame": 0.4225000000180444
+    },
+    {
+      "count": 100,
+      "frames": 50,
+      "ikMsPerFrame": 0.038000000002793966,
+      "sceneAndRenderPrepMsPerFrame": 0.3840000000130385
+    },
+    {
+      "count": 100,
+      "frames": 60,
+      "ikMsPerFrame": 0.04000000000038805,
+      "sceneAndRenderPrepMsPerFrame": 0.3833333333469151
+    },
+    {
+      "count": 100,
+      "frames": 70,
+      "ikMsPerFrame": 0.03714285714252453,
+      "sceneAndRenderPrepMsPerFrame": 0.3771428571531682
+    },
+    {
+      "count": 100,
+      "frames": 80,
+      "ikMsPerFrame": 0.03625000000174623,
+      "sceneAndRenderPrepMsPerFrame": 0.347500000007858
+    },
+    {
+      "count": 100,
+      "frames": 90,
+      "ikMsPerFrame": 0.03555555555633166,
+      "sceneAndRenderPrepMsPerFrame": 0.33000000000853713
+    },
+    {
+      "count": 100,
+      "frames": 100,
+      "ikMsPerFrame": 0.033000000000465664,
+      "sceneAndRenderPrepMsPerFrame": 0.3140000000083819
+    },
+    {
+      "count": 100,
+      "frames": 110,
+      "ikMsPerFrame": 0.03363636363699863,
+      "sceneAndRenderPrepMsPerFrame": 0.30181818182728337
+    },
+    {
+      "count": 100,
+      "frames": 120,
+      "ikMsPerFrame": 0.03500000000058208,
+      "sceneAndRenderPrepMsPerFrame": 0.2916666666753978
+    },
+    {
+      "count": 100,
+      "frames": 130,
+      "ikMsPerFrame": 0.03615384615527896,
+      "sceneAndRenderPrepMsPerFrame": 0.2907692307776485
+    },
+    {
+      "count": 100,
+      "frames": 140,
+      "ikMsPerFrame": 0.034285714287709976,
+      "sceneAndRenderPrepMsPerFrame": 0.28071428572210216
+    },
+    {
+      "count": 100,
+      "frames": 150,
+      "ikMsPerFrame": 0.03533333333597208,
+      "sceneAndRenderPrepMsPerFrame": 0.2693333333389213
+    },
+    {
+      "count": 100,
+      "frames": 160,
+      "ikMsPerFrame": 0.033750000002328306,
+      "sceneAndRenderPrepMsPerFrame": 0.2643750000061118
+    },
+    {
+      "count": 100,
+      "frames": 170,
+      "ikMsPerFrame": 0.032352941178524976,
+      "sceneAndRenderPrepMsPerFrame": 0.25941176471122374
+    },
+    {
+      "count": 100,
+      "frames": 180,
+      "ikMsPerFrame": 0.031111111112922016,
+      "sceneAndRenderPrepMsPerFrame": 0.25388888889315747
+    },
+    {
+      "count": 100,
+      "frames": 190,
+      "ikMsPerFrame": 0.030526315790944194,
+      "sceneAndRenderPrepMsPerFrame": 0.247368421058146
+    },
+    {
+      "count": 100,
+      "frames": 200,
+      "ikMsPerFrame": 0.030500000001047738,
+      "sceneAndRenderPrepMsPerFrame": 0.2420000000053551
+    },
+    {
+      "count": 100,
+      "frames": 210,
+      "ikMsPerFrame": 0.030000000001330462,
+      "sceneAndRenderPrepMsPerFrame": 0.23714285714751376
+    },
+    {
+      "count": 100,
+      "frames": 220,
+      "ikMsPerFrame": 0.02954545454704203,
+      "sceneAndRenderPrepMsPerFrame": 0.23363636364070275
+    },
+    {
+      "count": 100,
+      "frames": 230,
+      "ikMsPerFrame": 0.028695652175330273,
+      "sceneAndRenderPrepMsPerFrame": 0.23000000000364432
+    },
+    {
+      "count": 100,
+      "frames": 240,
+      "ikMsPerFrame": 0.027500000001358178,
+      "sceneAndRenderPrepMsPerFrame": 0.22708333333721384
+    },
+    {
+      "count": 100,
+      "frames": 250,
+      "ikMsPerFrame": 0.027600000001024454,
+      "sceneAndRenderPrepMsPerFrame": 0.22600000000558793
+    },
+    {
+      "count": 100,
+      "frames": 260,
+      "ikMsPerFrame": 0.027692307693024096,
+      "sceneAndRenderPrepMsPerFrame": 0.22269230769911352
+    },
+    {
+      "count": 100,
+      "frames": 270,
+      "ikMsPerFrame": 0.026666666667356537,
+      "sceneAndRenderPrepMsPerFrame": 0.21962962963583846
+    },
+    {
+      "count": 100,
+      "frames": 280,
+      "ikMsPerFrame": 0.026785714286545824,
+      "sceneAndRenderPrepMsPerFrame": 0.21785714286254784
+    },
+    {
+      "count": 100,
+      "frames": 290,
+      "ikMsPerFrame": 0.026896551724699937,
+      "sceneAndRenderPrepMsPerFrame": 0.21793103448781667
+    },
+    {
+      "count": 100,
+      "frames": 300,
+      "ikMsPerFrame": 0.027000000000310442,
+      "sceneAndRenderPrepMsPerFrame": 0.21666666667248743
+    },
+    {
+      "count": 100,
+      "frames": 310,
+      "ikMsPerFrame": 0.026451612903451126,
+      "sceneAndRenderPrepMsPerFrame": 0.21322580645754632
+    },
+    {
+      "count": 100,
+      "frames": 320,
+      "ikMsPerFrame": 0.025937500000145518,
+      "sceneAndRenderPrepMsPerFrame": 0.21156250000531146
+    },
+    {
+      "count": 100,
+      "frames": 330,
+      "ikMsPerFrame": 0.02545454545461601,
+      "sceneAndRenderPrepMsPerFrame": 0.21090909091466473
+    },
+    {
+      "count": 100,
+      "frames": 340,
+      "ikMsPerFrame": 0.02529411764733274,
+      "sceneAndRenderPrepMsPerFrame": 0.2088235294169007
+    },
+    {
+      "count": 100,
+      "frames": 350,
+      "ikMsPerFrame": 0.02600000000026609,
+      "sceneAndRenderPrepMsPerFrame": 0.20657142857588562
+    },
+    {
+      "count": 100,
+      "frames": 360,
+      "ikMsPerFrame": 0.026111111111175787,
+      "sceneAndRenderPrepMsPerFrame": 0.20472222222662012
+    },
+    {
+      "count": 100,
+      "frames": 370,
+      "ikMsPerFrame": 0.025675675675675677,
+      "sceneAndRenderPrepMsPerFrame": 0.20270270270679297
+    },
+    {
+      "count": 100,
+      "frames": 380,
+      "ikMsPerFrame": 0.025789473684026714,
+      "sceneAndRenderPrepMsPerFrame": 0.20157894737234242
+    },
+    {
+      "count": 100,
+      "frames": 390,
+      "ikMsPerFrame": 0.026153846153726755,
+      "sceneAndRenderPrepMsPerFrame": 0.20051282051688013
+    },
+    {
+      "count": 100,
+      "frames": 400,
+      "ikMsPerFrame": 0.025749999999825378,
+      "sceneAndRenderPrepMsPerFrame": 0.19825000000389992
+    },
+    {
+      "count": 100,
+      "frames": 410,
+      "ikMsPerFrame": 0.025609756097560974,
+      "sceneAndRenderPrepMsPerFrame": 0.19609756097935777
+    },
+    {
+      "count": 100,
+      "frames": 420,
+      "ikMsPerFrame": 0.025476190476356783,
+      "sceneAndRenderPrepMsPerFrame": 0.19523809524225294
+    },
+    {
+      "count": 100,
+      "frames": 430,
+      "ikMsPerFrame": 0.025116279069875735,
+      "sceneAndRenderPrepMsPerFrame": 0.19302325581828522
+    },
+    {
+      "count": 100,
+      "frames": 440,
+      "ikMsPerFrame": 0.02522727272774897,
+      "sceneAndRenderPrepMsPerFrame": 0.19204545454968783
+    },
+    {
+      "count": 100,
+      "frames": 450,
+      "ikMsPerFrame": 0.02488888888930281,
+      "sceneAndRenderPrepMsPerFrame": 0.19022222222605098
+    },
+    {
+      "count": 100,
+      "frames": 460,
+      "ikMsPerFrame": 0.024565217391658654,
+      "sceneAndRenderPrepMsPerFrame": 0.18934782609070205
+    },
+    {
+      "count": 100,
+      "frames": 470,
+      "ikMsPerFrame": 0.02446808510663067,
+      "sceneAndRenderPrepMsPerFrame": 0.18978723404616948
+    },
+    {
+      "count": 100,
+      "frames": 480,
+      "ikMsPerFrame": 0.02416666666686069,
+      "sceneAndRenderPrepMsPerFrame": 0.18937500000320143
+    },
+    {
+      "count": 100,
+      "frames": 490,
+      "ikMsPerFrame": 0.024489795918367346,
+      "sceneAndRenderPrepMsPerFrame": 0.1883673469419591
+    },
+    {
+      "count": 100,
+      "frames": 500,
+      "ikMsPerFrame": 0.0244000000001397,
+      "sceneAndRenderPrepMsPerFrame": 0.1882000000034459
+    }
+  ]
+}

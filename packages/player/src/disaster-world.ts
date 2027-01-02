@@ -4,7 +4,7 @@ import {type RoadNetwork,type RoadWeather,type RoadCondition} from "../../world/
 import {CollisionGrid} from "../../physics/src/index";
 import {BuildingGrid} from "../../building/src/index";
 import {findPath,type Cell} from "../../pathfinding/src/index";
-import {moveTowards} from "../../movement/src/index";
+import {moveTowardsOnGrid} from "../../movement/src/index";
 import {VegetationSurface} from "./vegetation-surface";
 import type {VegetationRegion} from "../../biome/src/index";
 import {advanceSurfaceClimate,surfaceRoadCondition,surfaceMovementFactor} from "./surface-climate";
@@ -123,15 +123,29 @@ export class DisasterWorldSession{
    if(!a.route.length&&budget>0&&a.retry<=this.director.elapsedSeconds){
     budget--;const candidates=this.shelters.filter(p=>!this.blocked(p.x,p.y)&&this.director.cell(p.x,p.y)!.hazard<.2);
     const target=candidates.length?candidates[a.target++%candidates.length]:undefined;
-    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.blocked(px,py)}):null;
+    const path=target?findPath({x,y},target,{width:this.width,height:this.height,maxVisited:512,isBlocked:(px,py)=>(px!==x||py!==y)&&this.blocked(px,py),
+      costAt:(px,py)=>{
+       const impact=this.surfaceAt(px,py)!;
+       // Relative walking cost from the same authoritative state used by
+       // movement. Risk and speed are game-tuned, not a human safety model.
+       const risk=Math.max(impact.disaster.hazard,clamp(impact.water.depth/.3));
+       return (1+2*risk)/Math.max(.15,Math.min(1,impact.speedFactor));
+      }}):null;
     // Route from exact rounded cell to maintain collision consistency.
     if(path){a.route=path.slice(a.x===x&&a.y===y?1:0);a.state="evacuating";}
     else{a.state="stranded";a.retry=this.director.elapsedSeconds+1;}
    }
    const goal=a.route[0];
    if(goal){
-    a.state="evacuating";const next=moveTowards(a,goal,2.5*Math.max(.15,local.speedFactor),DISASTER_STEP);a.x=next.x;a.y=next.y;
-    if(a.x===goal.x&&a.y===goal.y)a.route.shift();
+    a.state="evacuating";
+    // A hazard can appear under an agent after route planning. Allow it to
+    // escape its current cell, but recheck all newly entered cells.
+    const move=moveTowardsOnGrid(a,goal,2.5*Math.max(.15,local.speedFactor),DISASTER_STEP,{
+      isBlocked:(px,py)=>this.blocked(px,py),allowBlockedStart:true
+    });
+    a.x=move.position.x;a.y=move.position.y;
+    if(move.sweep.kind!=="clear"){a.route=[];a.retry=this.director.elapsedSeconds;}
+    else if(a.x===goal.x&&a.y===goal.y)a.route.shift();
    }
   }
   if(n)this.cursor=(this.cursor+2)%n;

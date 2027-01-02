@@ -1,0 +1,60 @@
+{
+  "checks": [
+    "studio-export",
+    "valid-and-invalid-import",
+    "reduced-flashes-and-delayed-audio",
+    "storm-wets-road",
+    "opt-in-bolt",
+    "mute",
+    "clearing-stops-new-strikes",
+    "mobile-controls-fit"
+  ],
+  "samples": [
+    {
+      "phase": "reduced",
+      "strikes": "1",
+      "thunders": "0",
+      "audible": "0",
+      "pending": "1",
+      "intensity": "1.0000",
+      "flash": "0.00000",
+      "gust": "0.5252",
+      "seed": "317",
+      "delay": "0.00000",
+      "bolt": "false",
+      "audio": "true",
+      "lastEvent": "lightning"
+    },
+    {
+      "phase": "thunder",
+      "strikes": "1",
+      "thunders": "1",
+      "audible": "1",
+      "pending": "0",
+      "intensity": "1.0000",
+      "flash": "0.00000",
+      "gust": "0.3932",
+      "seed": "317",
+      "delay": "0.40049",
+      "bolt": "false",
+      "audio": "true",
+      "lastEvent": "thunder"
+    },
+    {
+      "phase": "bolt",
+      "strikes": "2",
+      "thunders": "1",
+      "audible": "1",
+      "pending": "1",
+      "intensity": "1.0000",
+      "flash": "0.15817",
+      "gust": "0.7049",
+      "seed": "317",
+      "delay": "0.40049",
+      "bolt": "true",
+      "audio": "true",
+      "lastEvent": "lightning"
+    }
+  ],
+  "errors": []
+}
