@@ -23,6 +23,7 @@ jobs:
           import { chromium } from 'playwright';
           import assert from 'node:assert/strict';
           import { writeFileSync } from 'node:fs';
+          const performanceFailures = [];
           const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
           try {
             for (const count of [1,10,100]) {
@@ -51,6 +52,8 @@ jobs:
             writeFileSync(`skeletal-browser-metrics-${count}.json`,JSON.stringify({count,fps,heapBefore,heapAfter,errors,profiles},null,2));
             assert.ok(profiles.length>0,'Missing animation profiling metrics');
             console.log('Target 30 FPS met:',fps>=30);
+            console.log('JS heap bytes:', JSON.stringify({count,heapBefore,heapAfter}));
+            if (fps < 30) performanceFailures.push({count,fps});
             assert.ok(fps>=(count===1?30:1),'Headless FPS below smoke-test threshold');
             assert.ok(Number.isFinite(heapBefore)&&Number.isFinite(heapAfter),'Missing JS heap metrics');
             assert.equal(await page.locator('canvas').count(),1);
@@ -58,6 +61,7 @@ jobs:
             await page.close();
             }
           } finally {await browser.close();}
+          assert.deepEqual(performanceFailures, [], 'Performance qualification requires 30 FPS for every scenario');
           JS
       - uses: actions/upload-artifact@v4
         if: always()
